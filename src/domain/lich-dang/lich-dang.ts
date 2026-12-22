@@ -76,6 +76,8 @@ export const cauHinhLichSchema = z
       .max(300),
     /** Hết danh sách thì lấy truy vấn Search Console đang ở vị trí 11–30. */
     dungSearchConsole: z.boolean(),
+    /** Báo bài mới qua email mỗi sáng. Lịch lưu trước khi có ô này coi như BẬT. */
+    emailSang: z.boolean().optional(),
   })
   .strict();
 export type CauHinhLich = z.infer<typeof cauHinhLichSchema>;

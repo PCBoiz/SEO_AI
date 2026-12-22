@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { DauTrang, Trang } from "@/components/layout/trang";
 import { roleHasPermission } from "@/domain/auth/permissions";
 import { gomBaiViet, laManhCuaBai, MA_THAN_BAI } from "@/domain/bai-viet/gom-bai";
+import { nguonSoCuaBai } from "@/domain/bai-viet/so-lieu";
 import { docTieuDe } from "@/domain/bai-viet/van-ban-bai";
 import type { ModuleJob } from "@/domain/modules/module-job";
 import { NotFoundError } from "@/domain/shared/app-error";
@@ -26,9 +27,9 @@ export default async function TrangDocBai({
   searchParams,
 }: {
   params: Promise<{ jobId: string }>;
-  searchParams: Promise<{ noi?: string }>;
+  searchParams: Promise<{ noi?: string; sua?: string }>;
 }) {
-  const [{ jobId }, { noi }, identity] = await Promise.all([params, searchParams, requirePageIdentity()]);
+  const [{ jobId }, { noi, sua }, identity] = await Promise.all([params, searchParams, requirePageIdentity()]);
   const viec = getModuleJobService();
   const lay = async (id: string): Promise<ModuleJob | null> => {
     try {
@@ -101,6 +102,8 @@ export default async function TrangDocBai({
         website={!duAn || chuaCoWebsite(duAn.website) ? "" : tenMienHien(duAn.website)}
         duocNoi={duAn?.status === "active" && roleHasPermission(identity.role, "project.update")}
         duocSua={duocSua}
+        nguonSo={nguonSoCuaBai(bai.thanBaiJob.input, duAn)}
+        moSua={sua === "1"}
       />
     </Trang>
   );
