@@ -33,6 +33,7 @@ import { logger } from "@/infrastructure/observability/logger";
 import type { AuthenticatedIdentity } from "@/lib/auth/dal";
 import { moTaiKhoanGoogle, timNguoiTheoEmail } from "@/lib/auth/mo-tai-khoan.server";
 import { createSession } from "@/lib/auth/session.server";
+import { layDuongVe } from "@/lib/auth/duong-ve.server";
 import { layCheDo } from "@/lib/che-do-don-gian.server";
 import { laKhongGianGoc } from "@/lib/workspaces/khong-gian-goc.server";
 import { databaseAdapter } from "@/lib/db";
@@ -265,7 +266,9 @@ export async function completeOAuth(
     await createSession(account.userId);
     // Cùng đích với đăng nhập bằng mật khẩu: chế độ Đơn giản (mặc định, và là
     // thứ mọi người mới gặp) vào thẳng "Bắt đầu", không rơi vào Tổng quan.
-    const redirectPath = (await layCheDo()) === "don-gian" ? "/bat-dau" : "/dashboard";
+    // Riêng người bấm từ email thì vào đúng bài họ đang định đọc.
+    const redirectPath =
+      (await layDuongVe()) ?? ((await layCheDo()) === "don-gian" ? "/bat-dau" : "/dashboard");
     return { redirectPath, intent: "login" };
   }
 

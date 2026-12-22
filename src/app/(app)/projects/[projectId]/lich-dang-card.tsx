@@ -41,6 +41,8 @@ interface TrangThai {
   baoToiNgay: { ngay: string; ketQua: string } | null;
   /** Máy chủ của Antigravity tự gõ mỗi ngày — không cần crontab. */
   cronBat: boolean;
+  /** Máy chủ gửi được email. */
+  thuBat: boolean;
   dangDo: { luot: LuotLich; cacBuoc: BuocTienDoView[] } | null;
   tickPath: string;
   goTuTrang: "bat-dau-luot-hom-nay" | "cuu-luot-dung-im" | null;
@@ -88,6 +90,7 @@ function formBanDau(
     tone: c?.tone ?? macDinh.tone,
     chuDe: c?.chuDe.join("\n") ?? "",
     dungSearchConsole: c?.dungSearchConsole ?? true,
+    emailSang: c?.emailSang ?? true,
   };
 }
 
@@ -138,6 +141,7 @@ export function LichDangCard({
   website,
   canEdit,
   canRotate,
+  canThuEmail,
   macDinh,
   nhaCungCap,
   banDau,
@@ -147,6 +151,8 @@ export function LichDangCard({
   website: string;
   canEdit: boolean;
   canRotate: boolean;
+  /** Chủ hệ thống: được gửi thư mẫu để kiểm hộp thư gửi. */
+  canThuEmail: boolean;
   macDinh: { location: string; language: string; tone: string };
   nhaCungCap: NhaCungCap[];
   /**
@@ -168,11 +174,13 @@ export function LichDangCard({
     tone: string;
     chuDe: string;
     dungSearchConsole: boolean;
+    emailSang: boolean;
   } | null>(() =>
     banDau ? formBanDau(banDau, macDinh, nhaCungCap.find((n) => n.model)?.id ?? "deepseek") : null,
   );
   const [dangLuu, setDangLuu] = useState(false);
   const [dangChay, setDangChay] = useState(false);
+  const [dangGuiThu, setDangGuiThu] = useState(false);
   const [loi, setLoi] = useState<string>();
   const [thongBao, setThongBao] = useState<string>();
   const [maVuaCap, setMaVuaCap] = useState<string | null>(null);
@@ -286,6 +294,7 @@ export function LichDangCard({
         tone: form.tone.trim(),
         chuDe: tachDanhSachChuDe(form.chuDe),
         dungSearchConsole: form.dungSearchConsole,
+        emailSang: form.emailSang,
       };
       const r = await fetch(`/api/v1/projects/${projectId}/lich-dang`, {
         method: "PUT",
@@ -302,6 +311,22 @@ export function LichDangCard({
       setLoi(e instanceof Error ? e.message : "Không lưu được lịch.");
     } finally {
       setDangLuu(false);
+    }
+  }
+
+  async function guiThuMau(): Promise<void> {
+    setDangGuiThu(true);
+    setLoi(undefined);
+    setThongBao(undefined);
+    try {
+      const r = await fetch(`/api/v1/projects/${projectId}/lich-dang/gui-thu`, { method: "POST" });
+      const d = (await r.json().catch(() => ({}))) as { toi?: string; error?: { message?: string } };
+      if (!r.ok || !d.toi) throw new Error(d.error?.message ?? "Chưa gửi được email.");
+      setThongBao(`Đã gửi thư mẫu tới ${d.toi}. Không thấy thì xem trong mục Thư rác.`);
+    } catch (e) {
+      setLoi(e instanceof Error ? e.message : "Chưa gửi được email.");
+    } finally {
+      setDangGuiThu(false);
     }
   }
 
@@ -570,6 +595,19 @@ export function LichDangCard({
                   />
                 )}
               </FormField>
+              {tt.thuBat && (
+                <div className="flex flex-wrap items-center gap-x-4 sm:col-span-2">
+                  <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
+                    <input type="checkbox" checked={form.emailSang} onChange={(e) => dat("emailSang", e.target.checked)} />
+                    Gửi email cho tôi mỗi sáng khi có bài mới
+                  </label>
+                  {canThuEmail && (
+                    <Button type="button" variant="ghost" onClick={() => void guiThuMau()} disabled={dangGuiThu}>
+                      {dangGuiThu ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null} Gửi thư mẫu
+                    </Button>
+                  )}
+                </div>
+              )}
               {/* Các ô dưới đã điền sẵn từ thông tin website; mở ra khi muốn chỉnh. */}
               <details className="sm:col-span-2" open={coKhoa.length === 0}>
                 <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-foreground">

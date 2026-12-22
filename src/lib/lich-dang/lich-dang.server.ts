@@ -45,6 +45,7 @@ import { projectIntegrations, projects, workspaceMembers } from "@/lib/db/schema
 import { getSocialCredentials, integrationCredentialContext } from "@/lib/integrations/integration-service.server";
 import { kiemDiaChiCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { layCauHinhTrang } from "@/infrastructure/config/vinhomes-site-environment";
+import { thuDangBat } from "@/infrastructure/email/gui-thu.server";
 import { cronDangBat } from "@/lib/lich-dang/cron";
 import { getModuleJobRepository, runModuleJobAppNative } from "@/lib/modules/module-engine.server";
 import { nenGoTuTrang, type LyDoGoTuTrang } from "@/domain/lich-dang/luoi-an-toan";
@@ -85,7 +86,7 @@ export function laMayChuGo(nguon: NguonGo): boolean {
   return nguon === "vps" || nguon === "cron";
 }
 
-type CauHinhLuu = {
+export type CauHinhLuu = {
   cauHinh: CauHinhLich;
   userId: string;
   luot: LuotLich[];
@@ -97,6 +98,8 @@ type CauHinhLuu = {
   /** Ngày (VN) gần nhất đã gõ website báo Bing các bài hẹn ngày tới hạn. */
   ngayBaoToiNgay?: string;
   ketQuaBaoToiNgay?: string;
+  /** Lúc đã email báo hết chủ đề. Lưu lại lịch thì xoá, để lần hết sau lại báo. */
+  baoHetChuDe?: string;
 };
 
 /**
@@ -125,6 +128,8 @@ export interface TrangThaiLich {
   /** Tiến độ lượt đang dở, đọc từ bảng job. */
   dangDo: { luot: LuotLich; cacBuoc: BuocTienDo[] } | null;
   tickPath: string;
+  /** Máy chủ gửi được email chưa; chưa thì giao diện không mời bật. */
+  thuBat: boolean;
   /** Cron của Antigravity đã bật chưa — bật rồi thì không ai phải dán crontab. */
   cronBat: boolean;
   /**
@@ -169,7 +174,7 @@ async function timBanGhi(projectId: string): Promise<{
   return row ?? null;
 }
 
-function docCauHinh(config: unknown): CauHinhLuu | null {
+export function docCauHinh(config: unknown): CauHinhLuu | null {
   const c = (config ?? {}) as Partial<CauHinhLuu>;
   const cauHinh = cauHinhLichSchema.safeParse(c.cauHinh);
   if (!cauHinh.success || !c.userId) return null;
@@ -183,6 +188,7 @@ function docCauHinh(config: unknown): CauHinhLuu | null {
     lanGoVpsCuoi: c.lanGoVpsCuoi,
     ngayBaoToiNgay: c.ngayBaoToiNgay,
     ketQuaBaoToiNgay: c.ketQuaBaoToiNgay,
+    baoHetChuDe: c.baoHetChuDe,
   };
 }
 
@@ -225,7 +231,7 @@ async function ghi(
   }
 }
 
-async function vaiTro(workspaceId: string, userId: string): Promise<WorkspaceRole | null> {
+export async function vaiTro(workspaceId: string, userId: string): Promise<WorkspaceRole | null> {
   const [row] =
     databaseAdapter.kind === "neon"
       ? await databaseAdapter.db
@@ -250,11 +256,11 @@ export async function trangThaiLich(
   const tickPath = `/api/v1/lich-dang/${projectId}/tick`;
   const row = await timBanGhi(projectId);
   if (!row || row.workspaceId !== identity.workspaceId || row.status !== "configured") {
-    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, cronBat: cronDangBat(), goTuTrang: null };
+    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, thuBat: thuDangBat(), cronBat: cronDangBat(), goTuTrang: null };
   }
   const c = docCauHinh(row.config);
   if (!c) {
-    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, cronBat: cronDangBat(), goTuTrang: null };
+    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, thuBat: thuDangBat(), cronBat: cronDangBat(), goTuTrang: null };
   }
   const dangDo = luotDangDo(c.luot);
   let tienDo: TrangThaiLich["dangDo"] = null;
@@ -281,6 +287,7 @@ export async function trangThaiLich(
     baoToiNgay: c.ngayBaoToiNgay ? { ngay: c.ngayBaoToiNgay, ketQua: c.ketQuaBaoToiNgay ?? "" } : null,
     dangDo: tienDo,
     tickPath,
+    thuBat: thuDangBat(),
     cronBat: cronDangBat(),
     // Lưới an toàn cho người CHƯA dán crontab: xem `luoi-an-toan.ts`. Chỉ nêu
     // ra ở đây; quyết định gõ hay không là của giao diện (nó biết mình vừa gõ
@@ -375,7 +382,7 @@ function maKhop(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-function khoaCuaLuot(projectId: string, luot: Pick<LuotLich, "ngay" | "lan">): string[] {
+export function khoaCuaLuot(projectId: string, luot: Pick<LuotLich, "ngay" | "lan">): string[] {
   const ra: string[] = [];
   for (let b = 0; b < BUOC_LICH_DANG.length; b += 1) {
     ra.push(khoaBuocLich(projectId, luot.ngay, luot.lan, b, 0), khoaBuocLich(projectId, luot.ngay, luot.lan, b, 1));

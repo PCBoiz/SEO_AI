@@ -107,3 +107,45 @@ test("bốn kết quả rời hiện thành một bài; đổi tiêu đề và s
     xoaBai(ma);
   }
 });
+
+test("số liệu được tô để soát, dấu đã soát giữ lại; đường dẫn từ email vào đúng bài sau khi đăng nhập", async ({ page }) => {
+  const ma = ghiBai();
+  const db = moCsdl();
+  db.prepare("update module_jobs set output_payload = ? where id = ?").run(
+    JSON.stringify({ contractVersion: "1.0", sections: "## Chi phí\nGiá từ **2 triệu đồng**, bảo hành 5 năm, xong trong tháng 8/2026." }),
+    ma[2],
+  );
+  db.close();
+  try {
+    // Chưa đăng nhập, bấm nút trong email.
+    await page.goto(`/api/v1/mo?toi=${encodeURIComponent(`/outputs/${ma[2]}`)}`);
+    await expect(page).toHaveURL(/\/login$/);
+    const nguon = await readFile(path.resolve(".data", "e2e-credentials.json"), "utf8");
+    const chu = (JSON.parse(nguon) as { accounts: { email: string; password: string; role: string }[] }).accounts.find((a) => a.role === "owner")!;
+    await page.getByLabel("Email").fill(chu.email);
+    await page.getByLabel("Mật khẩu").fill(chu.password);
+    await page.getByRole("button", { name: "Đăng nhập" }).click();
+    await expect(page).toHaveURL(new RegExp(`/outputs/${ma[2]}$`));
+
+    const bai = page.getByRole("article");
+    await expect(page.getByText("Còn 3 chỗ cần soát")).toBeVisible();
+    await page.getByRole("button", { name: "Xem chỗ tiếp theo" }).click();
+    await expect(bai.getByRole("button", { name: "2 triệu đồng" })).toBeFocused();
+    await bai.getByRole("button", { name: "2 triệu đồng" }).click();
+    await expect(page.getByText("Còn 2 chỗ cần soát")).toBeVisible();
+    await page.getByRole("button", { name: "Xem chỗ tiếp theo" }).click();
+    await expect(bai.getByRole("button", { name: "5 năm" })).toBeFocused();
+
+    await page.reload();
+    await expect(page.getByText("Còn 2 chỗ cần soát")).toBeVisible();
+    await page.getByRole("button", { name: "Đúng hết rồi" }).click();
+    await expect(page.getByText("Đã soát hết 3 chỗ")).toBeVisible();
+
+    await page.goto(`/api/v1/mo?toi=${encodeURIComponent(`/outputs/${ma[2]}?sua=1`)}`);
+    await expect(page.getByLabel(/^Thân bài/)).toBeVisible();
+    await page.goto(`/api/v1/mo?toi=${encodeURIComponent("https://evil.example")}`);
+    await expect(page).toHaveURL(/\/bat-dau$/);
+  } finally {
+    xoaBai(ma);
+  }
+});

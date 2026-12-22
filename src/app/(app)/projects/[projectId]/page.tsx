@@ -1,3 +1,4 @@
+import { laKhongGianGoc } from "@/lib/workspaces/khong-gian-goc.server";
 import { BaoKetQuaNoi, NoiWordpress } from "@/components/modules/noi-wordpress";
 import { chuaCoWebsite, tenMienHien } from "@/domain/projects/chua-co-website";
 import { notFound } from "next/navigation";
@@ -111,6 +112,7 @@ export default async function ProjectPage({
                 website={project.website}
                 canEdit={canEdit && roleHasPermission(identity.role, "pipeline.run")}
                 canRotate={roleHasPermission(identity.role, "workspace.secrets.manage")}
+                canThuEmail={roleHasPermission(identity.role, "integration.manage") && (await laKhongGianGoc(identity.workspaceId))}
                 macDinh={{
                   location: project.location ?? "Việt Nam",
                   language: project.language,

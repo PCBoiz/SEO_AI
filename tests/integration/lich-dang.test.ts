@@ -35,9 +35,22 @@ const giu = vi.hoisted(() => ({
   tuChoiConLai: 0,
   /** Số lần lịch gõ website báo bài tới ngày. */
   baoToiNgayDem: 0,
+  thu: [] as Record<string, unknown>[],
+  thuHong: false,
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("nodemailer", () => ({
+  default: {
+    createTransport: () => ({
+      sendMail: async (thu: Record<string, unknown>) => {
+        if (giu.thuHong) throw Object.assign(new Error("sai mật khẩu"), { code: "EAUTH" });
+        giu.thu.push(thu);
+      },
+      close: () => {},
+    }),
+  },
+}));
 vi.mock("@/lib/db", () => ({
   get databaseAdapter() {
     return giu.adapter;
@@ -100,6 +113,7 @@ vi.mock("@/lib/ai/ai-provider-registry.server", () => ({
 }));
 
 import { goNhip, goNhipTatCa, luuCauHinhLich, taoMaMoi, trangThaiLich } from "@/lib/lich-dang/lich-dang.server";
+import { dungChuKyNgung, guiThuSang, ngungThuSang } from "@/lib/lich-dang/thu-sang.server";
 import { tomTatLich } from "@/domain/lich-dang/tom-tat";
 import { batLichNhanh } from "@/lib/lich-dang/bat-nhanh.server";
 import { getAiKeyService } from "@/lib/ai/ai-key-service.server";
@@ -144,6 +158,9 @@ afterEach(async () => {
   giu.truyVanGsc = [];
   giu.tuChoiConLai = 0;
   giu.baoToiNgayDem = 0;
+  giu.thu = [];
+  giu.thuHong = false;
+  for (const k of ["EMAIL_GUI_TAI_KHOAN", "EMAIL_GUI_MAT_KHAU", "NEXT_PUBLIC_APP_URL", "AUTH_SESSION_SECRET"]) delete process.env[k];
   delete process.env.VINHOMES_SITE_URL;
   delete process.env.VINHOMES_INGEST_TOKEN;
   delete process.env.VAULT_ENCRYPTION_KEY;
@@ -612,5 +629,82 @@ describe("lịch đăng bài — một ngày một bài, chạy thật trên SQL
     await getAiKeyService().deleteKey("u1", "deepseek");
     await expect(batLichNhanh(CHU, "p1")).rejects.toThrow(/Chưa có khoá AI/);
     expect((await trangThaiLich(CHU, "p1")).daLap).toBe(false);
+  });
+});
+
+describe("email buổi sáng", () => {
+  const SANG_MAI = new Date("2026-09-13T00:10:00Z");
+  function batThu() {
+    process.env.EMAIL_GUI_TAI_KHOAN = "gui@x.test";
+    process.env.EMAIL_GUI_MAT_KHAU = "abcd efgh ijkl mnop";
+    process.env.NEXT_PUBLIC_APP_URL = "https://app.test";
+    process.env.AUTH_SESSION_SECRET = "x".repeat(40);
+  }
+  async function dungVaViet() {
+    await dung();
+    batThu();
+    const kq = await luuCauHinhLich(CHU, "p1", CAU_HINH);
+    const ma = kq.trangThai === "ok" ? kq.maMoi! : "";
+    expect((await goToiXong(ma, LUC_0605)).at(-1)).toBe("xong");
+    vi.setSystemTime(SANG_MAI);
+    return ma;
+  }
+
+  it("máy chủ chưa cài hộp thư: không gửi, không đánh dấu", async () => {
+    await dungVaViet();
+    delete process.env.EMAIL_GUI_MAT_KHAU;
+    expect((await guiThuSang(SANG_MAI)).bat).toBe(false);
+    batThu();
+    expect((await guiThuSang(SANG_MAI)).daGui).toBe(1);
+  });
+
+  it("gửi đúng một thư cho người bật lịch, kể cả khi cron gọi trùng", async () => {
+    await dungVaViet();
+    await Promise.all([guiThuSang(SANG_MAI), guiThuSang(SANG_MAI)]);
+    await guiThuSang(SANG_MAI);
+    expect(giu.thu).toHaveLength(1);
+    const thu = giu.thu[0]!;
+    expect(thu.to).toEqual({ name: "", address: "u@x.test" });
+    expect(String(thu.subject)).toContain("Bài mới chờ duyệt");
+    expect(String(thu.html)).toMatch(/https:\/\/app\.test\/api\/v1\/mo\?toi=%2Foutputs%2F[0-9a-f-]+%3Fsua%3D1/);
+    expect(String(thu.text)).toContain("Duyệt cho lên trang: http://127.0.0.1:47555/duyet-bai");
+  });
+
+  it("gửi hỏng thì sáng sau gửi lại; bài quá cũ thì thôi", async () => {
+    await dungVaViet();
+    giu.thuHong = true;
+    expect(await guiThuSang(SANG_MAI)).toMatchObject({ daGui: 0, hong: 1 });
+    giu.thuHong = false;
+    expect((await guiThuSang(new Date(SANG_MAI.getTime() + 5 * 86_400_000))).daGui).toBe(0);
+    expect((await guiThuSang(SANG_MAI)).daGui).toBe(1);
+  });
+
+  it("ngừng nhận: chữ ký sai không qua; ngừng rồi thì hết thư, lịch vẫn bật", async () => {
+    await dungVaViet();
+    expect(dungChuKyNgung("p1", "gia-mao")).toBe(false);
+    expect(await ngungThuSang("p1")).toBe(true);
+    expect((await guiThuSang(SANG_MAI)).daGui).toBe(0);
+    expect((await trangThaiLich(CHU, "p1")).cauHinh).toMatchObject({ bat: true, emailSang: false });
+  });
+
+  it("lượt hỏng: báo một câu dễ hiểu; hết chủ đề chỉ báo một lần", async () => {
+    await dung();
+    batThu();
+    const kq = await luuCauHinhLich(CHU, "p1", { ...CAU_HINH, dungSearchConsole: false });
+    const ma = kq.trangThai === "ok" ? kq.maMoi! : "";
+    giu.hongKhi = { chua: "Hạ Long", conLai: 99 };
+    await goToiXong(ma, LUC_0605);
+    vi.setSystemTime(SANG_MAI);
+    await guiThuSang(SANG_MAI);
+    expect(String(giu.thu[0]!.subject)).toBe("Bài hôm qua chưa viết xong");
+
+    giu.hongKhi = null;
+    await goToiXong(ma, SANG_MAI);
+    expect((await go(ma, new Date("2026-09-14T00:10:00Z"))).trangThai).toBe("het-chu-de");
+    const sau = new Date("2026-09-14T00:20:00Z");
+    await guiThuSang(sau);
+    await guiThuSang(new Date(sau.getTime() + 3_600_000));
+    expect(giu.thu).toHaveLength(2);
+    expect(String(giu.thu[1]!.text)).toContain("Đã viết hết các chủ đề");
   });
 });

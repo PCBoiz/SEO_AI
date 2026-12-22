@@ -19,6 +19,30 @@ Kho anh em: `D:\vinhomes_ha_long_xanh` (halongxanh360.vn) — nơi bài được
 chi tiết những gì đã làm.** ĐÃ DỪNG sau vòng 80 (báo cáo gửi trong hội thoại
 13/09). Phiên sau chỉ chạy tiếp khi chị nói.
 
+## 23/12/2026 (vòng 104) — Email mỗi sáng, và soát số liệu trước khi đăng
+
+**Soát số liệu** (`domain/bai-viet/so-lieu.ts`, `soat-so-lieu.tsx`): giá, ngày, con
+số trong bài được tô vàng; đúng thì bấm vào, sai thì sửa. Số nào người dùng đã tự
+nhập trong mô tả doanh nghiệp thì không tô. Máy không kết luận số nào đúng. Đăng
+thẳng lên trang khi còn chỗ chưa soát thì hỏi lại một lần; bản nháp thì không hỏi.
+Dấu "đã soát" nằm trên trình duyệt của người đọc, không phải trong CSDL. Số viết
+bằng chữ ("hai triệu") thì chưa bắt được.
+
+**Email buổi sáng** (`lich-dang/thu-sang.server.ts`): cron thứ hai lúc 07:00-07:59,
+báo bài viết xong, bài hỏng, hoặc hết chủ đề. Một người một thư. Chống gửi hai lần
+bằng cách đánh dấu lượt TRƯỚC khi gửi, câu lệnh chỉ ăn khi bản ghi chưa ai sửa.
+Nút trong thư đi qua `/api/v1/mo` để đăng nhập xong vào đúng bài (danh sách trắng ở
+`duong-ve.ts`). Ngừng nhận: GET chỉ hỏi, POST mới tắt, vì bộ quét thư tự mở link.
+
+**Bật email** cần hai biến trên Vercel: `EMAIL_GUI_TAI_KHOAN` (địa chỉ Gmail) và
+`EMAIL_GUI_MAT_KHAU` (mật khẩu ứng dụng, tạo ở myaccount.google.com/apppasswords,
+cần xác minh 2 bước). Thiếu thì app không gửi gì và không hiện ô email. Đã thử gửi
+từ bản build tới một máy chủ thư giả (cổng 465). CHƯA thử với Gmail thật; có nút
+"Gửi thư mẫu" trong lịch tự viết để thử.
+
+`nodemailer` ghim 10.6.4: mọi bản dưới 10.1.4 có lỗ hổng đã công bố, còn dòng 11
+mới ra ngày 22/12.
+
 ## 22/12/2026 (vòng 103) — Người không biết kỹ thuật vẫn làm được
 
 **Khoá AI.** Gợi ý mặc định đổi từ DeepSeek (phải nạp tiền) sang Google Gemini

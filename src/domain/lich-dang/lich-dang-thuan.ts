@@ -67,6 +67,8 @@ export interface LuotLich {
   suaVi?: string[];
   /** Lúc mở lượt dự án chưa nối website: viết xong để ở mục Bài viết, không đẩy đi đâu. */
   khongDang?: boolean;
+  /** Lúc đã báo kết quả lượt này qua email buổi sáng. */
+  daBaoThu?: string;
 }
 
 /* ─────────────────────────── Giờ Việt Nam ─────────────────────────────── */

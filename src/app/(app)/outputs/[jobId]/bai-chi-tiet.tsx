@@ -2,12 +2,13 @@
 
 import { NoiWordpress } from "@/components/modules/noi-wordpress";
 import { CauLoi } from "@/components/ui/cau-loi";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CircleCheck, Copy, Download, ExternalLink, Loader2, PenLine } from "lucide-react";
 import { DocBai } from "@/components/bai-viet/doc-bai";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { datTieuDe, demTu, docHoiDap, ghepBai } from "@/domain/bai-viet/van-ban-bai";
+import { HopSoat, useSoatSoLieu, veChoSoat, type SoatSoLieu } from "./soat-so-lieu";
 import { taoVaChoJob } from "@/lib/modules/chay-job.client";
 
 type Kenh = "RIS_VHGG_PUBLISH" | "RIS_WP_PUBLISH";
@@ -50,6 +51,8 @@ export function BaiChiTiet({
   website,
   duocNoi,
   duocSua,
+  nguonSo,
+  moSua,
 }: {
   bai: BaiXem;
   ai: { provider: string; model: string };
@@ -57,19 +60,27 @@ export function BaiChiTiet({
   website: string;
   duocNoi: boolean;
   duocSua: boolean;
+  /** Chữ người dùng tự nhập: số nào có ở đây thì không phải soát. */
+  nguonSo: string[];
+  /** Mở sẵn ô sửa, cho nút "Sửa bài" trong email. */
+  moSua: boolean;
 }) {
-  const [dangSua, setDangSua] = useState(false);
+  const [dangSua, setDangSua] = useState(moSua && duocSua);
   const hoiDap = docHoiDap(bai.hoiDap);
+  const soat = useSoatSoLieu(bai, nguonSo);
+  const veChu = (chu: string): ReactNode => veChoSoat(chu, soat);
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
       {dangSua ? (
         <SuaBai bai={bai} dong={() => setDangSua(false)} />
       ) : (
-        <article className="min-w-0 max-w-[72ch] rounded-[14px] border border-border bg-card p-5 md:p-8">
-          {bai.moDau ? <DocBai vanBan={bai.moDau} /> : null}
+        <div className="flex min-w-0 max-w-[72ch] flex-col gap-4">
+        <HopSoat soat={soat} tieuDe={bai.tieuDe} />
+        <article className="rounded-[14px] border border-border bg-card p-5 md:p-8">
+          {bai.moDau ? <DocBai vanBan={bai.moDau} veChu={veChu} /> : null}
           <div className={bai.moDau ? "mt-8" : ""}>
-            <DocBai vanBan={bai.thanBai} />
+            <DocBai vanBan={bai.thanBai} veChu={veChu} />
           </div>
           {bai.hoiDap ? (
             <section className="mt-10 border-t border-border pt-6">
@@ -78,23 +89,24 @@ export function BaiChiTiet({
                 <dl className="mt-4 flex flex-col gap-5 text-base leading-[1.75]">
                   {hoiDap.map((q, i) => (
                     <div key={i}>
-                      <dt className="font-semibold text-foreground">{q.hoi}</dt>
-                      <dd className="mt-1 whitespace-pre-line text-foreground">{q.dap}</dd>
+                      <dt className="font-semibold text-foreground">{veChu(q.hoi)}</dt>
+                      <dd className="mt-1 whitespace-pre-line text-foreground">{veChu(q.dap)}</dd>
                     </div>
                   ))}
                 </dl>
               ) : (
                 <div className="mt-4">
-                  <DocBai vanBan={bai.hoiDap} />
+                  <DocBai vanBan={bai.hoiDap} veChu={veChu} />
                 </div>
               )}
             </section>
           ) : null}
         </article>
+        </div>
       )}
 
       <aside className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6">
-        <KhoiDang bai={bai} ai={ai} kenh={kenh} website={website} duocNoi={duocNoi} khoa={dangSua} duocSua={duocSua} />
+        <KhoiDang bai={bai} ai={ai} kenh={kenh} website={website} duocNoi={duocNoi} khoa={dangSua} duocSua={duocSua} soat={soat} />
         {dangSua ? null : <ViecVoiBai bai={bai} duocSua={duocSua} sua={() => setDangSua(true)} />}
         {duocSua && !dangSua && bai.maTieuDe && bai.cacTieuDe.length > 1 ? <ChonTieuDe bai={bai} maTieuDe={bai.maTieuDe} /> : null}
       </aside>
@@ -274,6 +286,7 @@ function KhoiDang({
   duocNoi,
   khoa,
   duocSua,
+  soat,
 }: {
   bai: BaiXem;
   ai: { provider: string; model: string };
@@ -282,6 +295,7 @@ function KhoiDang({
   duocNoi: boolean;
   khoa: boolean;
   duocSua: boolean;
+  soat: SoatSoLieu;
 }) {
   const router = useRouter();
   const [chon, setChon] = useState<Kenh | undefined>(kenh[0]);
@@ -290,9 +304,17 @@ function KhoiDang({
   const [dangGui, setDangGui] = useState(false);
   const [loi, setLoi] = useState<string>();
   const [moLai, setMoLai] = useState(false);
+  const [hoiLai, setHoiLai] = useState(false);
+  const laNhap = chon === "RIS_WP_PUBLISH" && cachDang === "draft";
 
-  async function dang(): Promise<void> {
+  async function dang(vanDang = false): Promise<void> {
     if (!chon) return;
+    // Bản nháp chưa ai đọc được nên không cần chặn lại hỏi.
+    if (!vanDang && !laNhap && soat.conLai > 0) {
+      setHoiLai(true);
+      return;
+    }
+    setHoiLai(false);
     setDangGui(true);
     setLoi(undefined);
     try {
@@ -391,10 +413,24 @@ function KhoiDang({
             </select>
           </label>
         )}
-        <Button type="button" size="lg" onClick={() => void dang()} disabled={dangGui || khoa}>
-          {dangGui ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-          {dangGui ? "Đang gửi" : chon === "RIS_WP_PUBLISH" && cachDang === "draft" ? "Gửi bản nháp" : "Đăng bài"}
-        </Button>
+        {hoiLai && soat.conLai > 0 ? (
+          <div role="alert" className="flex flex-col gap-2">
+            <p className="text-sm leading-relaxed text-foreground">
+              Còn {soat.conLai} chỗ có giá, ngày hoặc con số bạn chưa soát.
+            </p>
+            <Button type="button" size="lg" onClick={soat.xemTiep}>
+              Xem lại
+            </Button>
+            <Button type="button" size="lg" variant="outline" onClick={() => void dang(true)} disabled={dangGui || khoa}>
+              Vẫn đăng
+            </Button>
+          </div>
+        ) : (
+          <Button type="button" size="lg" onClick={() => void dang()} disabled={dangGui || khoa}>
+            {dangGui ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+            {dangGui ? "Đang gửi" : laNhap ? "Gửi bản nháp" : "Đăng bài"}
+          </Button>
+        )}
         {khoa ? <p className="text-[13px] text-muted-foreground">Lưu bài trước rồi đăng.</p> : null}
         {loi ? <CauLoi loi={loi} /> : null}
       </div>

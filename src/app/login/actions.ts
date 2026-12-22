@@ -15,6 +15,7 @@ import { createSession } from "@/lib/auth/session.server";
 import { databaseAdapter } from "@/lib/db";
 import { pgUsers } from "@/lib/db/postgres-schema";
 import { users } from "@/lib/db/schema";
+import { layDuongVe } from "@/lib/auth/duong-ve.server";
 import { layCheDo } from "@/lib/che-do-don-gian.server";
 
 const loginSchema = z.object({
@@ -94,5 +95,5 @@ export async function login(
   await createSession(user.id);
   // Chế độ Đơn giản (mặc định) không có /dashboard trong thanh bên — vào thẳng
   // màn "Bắt đầu". Nâng cao thì giữ Tổng quan như cũ.
-  redirect((await layCheDo()) === "don-gian" ? "/bat-dau" : "/dashboard");
+  redirect((await layDuongVe()) ?? ((await layCheDo()) === "don-gian" ? "/bat-dau" : "/dashboard"));
 }
