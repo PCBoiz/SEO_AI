@@ -18,7 +18,7 @@ import {
 // cấu trúc" khi không parse được → không bao giờ vỡ. Tất cả view-only; sửa nội
 // dung dùng chế độ "Sửa" (textarea) ở runner.
 
-const SPECTRUM = ["#4fe3c1", "#35c4f0", "#9b8cff", "#e07ad6"];
+const SPECTRUM = ["var(--spectrum-1)", "var(--spectrum-2)", "var(--spectrum-3)", "var(--spectrum-4)"];
 
 const CODE_KEYS = new Set([
   "jsonLd",
@@ -106,7 +106,7 @@ function CopyButton({ value, small }: { value: string; small?: boolean }) {
         );
       }}
       className={`flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground ${
-        small ? "text-[10px]" : "text-[11px]"
+        small ? "text-xs" : "text-xs"
       }`}
     >
       {copied ? (
@@ -125,10 +125,10 @@ function CopyButton({ value, small }: { value: string; small?: boolean }) {
 // Pill đếm ký tự: xanh khi ≤ ngưỡng (tốt cho CTR), hổ phách khi vượt.
 function CharBadge({ len, max }: { len: number; max?: number }) {
   const ok = max === undefined ? null : len <= max;
-  const color = ok === null ? "#8a8aa0" : ok ? "#4fe3c1" : "#e0a04a";
+  const color = ok === null ? "var(--muted-foreground)" : ok ? "var(--spectrum-1)" : "var(--warning)";
   return (
     <span
-      className="metric shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] leading-none"
+      className="metric shrink-0 rounded-full border px-1.5 py-0.5 text-xs leading-none"
       style={{
         borderColor: `color-mix(in oklab, ${color} 40%, transparent)`,
         background: `color-mix(in oklab, ${color} 12%, transparent)`,
@@ -144,7 +144,7 @@ function CharBadge({ len, max }: { len: number; max?: number }) {
 function Tag({ text, color }: { text: string; color: string }) {
   return (
     <span
-      className="metric shrink-0 rounded px-1.5 py-0.5 text-[10px] leading-none"
+      className="metric shrink-0 rounded px-1.5 py-0.5 text-xs leading-none"
       style={{
         background: `color-mix(in oklab, ${color} 16%, transparent)`,
         color,
@@ -231,9 +231,9 @@ function extractMarkers(line: string): Array<{ text: string; color: string }> {
   );
   if (prio) {
     const v = prio[1].toLowerCase();
-    if (/cao|high/.test(v)) out.push({ text: "Ưu tiên cao", color: "#4fe3c1" });
-    else if (/trung|medium/.test(v)) out.push({ text: "Ưu tiên TB", color: "#35c4f0" });
-    else out.push({ text: "Ưu tiên thấp", color: "#9b8cff" });
+    if (/cao|high/.test(v)) out.push({ text: "Ưu tiên cao", color: "var(--spectrum-1)" });
+    else if (/trung|medium/.test(v)) out.push({ text: "Ưu tiên TB", color: "var(--spectrum-2)" });
+    else out.push({ text: "Ưu tiên thấp", color: "var(--spectrum-3)" });
   }
   const intent = line.match(
     /(?:ý định|intent)\s*[:\-–]?\s*(informational|commercial|transactional|navigational|thông tin|thương mại|giao dịch|điều hướng)/i,
@@ -247,7 +247,7 @@ function extractMarkers(line: string): Array<{ text: string; color: string }> {
         : /transaction|giao dịch/.test(v)
           ? "Giao dịch"
           : "Điều hướng";
-    out.push({ text: label, color: "#e07ad6" });
+    out.push({ text: label, color: "var(--spectrum-4)" });
   }
   return out;
 }
@@ -263,14 +263,14 @@ function CodeViz({ value }: { value: string }) {
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
         <span className="flex items-center gap-2">
           <span className="eyebrow">Mã / dữ liệu có cấu trúc</span>
-          {valid === true && <Tag text="JSON hợp lệ ✓" color="#4fe3c1" />}
-          {valid === false && <Tag text="Kiểm tra cú pháp" color="#e0a04a" />}
-          {wrapped && <Tag text="đã tách <script>" color="#9b8cff" />}
+          {valid === true && <Tag text="JSON hợp lệ ✓" color="var(--spectrum-1)" />}
+          {valid === false && <Tag text="Kiểm tra cú pháp" color="var(--warning)" />}
+          {wrapped && <Tag text="đã tách <script>" color="var(--spectrum-3)" />}
         </span>
-        <span className="metric text-[10px] text-muted-foreground">{lineCount} dòng</span>
+        <span className="metric text-xs text-muted-foreground">{lineCount} dòng</span>
       </div>
       <pre
-        className={`overflow-auto whitespace-pre-wrap p-3 font-mono text-[11px] leading-relaxed text-foreground ${
+        className={`overflow-auto whitespace-pre-wrap p-3 font-mono text-xs leading-relaxed text-foreground ${
           open ? "max-h-96" : "max-h-40"
         }`}
       >
@@ -280,7 +280,7 @@ function CodeViz({ value }: { value: string }) {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="w-full border-t border-border px-3 py-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+          className="w-full border-t border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           {open ? "Thu gọn" : `Xem tất cả ${lineCount} dòng`}
         </button>
@@ -320,7 +320,7 @@ function ChipsViz({ value }: { value: string }) {
         return (
           <span
             key={`${item}-${i}`}
-            className="metric rounded-full border px-2 py-0.5 text-xs"
+            className="metric rounded-full border px-2 py-0.5 text-[13px]"
             style={{
               borderColor: `color-mix(in oklab, ${color} 40%, transparent)`,
               background: `color-mix(in oklab, ${color} 12%, transparent)`,
@@ -384,7 +384,7 @@ function VariantsViz({ value, kind }: { value: string; kind: "title" | "intro" }
             style={chosen ? { boxShadow: `inset 0 0 0 1.5px ${color}` } : undefined}
           >
             <span
-              className="metric mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+              className="metric mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold"
               style={{ background: `color-mix(in oklab, ${color} 18%, transparent)`, color }}
             >
               {v.index}
@@ -471,11 +471,11 @@ function FaqViz({ value }: { value: string }) {
 // nhóm, để nhìn phát biết AI định động vào đâu.
 
 const PROPOSAL_LABELS: Record<string, { color: string; icon: string }> = {
-  "GIỮ NGUYÊN": { color: "#4fe3c1", icon: "✓" },
-  "CHUYỂN VỊ TRÍ": { color: "#35c4f0", icon: "→" },
-  "GỘP LẠI": { color: "#e0a04a", icon: "⇢" },
-  "VIẾT LẠI": { color: "#9b8cff", icon: "✎" },
-  "THÊM MỚI": { color: "#e07ad6", icon: "+" },
+  "GIỮ NGUYÊN": { color: "var(--spectrum-1)", icon: "✓" },
+  "CHUYỂN VỊ TRÍ": { color: "var(--spectrum-2)", icon: "→" },
+  "GỘP LẠI": { color: "var(--warning)", icon: "⇢" },
+  "VIẾT LẠI": { color: "var(--spectrum-3)", icon: "✎" },
+  "THÊM MỚI": { color: "var(--spectrum-4)", icon: "+" },
 };
 
 interface ProposalRow {
@@ -531,7 +531,7 @@ function ProposalViz({ value }: { value: string }) {
         <div className="rounded-lg border border-spectrum-3/30 bg-spectrum-3/5 p-3">
           <p className="eyebrow mb-1">AI hiểu website của bạn là</p>
           <p className="text-sm text-foreground">{domain}</p>
-          <p className="mt-1.5 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-[13px] text-muted-foreground">
             Nếu mô tả này sai, mọi đề xuất bên dưới cũng sẽ lệch — hãy sửa ô
             &quot;Từ khóa / lĩnh vực trọng tâm&quot; rồi chạy lại.
           </p>
@@ -544,7 +544,7 @@ function ProposalViz({ value }: { value: string }) {
             return (
               <span
                 key={label}
-                className="metric rounded-full px-2 py-0.5 text-[11px]"
+                className="metric rounded-full px-2 py-0.5 text-xs"
                 style={{
                   background: `color-mix(in oklab, ${config.color} 16%, transparent)`,
                   color: config.color,
@@ -560,7 +560,7 @@ function ProposalViz({ value }: { value: string }) {
       <ul className="flex flex-col gap-1.5">
         {rows.map((row, index) => {
           const config = row.label ? PROPOSAL_LABELS[row.label] : undefined;
-          const color = config?.color ?? "#8a8aa0";
+          const color = config?.color ?? "var(--muted-foreground)";
           return (
             <li
               key={index}
@@ -568,7 +568,7 @@ function ProposalViz({ value }: { value: string }) {
               style={{ borderLeft: `3px solid ${color}` }}
             >
               <span
-                className="metric mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs font-semibold"
+                className="metric mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-[13px] font-semibold"
                 style={{
                   background: `color-mix(in oklab, ${color} 18%, transparent)`,
                   color,
@@ -582,14 +582,14 @@ function ProposalViz({ value }: { value: string }) {
                     {row.title}
                   </span>
                   {row.slug && (
-                    <span className="metric text-[11px] text-muted-foreground">
+                    <span className="metric text-xs text-muted-foreground">
                       {row.slug}
                     </span>
                   )}
                   {row.label && <Tag text={row.label} color={color} />}
                 </span>
                 {row.reason && (
-                  <span className="text-xs leading-relaxed text-muted-foreground">
+                  <span className="text-[13px] leading-relaxed text-muted-foreground">
                     {row.reason}
                   </span>
                 )}
@@ -644,18 +644,18 @@ function StoryboardViz({ value }: { value: string }) {
             >
               <Clapperboard className="h-3.5 w-3.5 shrink-0" style={{ color }} />
               <span className="text-sm font-semibold text-foreground">{s.title}</span>
-              {s.time && <span className="metric ml-auto text-[11px] text-muted-foreground">{s.time}</span>}
+              {s.time && <span className="metric ml-auto text-xs text-muted-foreground">{s.time}</span>}
             </div>
             <div className="grid gap-px bg-border sm:grid-cols-2">
               <div className="bg-background/40 p-3">
                 <p className="eyebrow mb-1 flex items-center gap-1">🎬 Hình / khung</p>
-                <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
+                <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-muted-foreground">
                   {s.visual || "—"}
                 </p>
               </div>
               <div className="bg-background/40 p-3">
                 <p className="eyebrow mb-1 flex items-center gap-1">🎙️ Lời thoại</p>
-                <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground">
+                <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground">
                   {s.voice || "—"}
                 </p>
               </div>
@@ -693,7 +693,7 @@ function ThreadViz({ value }: { value: string }) {
           {i < posts.length - 1 && (
             <span className="absolute left-[11px] top-6 h-full w-px bg-border" aria-hidden />
           )}
-          <span className="metric z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-foreground">
+          <span className="metric z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-foreground">
             {i + 1}
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-lg border border-border bg-background/40 p-3">
@@ -743,15 +743,15 @@ function CarouselViz({ value }: { value: string }) {
             className="flex w-52 shrink-0 flex-col gap-2 rounded-xl border border-border bg-background/40 p-3"
           >
             <div className="flex items-center justify-between">
-              <span className="metric text-[10px] uppercase tracking-wide text-muted-foreground">
+              <span className="metric text-xs uppercase tracking-wide text-muted-foreground">
                 Slide {s.n}
               </span>
               <Layers className="h-3.5 w-3.5" style={{ color }} />
             </div>
             {s.title && <p className="text-sm font-semibold leading-snug text-foreground">{s.title}</p>}
-            {s.body && <p className="text-xs leading-relaxed text-muted-foreground">{s.body}</p>}
+            {s.body && <p className="text-[13px] leading-relaxed text-muted-foreground">{s.body}</p>}
             {s.image && (
-              <p className="mt-auto rounded-md border border-dashed border-border p-2 text-[11px] text-muted-foreground">
+              <p className="mt-auto rounded-md border border-dashed border-border p-2 text-xs text-muted-foreground">
                 🖼️ {s.image}
               </p>
             )}
@@ -812,11 +812,11 @@ function SerpPreview({ value }: { value: string }) {
       <p className="eyebrow mb-2 flex items-center gap-1.5">
         <Search className="h-3 w-3" /> Xem trước trên Google
       </p>
-      <p className="truncate text-xs text-emerald-400/90">
+      <p className="truncate text-[13px] text-success">
         {slug ? (slug.startsWith("http") ? slug : `example.com › ${slug.replace(/^\//, "")}`) : "example.com"}
       </p>
-      <p className="mt-0.5 text-base leading-snug text-[#8ab4f8]">{title}</p>
-      <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{meta}</p>
+      <p className="mt-0.5 text-base leading-snug text-[var(--spectrum-2)]">{title}</p>
+      <p className="mt-0.5 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{meta}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <CharBadge len={title.length} max={60} />
         <CharBadge len={meta.length} max={155} />
@@ -843,8 +843,8 @@ function ChecklistViz({ value, serp }: { value: string; serp?: boolean }) {
       <div className="overflow-hidden rounded-lg border border-border bg-background/40">
         <div className="flex items-center gap-2 border-b border-border px-3 py-2">
           <ListChecks className="h-3.5 w-3.5 text-seo" />
-          <span className="text-xs font-medium text-foreground">Việc cần làm</span>
-          <span className="metric ml-auto text-[11px] text-muted-foreground">
+          <span className="text-[13px] font-medium text-foreground">Việc cần làm</span>
+          <span className="metric ml-auto text-xs text-muted-foreground">
             {completed}/{tasks.length}
           </span>
         </div>
@@ -864,7 +864,7 @@ function ChecklistViz({ value, serp }: { value: string; serp?: boolean }) {
                     })
                   }
                   className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                    checked ? "border-transparent bg-seo text-[#0a0a12]" : "border-border"
+                    checked ? "border-transparent bg-seo text-[var(--card)]" : "border-border"
                   }`}
                   aria-label={checked ? "Bỏ đánh dấu" : "Đánh dấu hoàn thành"}
                 >
@@ -875,7 +875,7 @@ function ChecklistViz({ value, serp }: { value: string; serp?: boolean }) {
                     {renderInline(t.title)}
                   </span>
                   {t.detail && (
-                    <span className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
+                    <span className="whitespace-pre-wrap text-[13px] leading-relaxed text-muted-foreground">
                       {t.detail}
                     </span>
                   )}
@@ -965,12 +965,10 @@ function StructuredDocViz({ value }: { value: string }) {
   return (
     <div className="flex flex-col gap-2.5">
       {sections.map((s, i) => {
-        const color = SPECTRUM[i % SPECTRUM.length];
         return (
           <div
             key={i}
             className="rounded-lg border border-border bg-background/40 p-4"
-            style={{ borderLeft: `3px solid ${color}` }}
           >
             {s.title && (
               <p
@@ -1009,7 +1007,7 @@ function SectionBody({ body }: { body: Line[] }) {
               return (
                 <span
                   key={j}
-                  className="metric rounded-full border px-2 py-0.5 text-xs"
+                  className="metric rounded-full border px-2 py-0.5 text-[13px]"
                   style={{
                     borderColor: `color-mix(in oklab, ${color} 40%, transparent)`,
                     background: `color-mix(in oklab, ${color} 12%, transparent)`,
@@ -1102,7 +1100,7 @@ function MarkdownTable({ rows }: { rows: string[][] }) {
   const [head, ...bodyRows] = clean;
   return (
     <div className="my-1 overflow-x-auto rounded-lg border border-border">
-      <table className="w-full border-collapse text-xs">
+      <table className="w-full border-collapse text-[13px]">
         <thead>
           <tr className="bg-background/60">
             {head.map((c, i) => (

@@ -158,7 +158,7 @@ export function IntegrationSetup({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {needsWordpress && (
-          <p className="rounded-md border border-border bg-muted/20 p-3 text-xs text-muted-foreground">
+          <p className="rounded-md border border-border bg-muted/20 p-3 text-[13px] text-muted-foreground">
             WordPress được cấu hình trong <strong>Dự án → Sửa</strong> (URL,
             username, Application Password).
           </p>
@@ -182,7 +182,7 @@ export function IntegrationSetup({
                   <Badge variant="warning">Chưa kết nối</Badge>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">{meta.hint}</p>
+              <p className="text-[13px] text-muted-foreground">{meta.hint}</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {meta.configFields.map((field) => (
                   <FormField
@@ -256,7 +256,7 @@ export function IntegrationSetup({
           );
         })}
         {message && (
-          <p role="status" className="text-xs text-emerald-400">
+          <p role="status" className="text-[13px] text-success">
             {message}
           </p>
         )}

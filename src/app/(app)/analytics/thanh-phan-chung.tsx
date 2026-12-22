@@ -31,7 +31,7 @@ export function Kpi({
   return (
     <div className="glass flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className="text-[13px] text-muted-foreground">{label}</span>
         <span
           className="flex h-7 w-7 items-center justify-center rounded-lg"
           style={{
@@ -56,7 +56,7 @@ export function Kpi({
 
       <div className="flex flex-wrap items-center gap-2">
         {delta !== undefined && delta !== null && <DeltaBadge value={delta} />}
-        {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
+        {sub && <span className="text-[13px] text-muted-foreground">{sub}</span>}
       </div>
     </div>
   );
@@ -69,7 +69,7 @@ function DeltaBadge({ value }: { value: number }) {
   const up = value > 0;
   // Dùng TOKEN chứ không viết cứng mã màu.
   //
-  // Ba mã cũ (#8a8aa0, #4fe3c1, #e0a04a) đều là sắc của chế độ TỐI, viết thẳng
+  // Ba mã cũ (var(--muted-foreground), var(--spectrum-1), var(--warning)) đều là sắc của chế độ TỐI, viết thẳng
   // vào đây nên không đổi theo chủ đề. Trên nền sáng chúng đo được 3,22 — dưới
   // ngưỡng WCAG 4,5, và là bốn lượt trượt tương phản CUỐI CÙNG còn lại của cả
   // ứng dụng sau khi đã sửa token chữ mờ và thẻ nhãn.
@@ -80,7 +80,7 @@ function DeltaBadge({ value }: { value: number }) {
       : "var(--warning)";
   return (
     <span
-      className="metric inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] leading-none"
+      className="metric inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs leading-none"
       style={{
         background: `color-mix(in oklab, ${color} 14%, transparent)`,
         color,
@@ -133,8 +133,8 @@ export function EmptyPanel({
         {icon}
         <h3 className="text-sm font-medium text-foreground">{title}</h3>
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">{text}</p>
-      <div className="mt-2 flex h-20 items-center justify-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">{text}</p>
+      <div className="mt-2 flex h-20 items-center justify-center rounded-lg border border-dashed border-border text-[13px] text-muted-foreground">
         Chưa có dữ liệu
       </div>
     </div>

@@ -10,7 +10,6 @@ import { getProjectService } from "@/lib/projects/project-service.server";
 import { listSocialIntegrationStatus } from "@/lib/integrations/integration-service.server";
 import { listAiProviderStatuses } from "@/lib/ai/ai-provider-registry.server";
 import { getAiKeyService } from "@/lib/ai/ai-key-service.server";
-import { databaseAdapter } from "@/lib/db";
 import { PipelineRunner } from "@/app/(app)/pipelines/pipeline-runner";
 
 // Trang Quy trình = chạy cả luồng thật với sơ đồ trạng thái live theo từng bước.
@@ -145,7 +144,6 @@ export default async function PipelinesPage({
         tichHopDaNoi: banDoTichHop[project.id] ?? [],
       }))}
       canRun={roleHasPermission(identity.role, "pipeline.run")}
-      persistence={databaseAdapter.kind}
       // ⚠️ KHOÁ CỦA CHÍNH NGƯỜI DÙNG, không phải trạng thái theo biến môi trường.
       // Bản trước liệt kê đủ bốn nhà cung cấp dù người này chưa có khoá nào —
       // bấm Chạy thì bước đầu chết với một câu lỗi từ engine, sau khi họ đã

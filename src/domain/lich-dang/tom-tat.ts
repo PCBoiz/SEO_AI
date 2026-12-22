@@ -107,7 +107,7 @@ export function tomTatLich(tt: DauVaoTomTat, bayGio: Date): TomTatLich {
   if (luotHomNay?.ketQua === "da-dang" && luotHomNay.khongDang) {
     return {
       muc: "on",
-      cau: `Bài hôm nay «${luotHomNay.chuDe}» đã viết xong, nằm ở mục Bài đã viết.`,
+      cau: `Bài hôm nay «${luotHomNay.chuDe}» đã viết xong, nằm ở mục Bài viết.`,
       viecCanLam: "Muốn máy tự đẩy bài sang website thì nối website ở trang dự án.",
     };
   }
@@ -133,7 +133,7 @@ export function tomTatLich(tt: DauVaoTomTat, bayGio: Date): TomTatLich {
     const gan = tt.luot[0];
     const duoi =
       gan?.ketQua === "da-dang"
-        ? ` Bài gần nhất «${gan.chuDe}» (${gan.ngay}) ${gan.khongDang ? "nằm ở mục Bài đã viết" : "đã gửi sang website"}.`
+        ? ` Bài gần nhất «${gan.chuDe}» (${gan.ngay}) ${gan.khongDang ? "nằm ở mục Bài viết" : "đã gửi sang website"}.`
         : "";
     return {
       muc: "on",

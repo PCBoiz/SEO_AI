@@ -59,7 +59,7 @@ export function XoaDuAnCard({
       <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
         <Trash2 className="h-4 w-4 text-destructive" /> Xoá hẳn dự án
       </h2>
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Khác <strong>Lưu trữ</strong> (ẩn đi, lấy lại được): xoá hẳn thì{" "}
         <strong>không lấy lại được</strong>.
       </p>
@@ -72,7 +72,7 @@ export function XoaDuAnCard({
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="grid gap-3 text-xs sm:grid-cols-2">
+          <div className="grid gap-3 text-[13px] sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <span className="font-medium text-foreground">Sẽ mất trong Antigravity</span>
               <ul className="list-inside list-disc text-muted-foreground">
@@ -93,7 +93,7 @@ export function XoaDuAnCard({
           </div>
 
           {coBangKhach && (
-            <p className="rounded-md border border-warning/40 bg-warning/10 p-2.5 text-xs text-foreground">
+            <p className="rounded-md border border-warning/40 bg-warning/10 p-2.5 text-[13px] text-foreground">
               ⚠️ Dự án này đang <strong>nhận khách từ website</strong>. Xoá thì
               website không gửi vào bảng được nữa — khách mới sẽ được giữ tạm
               trên máy chủ website, nhưng không tới bảng cho tới khi bạn lập bảng
@@ -101,7 +101,7 @@ export function XoaDuAnCard({
             </p>
           )}
 
-          <label htmlFor={`xoa-${projectId}`} className="text-xs text-muted-foreground">
+          <label htmlFor={`xoa-${projectId}`} className="text-[13px] text-muted-foreground">
             Gõ đúng tên dự án <strong className="text-foreground">{tenDuAn}</strong> để xác nhận:
           </label>
           <input
@@ -109,10 +109,10 @@ export function XoaDuAnCard({
             value={goTen}
             onChange={(e) => setGoTen(e.target.value)}
             autoComplete="off"
-            className="h-8 rounded-md border border-border bg-input px-2 text-xs"
+            className="h-10 rounded-md border border-border bg-input px-2 text-[13px]"
           />
           {loi && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-[13px] text-destructive">
               {loi}
             </p>
           )}

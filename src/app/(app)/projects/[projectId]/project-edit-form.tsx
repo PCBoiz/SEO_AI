@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Archive,
-  ArrowLeft,
   CheckCircle2,
   Loader2,
-  LockKeyhole,
   Plug,
   Plus,
   ShieldCheck,
@@ -54,7 +51,7 @@ const wordpressComMessages: Record<
 > = {
   connected: {
     tone: "success",
-    text: "Đã kết nối WordPress.com — token được mã hóa và lưu vào dự án. Bạn có thể chạy Module 12 để đăng bài.",
+    text: "Đã kết nối WordPress.com — giờ bạn mở một bài viết là đăng được ngay.",
   },
   denied: {
     tone: "error",
@@ -197,35 +194,14 @@ export function ProjectEditForm({
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link href="/projects" aria-label="Quay lại danh sách dự án">
-            <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
-          </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-semibold">{project.name}</h1>
-              <Badge variant={project.status === "active" ? "success" : "outline"}>
-                {project.status === "active" ? "Đang hoạt động" : "Đã lưu trữ"}
-              </Badge>
-            </div>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {canEdit ? "Chỉnh sửa cấu hình dự án đã lưu" : "Cấu hình dự án chỉ đọc"}
-            </p>
-          </div>
-        </div>
-        {!canEdit && <Badge variant="outline"><LockKeyhole className="h-3 w-3" /> Chỉ đọc</Badge>}
-      </div>
-
       <form onSubmit={save} className="flex flex-col gap-4">
         <Card>
-          <CardHeader><CardTitle>Thông tin dự án</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Thông tin website</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Tên dự án" htmlFor="edit-project-name" required>
+            <FormField label="Tên doanh nghiệp" htmlFor="edit-project-name" required>
               <Input id="edit-project-name" value={fields.name} onChange={(event) => updateField("name", event.target.value)} disabled={!canEdit} />
             </FormField>
-            <FormField label="URL website" htmlFor="edit-project-website" required>
+            <FormField label="Địa chỉ website" htmlFor="edit-project-website" required>
               <Input id="edit-project-website" type="url" value={fields.website} onChange={(event) => updateField("website", event.target.value)} disabled={!canEdit} />
             </FormField>
             <FormField label="Địa điểm / thị trường" htmlFor="edit-project-location">
@@ -270,19 +246,19 @@ export function ProjectEditForm({
                   )}
                 </Badge>
               ))}
-              {competitors.length === 0 && <p className="text-xs text-muted-foreground">Chưa cấu hình đối thủ.</p>}
+              {competitors.length === 0 && <p className="text-[13px] text-muted-foreground">Chưa cấu hình đối thủ.</p>}
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> Cấu hình mẫu WordPress</CardTitle>
+            <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> Nối WordPress để đăng bài</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={wordpressEnabled} onChange={(event) => setWordpressEnabled(event.target.checked)} disabled={!canEdit} />
-              Lưu cấu hình WordPress đã mã hóa
+              Website này dùng WordPress
             </label>
             {wordpressEnabled && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -306,9 +282,9 @@ export function ProjectEditForm({
                     ? "alert"
                     : "status"
                 }
-                className={`flex items-start gap-2 rounded-md border p-3 text-xs ${
+                className={`flex items-start gap-2 rounded-md border p-3 text-[13px] ${
                   wordpressComMessages[wordpressComResult].tone === "success"
-                    ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-300"
+                    ? "border-success/30 bg-success/5 text-success"
                     : "border-destructive/30 bg-destructive/10 text-destructive"
                 }`}
               >
@@ -323,15 +299,15 @@ export function ProjectEditForm({
 
             {wordpressEnabled && canEdit && wordpressComConfigured && (
               <div className="flex flex-col gap-2 rounded-lg border border-spectrum-3/30 bg-spectrum-3/5 p-3">
-                <p className="text-xs text-foreground">
+                <p className="text-[13px] text-foreground">
                   Site của bạn ở trên <span className="font-medium">WordPress.com</span> (địa chỉ *.wordpress.com, gói Free/Cá nhân/Cao cấp)?
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground">
                   Bấm nút dưới đây để cấp quyền một chạm — không cần tự lấy token, không cần dùng terminal. Bạn sẽ được chuyển sang WordPress.com để chọn site và bấm Approve, rồi quay lại đây.
                 </p>
                 <a
                   href={`/api/v1/integrations/wordpress-com/start?projectId=${encodeURIComponent(project.id)}`}
-                  className="inline-flex w-fit items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                 >
                   <Plug className="h-3.5 w-3.5" /> Kết nối WordPress.com
                 </a>
@@ -339,19 +315,19 @@ export function ProjectEditForm({
             )}
 
             {wordpressEnabled && <WordpressHelp />}
-            <p className="text-xs text-muted-foreground">Màn hình này chỉ lưu (đã mã hóa). Kết nối thật chạy khi bạn chạy Module 12 · Đăng WordPress.</p>
+            <p className="text-[13px] text-muted-foreground">Mật khẩu được mã hoá khi lưu. Nối xong, mở một bài viết và bấm Gửi bản nháp để đăng.</p>
           </CardContent>
         </Card>
 
-        {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">{error}</p>}
-        {saved && <p role="status" className="flex items-center gap-2 text-xs text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" /> Đã lưu thay đổi dự án.</p>}
+        {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-[13px] text-destructive">{error}</p>}
+        {saved && <p role="status" className="flex items-center gap-2 text-[13px] text-success"><CheckCircle2 className="h-3.5 w-3.5" /> Đã lưu thay đổi.</p>}
 
         {(canEdit || canArchive) && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             {canArchive ? (
-              <Button type="button" variant="destructive" onClick={archiveProject} disabled={Boolean(pending)}>
+              <Button type="button" variant="ghost" onClick={archiveProject} disabled={Boolean(pending)}>
                 {pending === "archive" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Archive className="h-3.5 w-3.5" />}
-                Lưu trữ dự án
+                Lưu trữ website
               </Button>
             ) : <span />}
             {canEdit && (
@@ -363,7 +339,6 @@ export function ProjectEditForm({
           </div>
         )}
       </form>
-    </div>
   );
 }
 

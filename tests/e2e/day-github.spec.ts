@@ -43,7 +43,7 @@ test("dán token → đẩy lên GitHub → hướng dẫn nối Cloudflare lầ
   expect(await tt.json()).toEqual({ ketNoi: null });
 
   await page.goto("/projects");
-  const linkDuAn = page.locator('a[href^="/projects/"]').filter({ hasNotText: /Tạo dự án/ }).first();
+  const linkDuAn = page.getByRole("link", { name: /^Mở / }).first();
   const href = await linkDuAn.getAttribute("href");
   expect(href).toBeTruthy();
   const projectId = href!.split("/")[2]!;
@@ -95,7 +95,7 @@ test("dán token → đẩy lên GitHub → hướng dẫn nối Cloudflare lầ
     return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ketNoi: { login: "cogiang", luuLuc: new Date().toISOString() } }) });
   });
 
-  await page.goto(`/projects/${projectId}`);
+  await page.goto(`/projects/${projectId}#dung-web`);
   const the = page.locator("#dung-web");
   // Luồng từ 18/09: xem thử trước, ƯNG rồi mới hiện phần đưa lên mạng (số
   // điện thoại, GitHub, .zip). Chưa lưu số (bản trả lời giả không có `daLuu`)

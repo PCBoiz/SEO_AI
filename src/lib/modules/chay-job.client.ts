@@ -28,7 +28,7 @@ const cho = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export async function taoVaChoJob(
   moduleKey: string,
   input: Record<string, unknown>,
-  tuyChon: { tenBuoc?: string; onJobId?: (id: string) => void; nhipMs?: number; tranMs?: number } = {},
+  tuyChon: { tenBuoc?: string; onJobId?: (id: string) => void; nhipMs?: number; tranMs?: number; daHuy?: () => boolean } = {},
 ): Promise<JobXem> {
   const ten = tuyChon.tenBuoc ?? moduleKey;
   const r = await fetch(`/api/v1/modules/${encodeURIComponent(moduleKey)}/jobs`, {
@@ -46,8 +46,9 @@ export async function taoVaChoJob(
   const hetHanLuc = Date.now() + (tuyChon.tranMs ?? TRAN_CHO_MS);
   let loiLienTiep = 0;
   while (["queued", "dispatching", "running"].includes(job.status)) {
+    if (tuyChon.daHuy?.()) throw new Error("Đã dừng theo yêu cầu.");
     if (Date.now() > hetHanLuc) {
-      throw new Error(`Bước "${ten}" chạy quá ${Math.round((tuyChon.tranMs ?? TRAN_CHO_MS) / 60_000)} phút mà chưa xong — nó có thể vẫn chạy ở máy chủ; xem ở màn Nội dung đầu ra.`);
+      throw new Error(`Bước "${ten}" chạy quá ${Math.round((tuyChon.tranMs ?? TRAN_CHO_MS) / 60_000)} phút mà chưa xong — nó có thể vẫn chạy ở máy chủ; xem ở trang Bài viết.`);
     }
     await cho(tuyChon.nhipMs ?? NHIP_HOI_MS);
     const hoi = await fetch(`/api/v1/modules/${encodeURIComponent(moduleKey)}/jobs/${job.id}`, { cache: "no-store" });

@@ -59,7 +59,7 @@ export function RunPicker({
           <div className="absolute right-0 z-50 mt-1 w-96 max-w-[90vw] overflow-hidden rounded-md border border-border bg-background shadow-lg">
             <div className="max-h-72 overflow-auto p-1">
               {items.length === 0 && (
-                <p className="p-3 text-xs text-muted-foreground">{emptyText}</p>
+                <p className="p-3 text-[13px] text-muted-foreground">{emptyText}</p>
               )}
               {items.map((item) => (
                 <div
@@ -74,7 +74,7 @@ export function RunPicker({
                       setOpen(false);
                     }}
                   >
-                    <span className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="flex flex-wrap items-center gap-1.5 text-xs">
                       <span className="text-muted-foreground">
                         {item.timestamp}
                       </span>
@@ -82,9 +82,9 @@ export function RunPicker({
                         <span
                           className={
                             item.statusTone === "success"
-                              ? "text-emerald-400"
+                              ? "text-success"
                               : item.statusTone === "destructive"
-                                ? "text-rose-400"
+                                ? "text-destructive"
                                 : "text-muted-foreground"
                           }
                         >
@@ -92,10 +92,10 @@ export function RunPicker({
                         </span>
                       )}
                       {item.pinned && (
-                        <span className="text-amber-400">· 📌 bản chính thức</span>
+                        <span className="text-warning">· 📌 bản chính thức</span>
                       )}
                     </span>
-                    <span className="block truncate text-xs text-foreground">
+                    <span className="block truncate text-[13px] text-foreground">
                       {item.summary}
                     </span>
                   </button>

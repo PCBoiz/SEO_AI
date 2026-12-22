@@ -45,8 +45,9 @@ test("editor creates a persisted project with competitors and an encrypted WordP
   const projectName = `E2E Project ${Date.now()}`;
 
   await page.goto("/projects/new");
-  await page.getByLabel("Tên dự án").fill(projectName);
-  await page.getByLabel("URL website").fill("https://e2e.example.com");
+  await page.getByLabel("Tên doanh nghiệp").fill(projectName);
+  await page.getByLabel("Địa chỉ website").fill("https://e2e.example.com");
+  await page.getByText("Thêm chi tiết: giọng văn, đối thủ, WordPress").click();
   await page.getByLabel("Địa điểm / thị trường").fill("TP. Hồ Chí Minh");
   await page.getByLabel("Ngành nghề").fill("Công nghệ");
   await page.getByLabel("Tên miền đối thủ").fill("competitor.example.com");
@@ -54,7 +55,7 @@ test("editor creates a persisted project with competitors and an encrypted WordP
   await page.getByLabel("WordPress URL").fill("https://blog.e2e.example.com");
   await page.getByLabel("Tên đăng nhập").fill("publisher");
   await page.getByLabel("Mật khẩu ứng dụng").fill("local-placeholder-only");
-  await page.getByRole("button", { name: "Tạo dự án" }).click();
+  await page.getByRole("button", { name: "Lưu website" }).click();
 
   await expect(page).toHaveURL(/\/projects$/);
   const projectCard = page
@@ -71,16 +72,19 @@ test("editor creates a persisted project with competitors and an encrypted WordP
     page.getByTestId("project-card").filter({ hasText: projectName }),
   ).toBeVisible();
 
-  await projectCard.getByRole("link", { name: "Xem chi tiết" }).click();
+  await projectCard.getByRole("link", { name: /^Mở / }).click();
   await expect(page).toHaveURL(/\/projects\/[a-f0-9-]+$/);
+  await page.getByRole("link", { name: "Thông tin", exact: true }).click();
   const updatedName = `${projectName} Updated`;
-  await page.getByLabel("Tên dự án").fill(updatedName);
+  await page.getByLabel("Tên doanh nghiệp").fill(updatedName);
   await page.getByLabel("Thêm đối thủ").fill("second.example.com");
   await page.getByRole("button", { name: "Thêm", exact: true }).click();
   await page.getByRole("button", { name: "Lưu thay đổi" }).click();
   await expect(page.getByRole("status")).toContainText("Đã lưu");
+  // Lưu xong phải ở nguyên thẻ đang sửa (từng nhảy về thẻ đầu).
+  await expect(page).toHaveURL(/#thong-tin$/);
   await page.reload();
-  await expect(page.getByLabel("Tên dự án")).toHaveValue(updatedName);
+  await expect(page.getByLabel("Tên doanh nghiệp")).toHaveValue(updatedName);
   await expect(page.getByText("second.example.com")).toBeVisible();
 
   const response = await page.request.get("/api/v1/projects");
@@ -110,7 +114,7 @@ test("viewer cannot create projects through either UI or API", async ({ page }) 
 
   await page.goto("/projects/new");
   await expect(
-    page.getByRole("heading", { name: "Workspace chỉ đọc" }),
+    page.getByRole("heading", { name: "Tài khoản chỉ xem" }),
   ).toBeVisible();
 });
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 // Màn hình trống dùng chung: thay khoảng trắng vô nghĩa bằng lời giải thích
 // "đang thiếu gì" + đúng một hành động tiếp theo. Đây là chỗ người mới hay lạc
@@ -27,18 +28,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
-      <span
-        className="flex h-14 w-14 items-center justify-center rounded-2xl"
-        style={{
-          background:
-            "linear-gradient(135deg, color-mix(in oklab, var(--spectrum-1) 18%, transparent), color-mix(in oklab, var(--spectrum-3) 18%, transparent))",
-        }}
-      >
-        <Icon className="h-6 w-6 text-spectrum-2" />
-      </span>
+      <Icon className="h-8 w-8 text-muted-foreground" strokeWidth={1.5} aria-hidden />
 
       <div className="flex max-w-md flex-col gap-1.5">
-        <p className="text-sm font-medium text-foreground">{title}</p>
+        <p className="text-base font-semibold text-foreground">{title}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {description}
         </p>
@@ -49,7 +42,7 @@ export function EmptyState({
           {action && (
             <Link
               href={action.href}
-              className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90"
+              className={buttonVariants({ size: "lg" })}
             >
               {action.label}
             </Link>
@@ -57,7 +50,7 @@ export function EmptyState({
           {secondaryAction && (
             <Link
               href={secondaryAction.href}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               {secondaryAction.label}
             </Link>
@@ -66,7 +59,7 @@ export function EmptyState({
       )}
 
       {hint && (
-        <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+        <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
           {hint}
         </p>
       )}

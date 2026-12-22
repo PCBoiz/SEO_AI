@@ -19,6 +19,25 @@ Kho anh em: `D:\vinhomes_ha_long_xanh` (halongxanh360.vn) — nơi bài được
 chi tiết những gì đã làm.** ĐÃ DỪNG sau vòng 80 (báo cáo gửi trong hội thoại
 13/09). Phiên sau chỉ chạy tiếp khi chị nói.
 
+## 22/12/2026 (vòng 102) — Thiết kế lại giao diện: xoay quanh BÀI VIẾT, không quanh module
+
+**Vấn đề gốc.** Một bài viết xong nằm rải ở tám kết quả rời; đọc, sửa, đăng phải
+đi ba trang. Menu bản Đơn giản và bản Đầy đủ gọi cùng một trang bằng hai tên.
+
+**Giờ:**
+- Năm mục giống nhau ở cả hai bản: Trang chủ, Bài viết, Website, Trò chuyện,
+  Công cụ (`dieu-huong.ts`). Bản Đầy đủ chỉ thêm nhóm "Nâng cao". Điện thoại có
+  thanh dưới.
+- `/outputs` gom job thành bài theo `upstreamJobIds` (`gom-bai.ts`), không thêm
+  bảng nào. `/outputs/[id của job thân bài]` là nơi đọc, sửa, chọn tiêu đề, đăng.
+  Mảnh không thuộc bài nào nằm ở tab "Kết quả khác".
+- `/cong-cu` thay cho danh mục module ở bản Đơn giản. Cài đặt gom ba tab, gồm
+  Khoá AI và Kết nối. Trang website chia bốn tab theo neo, neo cũ vẫn đúng.
+- Biểu mẫu chỉ bày ô cần nghĩ; ô điền sẵn và ô tuỳ chọn nằm trong "Tuỳ chỉnh thêm".
+
+**Phải nhớ:** tiêu đề bài lấy dòng ĐẦU của `headlines`, cùng một hàm với lúc đăng
+(`van-ban-bai.ts`). Tách hai bản là trang hiện một tiêu đề, web nhận tiêu đề khác.
+
 ## 22/12/2026 (vòng 101) — Giữ 100 suất cấp quyền Google cho chủ dự án
 
 App chưa được Google thẩm định thì TỔNG CỘNG 100 người, cả đời dự án, cấp được

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { DauTrang, Trang } from "@/components/layout/trang";
+import { moTaDoanhNghiep } from "@/domain/projects/mo-ta-doanh-nghiep";
 import {
   CheckCircle2,
-  ChevronLeft,
   Copy,
   Download,
   Eye,
@@ -36,6 +36,7 @@ const POLL_INTERVAL_MS = 2_500;
 interface ProjectOption {
   id: string;
   name: string;
+  industry: string | null;
   location: string | null;
   language: string;
   tone: string;
@@ -84,6 +85,14 @@ function projectValue(
   return project.name;
 }
 
+/**
+ * Ô đã điền sẵn từ thông tin website, hoặc không bắt buộc: gấp lại. Bày hết ra
+ * thì người mới thấy tám ô ngang hàng nhau trong khi chỉ một ô cần họ nghĩ.
+ */
+function daDienSan(field: ModuleFormField): boolean {
+  return ["location", "language", "tone", "audienceBrief"].includes(field.key) || (!field.required && field.type !== "select");
+}
+
 function initialValues(
   fields: ModuleFormField[],
   project: ProjectOption | undefined,
@@ -116,6 +125,7 @@ export function ModuleRunnerForm({
   projects,
   canRun,
   tenViec,
+  khiNao,
   cheDo,
   aiProviders,
 }: {
@@ -125,12 +135,13 @@ export function ModuleRunnerForm({
   canRun: boolean;
   /** Tên việc theo ngôn ngữ người dùng — xem `ngon-ngu-nguoi-dung.ts`. */
   tenViec: string;
+  /** Một câu "dùng cái này khi nào". */
+  khiNao: string;
   /**
    * "don-gian" thì giấu số hiệu module, mã module và các chữ viết tắt kỹ thuật
    * (BYOK, Presets). Chúng vẫn còn nguyên ở bản đầy đủ cho người cần.
    */
   cheDo: "don-gian" | "nang-cao";
-  persistence?: "sqlite" | "neon";
   aiProviders: Array<{ id: AiProviderId; label: string; model: string }>;
 }) {
   const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
@@ -202,6 +213,7 @@ export function ModuleRunnerForm({
       setAvailableUpstream(
         module.consumes.filter((key) => data.upstream.includes(key)),
       );
+      const duAnDangChon = projects.find((item) => item.id === projectId);
       setValues((current) => {
         const next = { ...current };
         for (const field of module.form) {
@@ -213,6 +225,16 @@ export function ModuleRunnerForm({
             next[field.key] = saved;
           } else if (typeof shared === "string" && shared.length > 0) {
             next[field.key] = shared;
+          } else if (field.key === "audienceBrief" && !next[field.key]) {
+            // Lần chạy đầu: ghép từ chính thông tin website, như ô viết bài ở Trang chủ.
+            next[field.key] = moTaDoanhNghiep(
+              duAnDangChon && {
+                ten: duAnDangChon.name,
+                nganh: duAnDangChon.industry,
+                diaDiem: duAnDangChon.location,
+                website: duAnDangChon.website,
+              },
+            );
           }
         }
         return next;
@@ -221,7 +243,7 @@ export function ModuleRunnerForm({
     return () => {
       cancelled = true;
     };
-  }, [projectId, module.key, module.form, module.consumes]);
+  }, [projectId, projects, module.key, module.form, module.consumes]);
 
   useEffect(() => {
     if (!job || !["queued", "dispatching", "running"].includes(job.status)) {
@@ -347,33 +369,40 @@ export function ModuleRunnerForm({
     }
   }
 
+  const oNhap = (field: ModuleFormField) => (
+    <RunnerField
+      key={field.key}
+      field={field}
+      value={values[field.key] ?? ""}
+      disabled={!canRun || pending}
+      onChange={(value) =>
+        setValues((current) => ({ ...current, [field.key]: value }))
+      }
+      vietHo={
+        canRun && projectId
+          ? {
+              projectId,
+              nhaCungCap: aiProviders,
+              macDinh: aiProvider,
+              // Ô khác trên form + dự án: AI viết ô này đúng ngữ cảnh.
+              boiCanh: {
+                siteName: project?.name ?? "",
+                websiteUrl: project?.website ?? "",
+                ...values,
+              },
+            }
+          : undefined
+      }
+    />
+  );
+
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-        <div>
-          <Link
-            href="/automations"
-            className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />{" "}
-            {cheDo === "don-gian" ? "Quay lại" : "Quay lại thư viện tự động hóa"}
-          </Link>
-          <h1 className="text-xl font-semibold text-foreground">
-            {cheDo === "don-gian"
-              ? tenViec
-              : `Module ${module.moduleNumber} · ${module.title}`}
-          </h1>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            {module.description}
-            {cheDo === "nang-cao"
-              ? " AI gọi trực tiếp bằng API key của bạn (BYOK)."
-              : null}
-          </p>
-        </div>
-        {cheDo === "nang-cao" ? (
-          <Badge variant="success">AI chạy bằng khoá của bạn</Badge>
-        ) : null}
-      </div>
+    <Trang>
+      <DauTrang
+        veDau={cheDo === "don-gian" ? { href: "/cong-cu", ten: "Công cụ" } : { href: "/automations", ten: "Tự động hóa" }}
+        ten={cheDo === "don-gian" ? tenViec : `Module ${module.moduleNumber} · ${module.title}`}
+        moTa={cheDo === "don-gian" ? khiNao : module.description}
+      />
 
       {module.needsIntegrations.length > 0 && (
         <IntegrationSetup
@@ -418,7 +447,7 @@ export function ModuleRunnerForm({
                   value={projectId}
                   onChange={(event) => selectProject(event.target.value)}
                   disabled={!canRun || pending}
-                  className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+                  className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
                 >
                   {projects.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -433,7 +462,7 @@ export function ModuleRunnerForm({
                 description={
                   cheDo === "don-gian"
                     ? "Nếu bạn đã lưu lựa chọn riêng thì hệ thống dùng lựa chọn đó."
-                    : `Model: ${selectedAi?.model ?? "chưa chọn"} — model đã lưu ở trang API Keys được ưu tiên.`
+                    : `Model: ${selectedAi?.model ?? "chưa chọn"} — model đã lưu ở trang Khoá AI được ưu tiên.`
                 }
                 required
               >
@@ -444,7 +473,7 @@ export function ModuleRunnerForm({
                     setAiProvider(event.target.value as AiProviderId)
                   }
                   disabled={!canRun || pending}
-                  className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+                  className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
                 >
                   {aiProviders.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -454,35 +483,19 @@ export function ModuleRunnerForm({
                 </select>
               </FormField>
 
-              {module.form.map((field) => (
-                <RunnerField
-                  key={field.key}
-                  field={field}
-                  value={values[field.key] ?? ""}
-                  disabled={!canRun || pending}
-                  onChange={(value) =>
-                    setValues((current) => ({ ...current, [field.key]: value }))
-                  }
-                  vietHo={
-                    canRun && projectId
-                      ? {
-                          projectId,
-                          nhaCungCap: aiProviders,
-                          macDinh: aiProvider,
-                          // Ô khác trên form + dự án: AI viết ô này đúng ngữ cảnh.
-                          boiCanh: {
-                            siteName: project?.name ?? "",
-                            websiteUrl: project?.website ?? "",
-                            ...values,
-                          },
-                        }
-                      : undefined
-                  }
-                />
-              ))}
+              {module.form.filter((f) => !daDienSan(f)).map(oNhap)}
+              {module.form.some(daDienSan) ? (
+                // Báo lỗi thì mở ra: ô sai có thể nằm trong phần đang gấp.
+                <details key={error ? "loi" : "thuong"} open={Boolean(error)} className="sm:col-span-2">
+                  <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-foreground">
+                    Tuỳ chỉnh thêm
+                  </summary>
+                  <div className="grid gap-4 pt-2 sm:grid-cols-2">{module.form.filter(daDienSan).map(oNhap)}</div>
+                </details>
+              ) : null}
 
               {availableUpstream.length > 0 && (
-                <p className="sm:col-span-2 flex items-start gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/5 p-3 text-xs text-emerald-200">
+                <p className="sm:col-span-2 flex items-start gap-2 rounded-md border border-success/25 bg-success/5 p-3 text-[13px] text-success">
                   <Link2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>
                     Nối luồng tự động: sẽ dùng kết quả đã lưu của dự án —{" "}
@@ -494,12 +507,12 @@ export function ModuleRunnerForm({
                 </p>
               )}
               {!canRun && (
-                <p className="sm:col-span-2 text-xs text-muted-foreground">
+                <p className="sm:col-span-2 text-[13px] text-muted-foreground">
                   Tài khoản chỉ xem không có quyền chạy automation.
                 </p>
               )}
               {projects.length === 0 && (
-                <p className="sm:col-span-2 text-xs text-destructive">
+                <p className="sm:col-span-2 text-[13px] text-destructive">
                   Hãy tạo ít nhất một dự án đang hoạt động trước khi chạy.
                 </p>
               )}
@@ -556,7 +569,7 @@ export function ModuleRunnerForm({
           }
         />
       </div>
-    </div>
+    </Trang>
   );
 }
 
@@ -604,7 +617,7 @@ function RunnerField({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             disabled={disabled}
-            className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+            className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
           >
             {field.options?.map((option) => (
               <option key={option.value} value={option.value}>
@@ -622,7 +635,7 @@ function RunnerField({
           />
         )}
       </FormField>
-      {vietHo && field.type !== "select" && (
+      {vietHo && field.type !== "select" && !["location", "language", "tone"].includes(field.key) && (
         <AiVietHo
           projectId={vietHo.projectId}
           truong={field.key}
@@ -687,12 +700,11 @@ function JobResult({
         {!job && (
           <div className="py-2">
             <p className="text-center text-sm text-muted-foreground">
-              Điền thông tin bên trái rồi bấm <span className="text-foreground">Chạy</span> —
-              kết quả hiện tại đây sau khoảng 20–60 giây.
+              Điền thông tin rồi bấm chạy. Kết quả hiện tại đây sau khoảng 20 đến 60 giây.
             </p>
-            <p className="mt-2 text-center text-xs text-muted-foreground">
+            <p className="mt-2 text-center text-[13px] text-muted-foreground">
               Đã chạy trước đó? Mở &quot;Lịch sử kết quả&quot; để xem lại, sửa và
-              ghim bản tốt nhất làm bản chính thức cho các module sau dùng.
+              ghim bản tốt nhất làm bản chính thức cho các bước sau dùng.
             </p>
           </div>
         )}
@@ -725,15 +737,15 @@ function RunnerRunningState({ status }: { status: string }) {
         <span className="absolute inset-0 animate-ping rounded-full bg-spectrum-2/20" />
         <span
           className="flex h-10 w-10 items-center justify-center rounded-full"
-          style={{ background: "linear-gradient(135deg,#35c4f0,#9b8cff)" }}
+          style={{ background: "var(--primary)" }}
         >
-          <Loader2 className="h-5 w-5 animate-spin text-[#0a0a12]" />
+          <Loader2 className="h-5 w-5 animate-spin text-primary-foreground" />
         </span>
       </div>
       <p className="text-sm font-medium text-foreground">
         {status === "running" ? "AI đang tạo nội dung…" : "Đang chuẩn bị chạy…"}
       </p>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-[13px] text-muted-foreground">
         Giữ tab mở — kết quả tự hiện khi xong.
       </p>
     </div>
@@ -806,7 +818,7 @@ function SucceededOutput({
             <button
               type="button"
               onClick={() => setEditMode(false)}
-              className={`flex items-center gap-1 rounded px-2 py-1 text-xs ${
+              className={`flex items-center gap-1 rounded px-2 py-1 text-[13px] ${
                 !editMode ? "bg-accent text-foreground" : "text-muted-foreground"
               }`}
             >
@@ -815,7 +827,7 @@ function SucceededOutput({
             <button
               type="button"
               onClick={() => setEditMode(true)}
-              className={`flex items-center gap-1 rounded px-2 py-1 text-xs ${
+              className={`flex items-center gap-1 rounded px-2 py-1 text-[13px] ${
                 editMode ? "bg-accent text-foreground" : "text-muted-foreground"
               }`}
             >
@@ -847,7 +859,7 @@ function SucceededOutput({
             />
           ))}
 
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-[13px] text-destructive">{error}</p>}
 
       {/* Tải toàn bộ kết quả — ngang bằng Module 1 */}
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">

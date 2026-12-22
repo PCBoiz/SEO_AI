@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DauTrang, Trang } from "@/components/layout/trang";
 import {
   BarChart3,
   FileText,
@@ -11,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 interface CatalogCard {
@@ -54,28 +55,12 @@ const categoryIcons: Record<string, LucideIcon> = {
 
 export function AutomationCatalog({ cards }: { cards: CatalogCard[] }) {
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold text-foreground">
-            Tự động hóa · chạy từng bước
-          </h1>
-          <p className="mt-0.5 max-w-3xl text-sm text-muted-foreground">
-            Mỗi thẻ là một module độc lập chạy bằng API key của bạn (BYOK): mở ra,
-            nhập đầu vào (có preset + lịch sử theo dự án) và chạy riêng lẻ. Muốn
-            chạy cả chuỗi một phát, sang trang{" "}
-            <Link href="/pipelines" className="text-foreground underline">
-              Quy trình
-            </Link>
-            .
-          </p>
-        </div>
-        <Link href="/pipelines">
-          <Button type="button" size="sm">
-            <Zap className="h-3.5 w-3.5" /> Chạy cả luồng ở Quy trình
-          </Button>
+    <Trang>
+      <DauTrang ten="Tự động hóa" moTa="Chạy riêng từng module, với đầy đủ tuỳ chọn, mẫu đã lưu và lịch sử theo dự án.">
+        <Link href="/pipelines" className={buttonVariants({ variant: "outline", size: "lg" })}>
+          Chạy cả luồng ở Quy trình
         </Link>
-      </div>
+      </DauTrang>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => {
@@ -96,18 +81,14 @@ export function AutomationCatalog({ cards }: { cards: CatalogCard[] }) {
                         {categoryLabels[card.category] ?? card.category}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                       {card.description}
                     </p>
                   </div>
                 </div>
-                <div className="mt-auto flex items-center gap-2 border-t border-border pt-3">
-                  <Badge variant="outline">Chạy bằng khoá của bạn</Badge>
-                  <Link href={card.href} className="ml-auto">
-                    <Button type="button" size="sm">
-                      Mở Module {card.moduleNumber}{" "}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
+                <div className="mt-auto pt-1">
+                  <Link href={card.href} className={buttonVariants({ variant: "outline" })}>
+                    Mở Module {card.moduleNumber} <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </div>
               </CardContent>
@@ -115,6 +96,6 @@ export function AutomationCatalog({ cards }: { cards: CatalogCard[] }) {
           );
         })}
       </div>
-    </div>
+    </Trang>
   );
 }

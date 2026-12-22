@@ -60,20 +60,20 @@ export async function HomNay({
   if (dong.length === 0) return null;
 
   return (
-    <section className="mt-8" aria-labelledby="hom-nay">
+    <section aria-labelledby="hom-nay">
       <h2 id="hom-nay" className="text-lg font-semibold text-foreground">
         Hôm nay máy đã làm gì
       </h2>
-      <ul className="mt-3 flex flex-col gap-3">
+      <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
         {dong.map((d) => (
-          <li key={d.id} className="rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-sm font-medium text-foreground">{d.ten}</p>
+          <li key={d.id} className="p-4 md:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <p className="text-[15px] font-medium text-foreground">{d.ten}</p>
               <Link
                 href={`/projects/${d.id}#lich-dang`}
-                className="inline-flex min-h-8 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
-                Mở lịch &amp; cài đặt <ArrowRight className="h-3 w-3" aria-hidden />
+                Lịch và cài đặt <ArrowRight className="h-3 w-3" aria-hidden />
               </Link>
             </div>
 
@@ -115,21 +115,17 @@ export async function HomNay({
 
             {d.goTuTrang && duocGoHo ? <GoHoLich projectId={d.id} lyDo={d.goTuTrang} cronBat={d.cronBat} /> : null}
 
-            {xemBangKhach ? (
+            {/* Chưa lập bảng khách thì để trang Website mời, không nhắc mỗi sáng. */}
+            {d.khach ? (
             <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
               <Users className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              {d.khach ? (
-                <span>
-                  Khách để lại số trên website:{" "}
-                  {d.khach.lanNhanCuoi ? `lần gần nhất ${lucVN(d.khach.lanNhanCuoi)}` : "chưa có lượt nào"} —{" "}
-                  <a href={d.khach.spreadsheetUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                    mở bảng khách
-                  </a>
-                  .
-                </span>
-              ) : (
-                <span>Chưa lập bảng khách — khách để lại số trên website sẽ không tự vào Google Sheets.</span>
-              )}
+              <span>
+                Khách để lại số trên website:{" "}
+                {d.khach.lanNhanCuoi ? `lần gần nhất ${lucVN(d.khach.lanNhanCuoi)}` : "chưa có lượt nào"}.{" "}
+                <a href={d.khach.spreadsheetUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  Mở bảng khách
+                </a>
+              </span>
             </p>
             ) : null}
           </li>

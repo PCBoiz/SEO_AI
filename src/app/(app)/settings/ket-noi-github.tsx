@@ -57,18 +57,24 @@ export function KetNoiGitHub({
   }
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4" /> GitHub — đẩy web khách lên mạng
+          <KeyRound className="h-4 w-4" /> GitHub, để đưa website lên mạng
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
         <p className="text-muted-foreground">
-          Website dựng cho khách được đẩy lên một kho GitHub riêng tư của bạn; Cloudflare nối với kho đó tự dựng
-          và đưa lên mạng. Token là <em>Personal access token</em> (fine-grained; quyền Contents và
-          Administration: Read and write, cho “All repositories”). Được mã hoá, không hiện lại.
+          Chỉ cần khi bạn dựng website bằng Antigravity và muốn đưa lên mạng: mã nguồn vào một kho riêng tư của
+          bạn, Cloudflare tự dựng từ đó.
         </p>
+        <details className="text-muted-foreground">
+          <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center hover:text-foreground">Lấy mã truy cập thế nào?</summary>
+          <p className="leading-relaxed">
+            Trong GitHub, tạo một <em>Personal access token</em> loại fine-grained, chọn “All repositories”, quyền
+            Contents và Administration ở mức Read and write. Mã được mã hoá và không hiện lại.
+          </p>
+        </details>
         {ketNoi ? (
           <div className="flex flex-wrap items-center gap-3">
             <span>
@@ -76,14 +82,12 @@ export function KetNoiGitHub({
               {new Date(ketNoi.luuLuc).toLocaleString("vi-VN")}.
             </span>
             {canManage && (
-              <Button type="button" size="sm" variant="ghost" onClick={() => void go()} disabled={dangLam}>
+              <Button type="button" variant="ghost" onClick={() => void go()} disabled={dangLam}>
                 Gỡ token
               </Button>
             )}
           </div>
-        ) : (
-          <p className="text-muted-foreground">Chưa có token. Dán vào đây hoặc trong thẻ “Website dựng sẵn” của một dự án.</p>
-        )}
+        ) : null}
         {canManage && (
           <div className="flex flex-wrap items-center gap-2">
             <Input
@@ -95,14 +99,14 @@ export function KetNoiGitHub({
               className="max-w-xs"
               aria-label="Token GitHub"
             />
-            <Button type="button" size="sm" variant="outline" onClick={() => void luu()} disabled={dangLam || token.trim().length < 20}>
+            <Button type="button" variant="outline" onClick={() => void luu()} disabled={dangLam || token.trim().length < 20}>
               {dangLam ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
               {ketNoi ? "Thay token" : "Lưu token"}
             </Button>
           </div>
         )}
         {loi && (
-          <p role="alert" className="text-xs text-destructive">
+          <p role="alert" className="text-[13px] text-destructive">
             {loi}
           </p>
         )}

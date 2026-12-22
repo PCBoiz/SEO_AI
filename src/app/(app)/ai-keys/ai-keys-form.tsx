@@ -3,6 +3,8 @@
 import { useState } from "react";
 import {
   CheckCircle2,
+  ChevronDown,
+  ExternalLink,
   Eye,
   EyeOff,
   KeyRound,
@@ -14,7 +16,6 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField, Input } from "@/components/ui/input";
 import {
   aiModelCatalog,
@@ -23,6 +24,7 @@ import {
   speedLabel,
 } from "@/domain/ai/ai-model-catalog";
 import type { AiProviderId } from "@/domain/ai/ai-model-provider";
+import { NOI_LAY_KHOA } from "@/domain/ai/doan-nha-cung-cap";
 
 const CUSTOM_MODEL = "__custom__";
 
@@ -62,28 +64,21 @@ export function AiKeysForm({
   const initialMap: Record<string, KeyStatusView | undefined> = {};
   for (const key of initialKeys) initialMap[key.provider] = key;
   const [keys, setKeys] = useState(initialMap);
+  const [coKhoa] = useState(() => initialKeys.some((k) => k.configured));
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-          <KeyRound className="h-5 w-5 text-primary" /> API Keys AI
-        </h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Dán API key của bạn cho từng nhà cung cấp và chọn model muốn dùng. Key
-          được mã hoá và lưu an toàn phía máy chủ, không bao giờ hiển thị lại và
-          không gửi cho bên thứ ba. Antigravity dùng key này để chạy các module
-          AI bằng tài khoản của bạn (BYOK) — bạn trả phí trực tiếp cho nhà cung
-          cấp.
-        </p>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
+    <div className="flex flex-col gap-5">
+      <p className="text-[15px] leading-relaxed text-muted-foreground">
+        Máy viết bằng tài khoản AI của chính bạn, bạn trả tiền thẳng cho hãng. Chỉ cần một khoá là đủ dùng.
+      </p>
+      <div className="flex flex-col gap-3">
         {providers.map((provider) => (
           <ProviderCard
             key={provider.id}
             provider={provider}
             status={keys[provider.id]}
+            // Chưa có khoá nào thì mở sẵn hãng đầu tiên để thấy ngay ô dán.
+            moSan={!coKhoa && provider.id === providers[0]?.id}
             onChange={(value) =>
               setKeys((current) => ({ ...current, [provider.id]: value }))
             }
@@ -97,10 +92,12 @@ export function AiKeysForm({
 function ProviderCard({
   provider,
   status,
+  moSan,
   onChange,
 }: {
   provider: ProviderInfo;
   status: KeyStatusView | undefined;
+  moSan: boolean;
   onChange: (value: KeyStatusView | undefined) => void;
 }) {
   const catalog = aiModelCatalog[provider.id as AiProviderId] ?? [];
@@ -144,18 +141,19 @@ function ProviderCard({
     return payload;
   }
 
+  /** Lưu xong thì thử khoá luôn: để người dùng bấm riêng thì họ biết khoá sai lúc bài đã hỏng. */
   async function save() {
     if (!value.trim() || !modelReady) return;
     setPending("save");
     setError(undefined);
     setNotice(undefined);
     try {
-      const payload = await call("/api/v1/ai/keys", "POST");
-      onChange(payload.key);
+      const luu = await call("/api/v1/ai/keys", "POST");
       setValue("");
-      setNotice("Đã lưu key + model an toàn.");
+      onChange(luu.key);
+      await thuKhoa(luu.key);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Không lưu được key.");
+      setError(caught instanceof Error ? caught.message : "Không lưu được khoá.");
     } finally {
       setPending(null);
     }
@@ -166,27 +164,23 @@ function ProviderCard({
     setError(undefined);
     setNotice(undefined);
     try {
-      const payload = await call("/api/v1/ai/keys/verify", "POST");
-      if (payload.verified) {
-        if (status) {
-          onChange({
-            ...status,
-            status: "active",
-            model: payload.model ?? effectiveModel,
-          });
-        }
-        setNotice(`Model "${payload.model ?? effectiveModel}" hợp lệ — đã xác minh.`);
-      } else {
-        if (status) onChange({ ...status, status: "error" });
-        setError(payload.message ?? "Key không hợp lệ.");
-      }
+      await thuKhoa(status);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : "Không xác minh được.",
-      );
+      setError(caught instanceof Error ? caught.message : "Không thử được khoá.");
     } finally {
       setPending(null);
     }
+  }
+
+  async function thuKhoa(hienTai: KeyStatusView | undefined): Promise<void> {
+    const payload = await call("/api/v1/ai/keys/verify", "POST");
+    if (payload.verified) {
+      if (hienTai) onChange({ ...hienTai, status: "active", model: payload.model ?? effectiveModel });
+      setNotice("Khoá dùng được.");
+      return;
+    }
+    if (hienTai) onChange({ ...hienTai, status: "error" });
+    setError(payload.message ?? "Khoá chưa dùng được.");
   }
 
   async function remove() {
@@ -197,51 +191,74 @@ function ProviderCard({
       await call("/api/v1/ai/keys", "DELETE");
       onChange(undefined);
       setValue("");
-      setNotice("Đã xoá key.");
+      setNotice("Đã xoá khoá.");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Không xoá được key.");
+      setError(caught instanceof Error ? caught.message : "Không xoá được khoá.");
     } finally {
       setPending(null);
     }
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center justify-between gap-2">
-          <span>{provider.label}</span>
-          <StatusBadge status={status} />
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {status?.configured && (
-          <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-            {status.keyHint && (
-              <span>
-                Key hiện tại:{" "}
-                <code className="text-foreground">{status.keyHint}</code>
-              </span>
-            )}
-            <span>
-              Model đang dùng:{" "}
-              <code className="text-foreground">
-                {status.model ?? "(mặc định)"}
-              </code>
+    <details open={moSan} className="group rounded-[14px] border border-border bg-card">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 py-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium text-foreground">{provider.label}</span>
+          {status?.configured ? (
+            <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+              {[status.keyHint, status.model].filter(Boolean).join(", ")}
             </span>
+          ) : null}
+        </span>
+        <StatusBadge status={status} />
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="flex flex-col gap-4 border-t border-border p-5">
+        <FormField
+          label={status?.configured ? "Thay khoá mới" : "Dán khoá vào đây"}
+          htmlFor={`ai-key-${provider.id}`}
+          description={
+            <a href={NOI_LAY_KHOA[provider.id as AiProviderId]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-primary underline-offset-4 hover:underline">
+              Lấy khoá {provider.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          }
+        >
+          <div className="flex gap-2">
+            <Input
+              id={`ai-key-${provider.id}`}
+              type={reveal ? "text" : "password"}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              autoComplete="off"
+              disabled={pending !== null}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setReveal((previous) => !previous)}
+              aria-label={reveal ? "Ẩn khoá" : "Hiện khoá"}
+            >
+              {reveal ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </Button>
           </div>
-        )}
+        </FormField>
 
         <FormField
-          label="Model"
+          label="Mẫu AI dùng để viết"
           htmlFor={`ai-model-${provider.id}`}
-          description={`Danh sách tra theo tài liệu từng hãng ngày ${NGAY_TRA_DANH_MUC}; 💲 ít = rẻ. Không thấy model bạn muốn thì tự nhập model ID. Bấm Verify để kiểm tra ngay model đang chọn (dùng key đã lưu).`}
+          description={`Mẫu đầu danh sách hợp với hầu hết mọi việc. 💲 càng ít càng rẻ. Danh mục tra ngày ${NGAY_TRA_DANH_MUC}.`}
         >
           <select
             id={`ai-model-${provider.id}`}
             value={modelChoice}
             onChange={(event) => setModelChoice(event.target.value)}
             disabled={pending !== null}
-            className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-foreground"
+            className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-foreground"
           >
             {catalog.map((option) => (
               <option key={option.id} value={option.id}>
@@ -249,7 +266,7 @@ function ProviderCard({
                 {speedLabel(option.speed)}
               </option>
             ))}
-            <option value={CUSTOM_MODEL}>Tự nhập model khác…</option>
+            <option value={CUSTOM_MODEL}>Tự nhập tên mẫu khác</option>
           </select>
         </FormField>
         {modelChoice === CUSTOM_MODEL && (
@@ -261,44 +278,13 @@ function ProviderCard({
           />
         )}
 
-        <FormField
-          label={status?.configured ? "Thay key mới" : "Dán API key"}
-          htmlFor={`ai-key-${provider.id}`}
-          description="Key chỉ được lưu ở dạng mã hoá và không hiển thị lại sau khi lưu."
-        >
-          <div className="flex gap-2">
-            <Input
-              id={`ai-key-${provider.id}`}
-              type={reveal ? "text" : "password"}
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              placeholder="sk-..."
-              autoComplete="off"
-              disabled={pending !== null}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => setReveal((previous) => !previous)}
-              aria-label={reveal ? "Ẩn key" : "Hiện key"}
-            >
-              {reveal ? (
-                <EyeOff className="h-4 w-4" />
-              ) : (
-                <Eye className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
-        </FormField>
-
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
         {notice && (
-          <p role="status" className="text-sm text-emerald-400">
+          <p role="status" className="text-sm text-success">
             {notice}
           </p>
         )}
@@ -314,21 +300,23 @@ function ProviderCard({
             ) : (
               <KeyRound className="h-4 w-4" />
             )}
-            Lưu key
+            {pending === "save" ? "Đang kiểm khoá" : "Lưu khoá"}
           </Button>
+          {status?.configured && (
           <Button
             type="button"
             variant="outline"
             onClick={verify}
-            disabled={pending !== null || !status?.configured}
+            disabled={pending !== null}
           >
             {pending === "verify" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <ShieldCheck className="h-4 w-4" />
             )}
-            Verify
+            Thử lại khoá
           </Button>
+          )}
           {status?.configured && (
             <Button
               type="button"
@@ -345,20 +333,20 @@ function ProviderCard({
             </Button>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </details>
   );
 }
 
 function StatusBadge({ status }: { status: KeyStatusView | undefined }) {
   if (!status?.configured) {
-    return <Badge variant="warning">Chưa cấu hình</Badge>;
+    return <Badge variant="outline">Chưa có</Badge>;
   }
   if (status.status === "active") {
     return (
       <Badge variant="success">
         <CheckCircle2 className="mr-1 h-3 w-3" />
-        Đã xác minh
+        Dùng được
       </Badge>
     );
   }
@@ -366,14 +354,14 @@ function StatusBadge({ status }: { status: KeyStatusView | undefined }) {
     return (
       <Badge variant="destructive">
         <ShieldAlert className="mr-1 h-3 w-3" />
-        Lỗi key
+        Cần xem lại
       </Badge>
     );
   }
   return (
     <Badge variant="blue">
       <ShieldQuestion className="mr-1 h-3 w-3" />
-      Chưa xác minh
+      Chưa thử
     </Badge>
   );
 }

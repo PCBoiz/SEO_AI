@@ -65,7 +65,7 @@ export interface LuotLich {
    * `[luat] “trích”` của lượt trước, được đưa vào lời nhắc để AI tránh.
    */
   suaVi?: string[];
-  /** Lúc mở lượt dự án chưa nối website: viết xong để ở mục Bài đã viết, không đẩy đi đâu. */
+  /** Lúc mở lượt dự án chưa nối website: viết xong để ở mục Bài viết, không đẩy đi đâu. */
   khongDang?: boolean;
 }
 

@@ -50,7 +50,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!model) {
       throw new ValidationError(
         "AI_MODEL_MISSING",
-        "Chưa xác định model AI — lưu model ở trang API Keys.",
+        "Chưa xác định model AI — lưu model ở trang Khoá AI.",
       );
     }
 

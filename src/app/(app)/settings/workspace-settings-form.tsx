@@ -62,27 +62,23 @@ export function WorkspaceSettingsForm({
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold">Cài đặt workspace</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">Thông tin workspace và thành viên được lưu cục bộ</p>
-        </div>
-        {!canEdit && <Badge variant="outline"><LockKeyhole className="h-3 w-3" /> Chỉ chủ sở hữu</Badge>}
-      </div>
+    <>
       <Card>
-        <CardHeader><CardTitle>Thông tin chung</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center justify-between gap-3">Không gian làm việc {!canEdit && <Badge variant="outline"><LockKeyhole className="h-3 w-3" /> Chỉ chủ sở hữu sửa được</Badge>}</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={submit} className="flex flex-col gap-4">
-            <FormField label="Tên workspace" htmlFor="workspace-name" required>
+            <FormField label="Tên không gian" htmlFor="workspace-name" required>
               <Input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} disabled={!canEdit || pending} />
             </FormField>
-            <FormField label="Slug workspace" htmlFor="workspace-slug" description="Chỉ dùng chữ thường, số và dấu gạch ngang." required>
-              <Input id="workspace-slug" value={slug} onChange={(event) => setSlug(event.target.value)} disabled={!canEdit || pending} />
-            </FormField>
-            {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
-            {saved && <p role="status" className="flex items-center gap-2 text-xs text-emerald-400"><CheckCircle2 className="h-3.5 w-3.5" /> Đã lưu workspace.</p>}
-            {canEdit && <Button type="submit" className="self-end" disabled={pending}>{pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Lưu workspace</Button>}
+            <details>
+              <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm text-muted-foreground hover:text-foreground">Mã định danh</summary>
+              <FormField label="Mã không gian" htmlFor="workspace-slug" description="Chữ thường, số và dấu gạch ngang. Ít khi cần sửa." required>
+                <Input id="workspace-slug" value={slug} onChange={(event) => setSlug(event.target.value)} disabled={!canEdit || pending} />
+              </FormField>
+            </details>
+            {error && <p role="alert" className="text-[13px] text-destructive">{error}</p>}
+            {saved && <p role="status" className="flex items-center gap-2 text-[13px] text-success"><CheckCircle2 className="h-3.5 w-3.5" /> Đã lưu.</p>}
+            {canEdit && <Button type="submit" className="self-start" disabled={pending}>{pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Lưu</Button>}
           </form>
         </CardContent>
       </Card>
@@ -91,12 +87,12 @@ export function WorkspaceSettingsForm({
         <CardContent className="flex flex-col divide-y divide-border">
           {workspace.members.map((member) => (
             <div key={member.userId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-              <div className="min-w-0"><p className="truncate text-sm">{member.displayName}</p><p className="truncate text-xs text-muted-foreground">{member.email}</p></div>
+              <div className="min-w-0"><p className="truncate text-sm">{member.displayName}</p><p className="truncate text-[13px] text-muted-foreground">{member.email}</p></div>
               <Badge variant="outline">{member.role === "owner" ? "Chủ sở hữu" : member.role === "editor" ? "Biên tập viên" : "Chỉ xem"}</Badge>
             </div>
           ))}
         </CardContent>
       </Card>
-    </div>
+    </>
   );
 }

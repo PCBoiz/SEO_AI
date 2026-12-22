@@ -4,7 +4,7 @@ import type { SitemapNode } from "@/domain/sitemap/sitemap-structure";
 // quang phổ), các nhánh cấp 1 toả ra vòng trong, cấp 2 ở vòng ngoài. SVG thuần,
 // tính toán tất định (không random) → an toàn SSR, không mismatch hydrate.
 
-const SPECTRUM = ["#4fe3c1", "#35c4f0", "#9b8cff", "#e07ad6"];
+const SPECTRUM = ["var(--spectrum-1)", "var(--spectrum-2)", "var(--spectrum-3)", "var(--spectrum-4)"];
 const W = 680;
 const H = 520;
 const CX = W / 2;
@@ -35,7 +35,7 @@ export function RadialSitemap({ root }: { root: SitemapNode }) {
 
   if (n === 0) {
     return (
-      <p className="py-6 text-center text-xs text-muted-foreground">
+      <p className="py-6 text-center text-[13px] text-muted-foreground">
         Chưa đủ dữ liệu để dựng sơ đồ.
       </p>
     );
@@ -70,9 +70,9 @@ export function RadialSitemap({ root }: { root: SitemapNode }) {
       >
         <defs>
           <radialGradient id="rs-core" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#9b8cff" />
-            <stop offset="55%" stopColor="#35c4f0" />
-            <stop offset="100%" stopColor="#4fe3c1" />
+            <stop offset="0%" stopColor="var(--spectrum-3)" />
+            <stop offset="55%" stopColor="var(--spectrum-2)" />
+            <stop offset="100%" stopColor="var(--spectrum-1)" />
           </radialGradient>
         </defs>
 
@@ -140,7 +140,7 @@ export function RadialSitemap({ root }: { root: SitemapNode }) {
           y={CY}
           dominantBaseline="middle"
           textAnchor="middle"
-          fill="#0a0a12"
+          fill="var(--card)"
           fontSize={10}
           fontWeight={600}
         >

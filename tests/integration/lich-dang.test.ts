@@ -584,7 +584,7 @@ describe("lịch đăng bài — một ngày một bài, chạy thật trên SQL
     expect(tt.luot[0]).toMatchObject({ ketQua: "da-dang", khongDang: true });
     const cau = tomTatLich(tt, LUC_0605);
     expect(cau.muc).toBe("on");
-    expect(cau.cau).toContain("mục Bài đã viết");
+    expect(cau.cau).toContain("mục Bài viết");
     expect(cau.duyetUrl).toBeUndefined();
   });
 

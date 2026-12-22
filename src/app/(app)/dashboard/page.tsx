@@ -1,3 +1,4 @@
+import { DauTrang, Trang } from "@/components/layout/trang";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -74,18 +75,8 @@ export default async function DashboardPage() {
   const isFresh = projects.length === 0 && recentJobs.length === 0;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      {/* Header */}
-      <header className="flex flex-col gap-1">
-        <span className="eyebrow">Mission control</span>
-        <h1 className="display-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Đưa nội dung <span className="aurora-text">bay lên top</span>
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Toàn cảnh tự động hóa SEO &amp; GEO của workspace{" "}
-          <span className="text-foreground">{identity.workspaceName}</span>.
-        </p>
-      </header>
+    <Trang>
+      <DauTrang ten="Đưa nội dung bay lên top" moTa="Mọi việc đã chạy, đang chạy và cần xem lại." />
 
       {isFresh ? (
         <OnboardingHero />
@@ -139,7 +130,7 @@ export default async function DashboardPage() {
                 </h2>
                 <Link
                   href="/outputs"
-                  className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                  className="flex items-center gap-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   Tất cả đầu ra <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -170,7 +161,7 @@ export default async function DashboardPage() {
           </section>
         </>
       )}
-    </div>
+    </Trang>
   );
 }
 
@@ -194,7 +185,7 @@ function KpiCard({
   return (
     <div className="glass glass-hover flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className="text-[13px] text-muted-foreground">{label}</span>
         <span
           className="flex h-7 w-7 items-center justify-center rounded-lg"
           style={{
@@ -208,7 +199,7 @@ function KpiCard({
       <span className="metric text-3xl font-semibold text-foreground">
         {value}
       </span>
-      <span className={`text-xs ${subTone ?? "text-muted-foreground"}`}>
+      <span className={`text-[13px] ${subTone ?? "text-muted-foreground"}`}>
         {sub}
       </span>
     </div>
@@ -236,11 +227,11 @@ function ActivityRow({
       <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm text-foreground">{title}</span>
-        <span className="truncate text-xs text-muted-foreground">{project}</span>
+        <span className="truncate text-[13px] text-muted-foreground">{project}</span>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
-        <span className={`text-xs ${meta.text}`}>{meta.label}</span>
-        <span className="metric text-[10px] text-muted-foreground">
+        <span className={`text-[13px] ${meta.text}`}>{meta.label}</span>
+        <span className="metric text-xs text-muted-foreground">
           {relativeTime(job.createdAt)}
         </span>
       </div>
@@ -262,7 +253,7 @@ function PipelineMini() {
         </h2>
         <Link
           href="/pipelines"
-          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="flex items-center gap-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
         >
           Chạy cả luồng <ArrowRight className="h-3.5 w-3.5" />
         </Link>
@@ -271,7 +262,7 @@ function PipelineMini() {
         {steps.map((step, idx) => (
           <li key={step.number} className="flex items-stretch gap-3">
             <div className="flex flex-col items-center">
-              <span className="metric flex h-6 w-6 items-center justify-center rounded-full border border-border bg-accent text-[10px] text-foreground">
+              <span className="metric flex h-6 w-6 items-center justify-center rounded-full border border-border bg-accent text-xs text-foreground">
                 {step.number}
               </span>
               {idx < steps.length - 1 && (
@@ -279,13 +270,13 @@ function PipelineMini() {
                   className="w-px flex-1"
                   style={{
                     background:
-                      "linear-gradient(180deg,var(--spectrum-1),var(--spectrum-3))",
+                      "var(--border)",
                     minHeight: "14px",
                   }}
                 />
               )}
             </div>
-            <span className="pb-3 pt-0.5 text-xs text-muted-foreground">
+            <span className="pb-3 pt-0.5 text-[13px] text-muted-foreground">
               {step.title}
             </span>
           </li>
@@ -299,22 +290,18 @@ function GeoConnectCard() {
   return (
     <div
       className="glass flex flex-col gap-3 p-5"
-      style={{
-        background:
-          "linear-gradient(135deg,rgba(79,227,193,.08),rgba(155,140,255,.08),rgba(224,122,214,.08))",
-      }}
     >
       <div className="flex items-center gap-2">
         <Search className="h-4 w-4 text-seo" />
         <h2 className="text-sm font-medium text-foreground">Theo dõi GEO</h2>
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Kết nối Google Search Console để đo clicks, vị trí và các trang được AI
         trích dẫn — ngay trong app.
       </p>
       <Link
         href="/analytics"
-        className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-accent"
+        className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-accent"
       >
         Kết nối Search Console <ArrowRight className="h-3.5 w-3.5" />
       </Link>
@@ -362,7 +349,7 @@ function OnboardingHero() {
             className="glass-hover flex flex-col gap-2 rounded-xl border border-border p-4"
           >
             <div className="flex items-center gap-2">
-              <span className="metric text-xs text-muted-foreground">
+              <span className="metric text-[13px] text-muted-foreground">
                 0{idx + 1}
               </span>
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-seo">
@@ -372,8 +359,8 @@ function OnboardingHero() {
             <span className="text-sm font-medium text-foreground">
               {step.title}
             </span>
-            <span className="text-xs text-muted-foreground">{step.desc}</span>
-            <span className="mt-1 inline-flex items-center gap-1 text-xs text-foreground">
+            <span className="text-[13px] text-muted-foreground">{step.desc}</span>
+            <span className="mt-1 inline-flex items-center gap-1 text-[13px] text-foreground">
               {step.cta} <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </Link>
@@ -385,7 +372,7 @@ function OnboardingHero() {
 
 function EmptyRow({ text }: { text: string }) {
   return (
-    <div className="flex items-center gap-2 py-8 text-center text-xs text-muted-foreground">
+    <div className="flex items-center gap-2 py-8 text-center text-[13px] text-muted-foreground">
       <Circle className="h-3 w-3" />
       <span className="flex-1 text-left">{text}</span>
     </div>

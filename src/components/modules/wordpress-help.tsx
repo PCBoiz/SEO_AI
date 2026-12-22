@@ -8,11 +8,11 @@ import { ChevronRight } from "lucide-react";
 export function WordpressHelp() {
   return (
     <details className="group rounded-lg border border-border bg-background/40">
-      <summary className="flex cursor-pointer list-none items-center gap-2 p-3 text-xs font-medium text-foreground">
+      <summary className="flex cursor-pointer list-none items-center gap-2 p-3 text-[13px] font-medium text-foreground">
         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
         Lấy thông tin xác thực ở đâu? (không cần cài plugin)
       </summary>
-      <div className="flex flex-col gap-3 border-t border-border p-3 text-xs leading-relaxed text-muted-foreground">
+      <div className="flex flex-col gap-3 border-t border-border p-3 text-[13px] leading-relaxed text-muted-foreground">
         <p>
           Có <span className="text-foreground">hai loại site WordPress</span> và cách lấy khác nhau.
           Hệ thống <span className="text-foreground">tự nhận diện</span> khi đăng bài — bạn chỉ cần
@@ -78,7 +78,7 @@ export function WordpressHelp() {
           </p>
         </div>
 
-        <p className="rounded-md border border-amber-500/25 bg-amber-500/5 p-2.5 text-amber-200/90">
+        <p className="rounded-md border border-warning/25 bg-warning/5 p-2.5 text-warning">
           <span className="font-medium">Không thấy mục Application Passwords?</span> Site chưa chạy
           HTTPS (WordPress ẩn mục này trên HTTP), plugin bảo mật (Wordfence, Solid Security, All In
           One WP Security…) đã tắt nó, hoặc hosting chặn REST API. Nếu site của bạn là

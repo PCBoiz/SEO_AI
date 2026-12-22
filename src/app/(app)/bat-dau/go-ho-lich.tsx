@@ -56,7 +56,7 @@ export function GoHoLich({ projectId, lyDo, cronBat }: { projectId: string; lyDo
   }, [projectId, lyDo]);
 
   return (
-    <p role="status" className="mt-2 text-xs leading-relaxed text-muted-foreground">
+    <p role="status" className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
       {tin}
       {cronBat ? null : " Dán dòng crontab (mục 15) thì việc này chạy cả khi không ai mở trang."}
     </p>

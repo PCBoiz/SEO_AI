@@ -10,8 +10,8 @@ export function Input({ className, type, ...props }: InputProps) {
     <input
       type={type}
       className={cn(
-        "flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors",
-        "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "flex h-10 w-full rounded-lg border border-border bg-input px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
@@ -72,8 +72,8 @@ export function Textarea({ className, rows = 3, toiDaDong = 10, onInput, ...prop
         onInput?.(event);
       }}
       className={cn(
-        "flex w-full rounded-md border border-border bg-input px-3 py-2 text-sm leading-5 text-foreground placeholder:text-muted-foreground transition-colors resize-none",
-        "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "flex w-full rounded-lg border border-border bg-input px-3 py-2 text-sm leading-5 text-foreground placeholder:text-muted-foreground transition-colors resize-none",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
@@ -87,7 +87,7 @@ export type LabelProps = React.LabelHTMLAttributes<HTMLLabelElement>;
 export function Label({ className, ...props }: LabelProps) {
   return (
     <label
-      className={cn("text-xs font-medium text-muted-foreground", className)}
+      className={cn("text-sm font-medium text-foreground", className)}
       {...props}
     />
   );
@@ -123,9 +123,9 @@ export function FormField({
       )}
       {children}
       {description && !error && (
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-[13px] text-muted-foreground">{description}</p>
       )}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-[13px] text-destructive">{error}</p>}
     </div>
   );
 }
