@@ -12,6 +12,7 @@ import {
   type SitePage,
   type SiteSnapshot,
 } from "@/domain/site-audit/site-snapshot";
+import { docCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 
 // Đọc cấu trúc + nội dung của một website CÓ SẴN.
 //
@@ -107,9 +108,7 @@ function toSitePage(item: WordpressItem, all: WordpressItem[]): SitePage {
  */
 async function resolveWordpressApiBase(siteUrl: string): Promise<string | null> {
   try {
-    const probe = await fetchWithTimeout(`${siteUrl}/wp-json/`, {
-      redirect: "follow",
-    });
+    const probe = await fetchWithTimeout(`${siteUrl}/wp-json/`);
     const canonical = originOf(probe.url) ?? siteUrl;
     if (probe.status !== 404) return `${canonical}/wp-json/wp/v2`;
 
@@ -117,9 +116,7 @@ async function resolveWordpressApiBase(siteUrl: string): Promise<string | null> 
     const host = hostOf(canonical);
     if (!host) return null;
     const viaPublicApi = `https://public-api.wordpress.com/wp/v2/sites/${host}`;
-    const check = await fetchWithTimeout(`${viaPublicApi}/pages?per_page=1`, {
-      redirect: "follow",
-    });
+    const check = await fetchWithTimeout(`${viaPublicApi}/pages?per_page=1`);
     return check.ok ? viaPublicApi : null;
   } catch {
     return null;
@@ -183,12 +180,11 @@ function normalizeSiteUrl(value: string): string {
 
 async function fetchWithTimeout(
   url: string,
-  init?: RequestInit,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await docCongKhai(url, { signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -196,7 +192,7 @@ async function fetchWithTimeout(
 
 async function fetchText(url: string): Promise<string | null> {
   try {
-    const response = await fetchWithTimeout(url, { redirect: "follow" });
+    const response = await fetchWithTimeout(url);
     return response.ok ? await response.text() : null;
   } catch {
     return null;
@@ -205,7 +201,7 @@ async function fetchText(url: string): Promise<string | null> {
 
 async function fetchJson<T>(url: string): Promise<T | null> {
   try {
-    const response = await fetchWithTimeout(url, { redirect: "follow" });
+    const response = await fetchWithTimeout(url);
     return response.ok ? ((await response.json()) as T) : null;
   } catch {
     return null;

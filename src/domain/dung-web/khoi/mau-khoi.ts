@@ -67,7 +67,7 @@ const dauTrang: KhoiMau = {
   truong: [],
   sinh(_nd, ctx) {
     const muc = ctx.trang
-      .map((t) => `          <a href=${chuoi(t.duong)} className="chu-phu hover:opacity-80">${chu(t.tieuDe)}</a>`)
+      .map((t) => `          <a href=${chu(t.duong)} className="chu-phu hover:opacity-80">${chu(t.tieuDe)}</a>`)
       .join("\n");
     return `import Link from "next/link";
 ${NHAP_THONG_TIN}
@@ -97,7 +97,7 @@ const chanTrang: KhoiMau = {
     const moTaViet = layChu(nd, "moTa", "");
     const moTa = moTaViet ? chu(moTaViet) : "{`${THONG_TIN.ten} — liên hệ ${THONG_TIN.dienThoai}.`}";
     const muc = ctx.trang
-      .map((t) => `            <li><a href=${chuoi(t.duong)} className="chu-phu hover:opacity-80">${chu(t.tieuDe)}</a></li>`)
+      .map((t) => `            <li><a href=${chu(t.duong)} className="chu-phu hover:opacity-80">${chu(t.tieuDe)}</a></li>`)
       .join("\n");
     return `${NHAP_THONG_TIN}
 
@@ -179,7 +179,7 @@ const moDau: KhoiMau = {
     const khoiAnh = bia
       ? `
         <div className="mt-10 aspect-[4/3] overflow-hidden bo md:mt-0">
-          <img src=${chuoi(`/anh/${bia.ten}`)}${srcSet ? `\n            srcSet=${chuoi(srcSet)}\n            sizes="(min-width: 1296px) 34.25rem, (min-width: 768px) calc(50vw - 3.75rem), calc(100vw - 3rem)"\n           ` : ""} alt=${chuoi(bia.alt)} width={${bia.rong ?? 1200}} height={${bia.cao ?? 900}} className="h-full w-full object-cover" loading="eager" fetchPriority="high" />
+          <img src=${chu(`/anh/${bia.ten}`)}${srcSet ? `\n            srcSet=${chu(srcSet)}\n            sizes="(min-width: 1296px) 34.25rem, (min-width: 768px) calc(50vw - 3.75rem), calc(100vw - 3rem)"\n           ` : ""} alt=${chu(bia.alt)} width={${bia.rong ?? 1200}} height={${bia.cao ?? 900}} className="h-full w-full object-cover" loading="eager" fetchPriority="high" />
         </div>`
       : "";
     return tep(
@@ -242,17 +242,17 @@ ${ctx.anh
   .slice(0, 8)
   .map(
     (a) => `          <img
-            src=${chuoi(`/anh/${a.ten}`)}${
+            src=${chu(`/anh/${a.ten}`)}${
               // Ô cao 16rem (22rem từ 768px), rộng theo tỉ lệ ảnh → bề ngang
               // hiện = cao × (rộng/cao), nhưng CSS chặn ở 80vw (`max-w-[80vw]`)
               // → `min(80vw, …)`. Có tỉ lệ thật mới tính được `sizes`.
               srcSetAnh(a) && a.rong && a.cao
                 ? `
-            srcSet=${chuoi(srcSetAnh(a)!)}
+            srcSet=${chu(srcSetAnh(a)!)}
             sizes="(min-width: 768px) min(80vw, ${(22 * (a.rong / a.cao)).toFixed(1)}rem), min(80vw, ${(16 * (a.rong / a.cao)).toFixed(1)}rem)"`
                 : ""
             }
-            alt=${chuoi(a.alt)}${
+            alt=${chu(a.alt)}${
               // Dải cuộn ngang dùng w-auto: bề ngang ô lấy từ tỉ lệ ảnh, nên
               // chỉ ghi kích thước khi đọc được THẬT — đoán sai là ô đổi cỡ.
               a.rong && a.cao
@@ -393,8 +393,8 @@ const diaChiGioMo: KhoiMau = {
       ? `
           <div className="the overflow-hidden">
             <iframe
-              title=${chuoi(`Bản đồ: ${diaChi}`)}
-              src=${chuoi(`https://www.google.com/maps?q=${hoi}&output=embed`)}
+              title=${chu(`Bản đồ: ${diaChi}`)}
+              src=${chu(`https://www.google.com/maps?q=${hoi}&output=embed`)}
               className="block h-72 w-full md:h-full"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -403,7 +403,7 @@ const diaChiGioMo: KhoiMau = {
       : "";
     const nutChiDuong = diaChi
       ? `
-            <a href=${chuoi(`https://www.google.com/maps/search/?api=1&query=${hoi}`)} target="_blank" rel="noopener noreferrer" className="nut nut-phu">${chu("Chỉ đường")}</a>`
+            <a href=${chu(`https://www.google.com/maps/search/?api=1&query=${hoi}`)} target="_blank" rel="noopener noreferrer" className="nut nut-phu">${chu("Chỉ đường")}</a>`
       : "";
     return tep(
       "DiaChiGioMo",

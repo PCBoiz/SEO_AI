@@ -210,7 +210,7 @@ describe("dungCayTep — cây tệp Next.js dựng được", () => {
     expect(tt).toContain("export const LINK_GOI");
     // Không khối nào, trang nào gõ thẳng số hay `tel:` — đổi số là sửa một dòng.
     for (const d of danhSachTep.filter((x) => x.startsWith("src/components/") || x.startsWith("src/app/"))) {
-      expect(doc(d), d).not.toContain('href="tel:');
+      expect(doc(d), d).not.toMatch(/href=\{?"tel:/);
       expect(doc(d), d).not.toContain("0900 000 000");
     }
     // Khối có nút gọi thì có dòng nhập; đầu trang dùng tên từ thong-tin.
@@ -337,7 +337,7 @@ describe("dungCayTep — cây tệp Next.js dựng được", () => {
     // Nút bọc trong điều kiện — không có Zalo thì không vẽ, và KHÔNG rơi về tel:.
     const noi = theo.get("src/components/khoi/lien-he-noi.tsx") as string;
     expect(noi).toContain("{THONG_TIN.zalo ? <a href={THONG_TIN.zalo}");
-    expect(noi).not.toContain('href="tel:');
+    expect(noi).not.toMatch(/href=\{?"tel:/);
     expect(theo.get("src/components/khoi/site-footer.tsx")).toContain("{THONG_TIN.zalo ? <li>");
     // Có link thì ghi vào thong-tin.ts — thêm sau cũng chỉ sửa một dòng.
     const coZalo = dungCayTep(kienTruc(), THIET_KE, { dienThoai: "0912 345 678", zalo: "https://zalo.me/0912345678" });
@@ -359,8 +359,8 @@ describe("dungCayTep — cây tệp Next.js dựng được", () => {
     expect(Buffer.isBuffer(kq.theoDuong.get(anhTep[0]!))).toBe(true);
     // Khối mở đầu dùng tấm đầu tiên, kèm alt.
     const hero = kq.doc("src/components/khoi/hero-anh.tsx");
-    expect(hero).toContain(`src="/${anhTep[0]!.slice("public/".length)}"`);
-    expect(hero).toContain('alt="Mặt tiền phòng khám"');
+    expect(hero).toContain(`src={"/${anhTep[0]!.slice("public/".length)}"}`);
+    expect(hero).toContain('alt={"Mặt tiền phòng khám"}');
   });
 
   it("không có ảnh thì khối mở đầu không có thẻ img, và dải ảnh tự biến mất", () => {
@@ -475,7 +475,7 @@ describe("dungCayTep — cây tệp Next.js dựng được", () => {
     const co = dung(kt, {
       "/#1": { diaChi: "12 Trần Hưng Đạo, Hạ Long, Quảng Ninh", gioMo: ["Thứ 2–6: 8:00–20:00", "Chủ nhật: nghỉ"], ghiChu: "Đỗ xe trước cửa." },
     }).doc("src/components/khoi/dia-chi-gio-mo.tsx");
-    expect(co).toContain('src="https://www.google.com/maps?q=12%20Tr%E1%BA%A7n%20H%C6%B0ng%20%C4%90%E1%BA%A1o%2C%20H%E1%BA%A1%20Long%2C%20Qu%E1%BA%A3ng%20Ninh&output=embed"');
+    expect(co).toContain('src={"https://www.google.com/maps?q=12%20Tr%E1%BA%A7n%20H%C6%B0ng%20%C4%90%E1%BA%A1o%2C%20H%E1%BA%A1%20Long%2C%20Qu%E1%BA%A3ng%20Ninh&output=embed"}');
     expect(co).toContain('loading="lazy"');
     expect(co).toContain("Chỉ đường");
     expect(co).toContain("Chủ nhật: nghỉ");
@@ -567,11 +567,11 @@ describe("dungCayTep — cây tệp Next.js dựng được", () => {
     expect(that.danhSachTep.filter((d) => d.startsWith("public/anh/"))).toEqual(["public/anh/mat-tien.webp", "public/anh/mat-tien-400.webp", "public/anh/mat-tien-800.webp"]);
     expect(that.theoDuong.get("public/anh/mat-tien-800.webp")).toBe(b800);
     const hero = that.doc("src/components/khoi/hero-anh.tsx");
-    expect(hero).toContain('srcSet="/anh/mat-tien-400.webp 400w, /anh/mat-tien-800.webp 800w, /anh/mat-tien.webp 1600w"');
+    expect(hero).toContain('srcSet={"/anh/mat-tien-400.webp 400w, /anh/mat-tien-800.webp 800w, /anh/mat-tien.webp 1600w"}');
     expect(hero).toContain('sizes="(min-width: 1296px) 34.25rem, (min-width: 768px) calc(50vw - 3.75rem), calc(100vw - 3rem)"');
-    expect(hero).toContain('src="/anh/mat-tien.webp"');
+    expect(hero).toContain('src={"/anh/mat-tien.webp"}');
     const dai = that.doc("src/components/khoi/dai-anh-lon.tsx");
-    expect(dai).toContain('srcSet="/anh/mat-tien-400.webp 400w, /anh/mat-tien-800.webp 800w, /anh/mat-tien.webp 1600w"');
+    expect(dai).toContain('srcSet={"/anh/mat-tien-400.webp 400w, /anh/mat-tien-800.webp 800w, /anh/mat-tien.webp 1600w"}');
     // Ô cao 16rem/22rem, ảnh 4:3 → rộng 21.3rem / 29.3rem, nhưng không quá 80vw (CSS chặn).
     expect(dai).toContain('sizes="(min-width: 768px) min(80vw, 29.3rem), min(80vw, 21.3rem)"');
     // Bản nhỏ mà không đọc được kích thước gốc thì bỏ cả (không ghi tệp thừa, không srcSet).

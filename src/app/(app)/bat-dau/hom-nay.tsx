@@ -5,6 +5,7 @@ import type { AuthenticatedIdentity } from "@/lib/auth/dal";
 import { trangThaiLich } from "@/lib/lich-dang/lich-dang.server";
 import { trangThaiBangKhach } from "@/lib/integrations/lead-sheet.server";
 import { tomTatLich, type MucTomTat } from "@/domain/lich-dang/tom-tat";
+import { BatLichNhanh } from "./bat-lich-nhanh";
 import { GoHoLich } from "./go-ho-lich";
 
 /**
@@ -23,9 +24,12 @@ import { GoHoLich } from "./go-ho-lich";
 export async function HomNay({
   identity,
   duAn,
+  coKhoa,
 }: {
   identity: AuthenticatedIdentity;
   duAn: readonly { id: string; ten: string }[];
+  /** Người này có khoá AI dùng được chưa — chưa có thì không mời bật lịch. */
+  coKhoa: boolean;
 }) {
   const bayGio = new Date();
   // Địa chỉ bảng khách là dữ liệu của workspace: chỉ hiện cho vai được quản lý
@@ -48,6 +52,7 @@ export async function HomNay({
         lich: lich ? tomTatLich(lich, bayGio) : null,
         // Lưới an toàn: máy chủ nói trang có nên gõ hộ một nhịp không.
         goTuTrang: lich?.goTuTrang ?? null,
+        cronBat: lich?.cronBat ?? false,
         khach: khach.daLap ? { lanNhanCuoi: khach.lanNhanCuoi, spreadsheetUrl: khach.spreadsheetUrl } : null,
       };
     }),
@@ -97,16 +102,18 @@ export async function HomNay({
               <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
                 <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 <span>
-                  Chưa bật lịch tự viết bài. Bật một lần, mỗi ngày máy viết một bài rồi chờ bạn duyệt —{" "}
-                  <Link href={`/projects/${d.id}#lich-dang`} className="underline underline-offset-4">
-                    bật ở đây
-                  </Link>
-                  .
+                  {d.lich
+                    ? "Chưa bật tự viết mỗi ngày."
+                    : "Chưa đọc được trạng thái lịch. Tải lại trang để xem lại."}
                 </span>
               </p>
             )}
 
-            {d.goTuTrang && duocGoHo ? <GoHoLich projectId={d.id} lyDo={d.goTuTrang} /> : null}
+            {d.lich && (d.lich.muc === "chua-lap" || d.lich.muc === "tat") && duocGoHo && coKhoa ? (
+              <BatLichNhanh projectId={d.id} />
+            ) : null}
+
+            {d.goTuTrang && duocGoHo ? <GoHoLich projectId={d.id} lyDo={d.goTuTrang} cronBat={d.cronBat} /> : null}
 
             {xemBangKhach ? (
             <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">

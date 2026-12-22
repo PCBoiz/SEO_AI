@@ -105,7 +105,14 @@ export function chu(giaTri: unknown): string {
   return `{${JSON.stringify(String(giaTri ?? ""))}}`;
 }
 
-/** Chuỗi chữ → chuỗi JS (dùng trong thuộc tính, mảng, JSON-LD). */
+/**
+ * Chuỗi chữ → chuỗi JS (dùng trong mảng, đối tượng, JSON-LD).
+ *
+ * ⚠️ KHÔNG đặt trần làm giá trị thuộc tính JSX (`title=${chuoi(x)}`): chuỗi
+ * thuộc tính JSX không hiểu `\\"`, nên một dấu nháy kép trong chữ là thoát ra
+ * ngoài và phần còn lại thành MÃ — bản xem thử chạy mã đó trên máy chủ. Thuộc
+ * tính thì dùng `chu()`, nó tự bọc ngoặc nhọn.
+ */
 export function chuoi(giaTri: unknown): string {
   return JSON.stringify(String(giaTri ?? ""));
 }

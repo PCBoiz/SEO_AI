@@ -1,6 +1,6 @@
 // Từ phần THUẦN, không từ `./lich-dang`: tệp đó có zod, và `tom-tat` được client
 // component (thẻ lịch trên trang dự án) import — xem `lich-dang-thuan.ts`.
-import { BUOC_LICH_DANG, ngayVN, gioVN, type LuotLich, type BuocTienDo } from "./lich-dang-thuan";
+import { buocCuaLuot, ngayVN, gioVN, type LuotLich, type BuocTienDo } from "./lich-dang-thuan";
 
 /**
  * MỘT CÂU cho người không rành kỹ thuật: hôm nay lịch đăng đang ở đâu.
@@ -43,7 +43,12 @@ export interface DauVaoTomTat {
   dangDo: { luot: LuotLich; cacBuoc: readonly BuocTienDo[] } | null;
   lanGoCuoi: string | null;
   lanGoVpsCuoi: string | null;
+  /** Cron của chính Antigravity đang bật (mỗi ngày một nhịp, xem `vercel.json`). */
+  cronBat?: boolean;
 }
+
+/** Cron Vercel gõ trong khoảng 19:00–19:59 giờ Việt Nam (`0 12 * * *`, gói Hobby lệch tới 59 phút). */
+export const GIO_CRON_VN = 19;
 
 /** Quá ngần này phút không có nhịp gõ mà lượt vẫn dở → coi là đứng im. */
 export const PHUT_DUNG_IM = 12;
@@ -73,6 +78,7 @@ export function tomTatLich(tt: DauVaoTomTat, bayGio: Date): TomTatLich {
   }
 
   if (tt.dangDo) {
+    const tongBuoc = buocCuaLuot(tt.dangDo.luot).length;
     const xong = tt.dangDo.cacBuoc.filter((b) => b.trangThai === "xong").length;
     const buocHong = tt.dangDo.cacBuoc.find((b) => b.trangThai === "hong");
     const dungIm = tt.lanGoCuoi ? phutTruoc(tt.lanGoCuoi, bayGio) >= PHUT_DUNG_IM : false;
@@ -86,18 +92,25 @@ export function tomTatLich(tt: DauVaoTomTat, bayGio: Date): TomTatLich {
     if (buocHong && buocHong.lan === 1) {
       return {
         muc: "can-xem",
-        cau: `Bài «${tt.dangDo.luot.chuDe}» hỏng ở bước ${xong + 1}/${BUOC_LICH_DANG.length}, đã thử lại một lần.`,
+        cau: `Bài «${tt.dangDo.luot.chuDe}» hỏng ở bước ${xong + 1}/${tongBuoc}, đã thử lại một lần.`,
         viecCanLam: "Mở lịch đăng xem lý do; thường là hết lượt AI hoặc website từ chối.",
       };
     }
     return {
       muc: "dang-chay",
-      cau: `Đang viết bài «${tt.dangDo.luot.chuDe}» — bước ${Math.min(xong + 1, BUOC_LICH_DANG.length)}/${BUOC_LICH_DANG.length}.`,
+      cau: `Đang viết bài «${tt.dangDo.luot.chuDe}» — bước ${Math.min(xong + 1, tongBuoc)}/${tongBuoc}.`,
     };
   }
 
   const homNay = ngayVN(bayGio);
   const luotHomNay = tt.luot.filter((l) => l.ngay === homNay).sort((a, b) => b.lan - a.lan)[0];
+  if (luotHomNay?.ketQua === "da-dang" && luotHomNay.khongDang) {
+    return {
+      muc: "on",
+      cau: `Bài hôm nay «${luotHomNay.chuDe}» đã viết xong, nằm ở mục Bài đã viết.`,
+      viecCanLam: "Muốn máy tự đẩy bài sang website thì nối website ở trang dự án.",
+    };
+  }
   if (luotHomNay?.ketQua === "da-dang") {
     return {
       muc: "cho-duyet",
@@ -120,7 +133,7 @@ export function tomTatLich(tt: DauVaoTomTat, bayGio: Date): TomTatLich {
     const gan = tt.luot[0];
     const duoi =
       gan?.ketQua === "da-dang"
-        ? ` Bài gần nhất «${gan.chuDe}» (${gan.ngay}) đã gửi sang website.`
+        ? ` Bài gần nhất «${gan.chuDe}» (${gan.ngay}) ${gan.khongDang ? "nằm ở mục Bài đã viết" : "đã gửi sang website"}.`
         : "";
     return {
       muc: "on",
@@ -128,7 +141,11 @@ export function tomTatLich(tt: DauVaoTomTat, bayGio: Date): TomTatLich {
       duyetUrl: gan?.ketQua === "da-dang" && gan.postUrl ? duongDuyet(gan.postUrl) : undefined,
     };
   }
-  if (!tt.lanGoVpsCuoi) {
+  // Mỗi ngày chỉ có một nhịp lúc tối: trước đó thì chưa có gì là trễ.
+  if (tt.cronBat && gio <= GIO_CRON_VN) {
+    return { muc: "on", cau: `Bài hôm nay sẽ được viết trong khoảng ${GIO_CRON_VN}:00–${GIO_CRON_VN + 1}:00.` };
+  }
+  if (!tt.lanGoVpsCuoi && !tt.cronBat) {
     return {
       muc: "can-xem",
       cau: "Lịch đã bật nhưng máy chủ chưa kiểm lần nào, nên chưa có gì tự chạy.",

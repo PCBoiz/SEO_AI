@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CircleAlert, CircleCheck, Clock, Globe2, Plus } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Clock, Globe2 } from "lucide-react";
 import { requirePageIdentity } from "@/lib/auth/dal";
 import { getProjectService } from "@/lib/projects/project-service.server";
 import { listAiProviderStatuses } from "@/lib/ai/ai-provider-registry.server";
@@ -20,6 +20,7 @@ import { getTroChuyenService, thieuBangTroChuyen } from "@/lib/tro-chuyen/tro-ch
 import { khoWebCuaDuAn } from "@/lib/dung-web/github.server";
 import { DoiCheDo } from "./doi-che-do";
 import { HomNay } from "./hom-nay";
+import { KhoiDongNhanh } from "./khoi-dong-nhanh";
 import { TaoBaiNhanh } from "./tao-bai-nhanh";
 
 export const metadata = { title: "Bắt đầu" };
@@ -69,6 +70,7 @@ export default async function TrangBatDau() {
 
   const duAnHoatDong = projects.filter((p) => p.status === "active");
   const tenDuAn = new Map(projects.map((p) => [p.id, p.name]));
+  const coKhoa = khoaNguoiDung.some((k) => k.configured && k.status !== "error");
   const viecs = danhSachViec();
 
   // Chỉ lấy việc đã CHẠY XONG và có kết quả. Việc đang chạy hoặc lỗi thuộc về
@@ -114,29 +116,25 @@ export default async function TrangBatDau() {
         <DoiCheDo cheDo={cheDo} />
       </div>
 
-      {/* ==================== 1. CHƯA CÓ DỰ ÁN NÀO ==========================
-          Chặn sớm và nói rõ, thay vì để người dùng bấm vào một việc rồi mới
-          phát hiện ô "Dự án" trống và không hiểu vì sao không chạy được. */}
-      {duAnHoatDong.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold text-foreground">
-            Cần tạo một dự án trước
-          </h2>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            Một dự án là một website mà bạn viết bài cho nó. Hệ thống cần biết
-            website đó nói về lĩnh vực gì để viết cho đúng giọng.
-          </p>
-          <Link
-            href="/projects/new"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <Plus className="h-4 w-4" aria-hidden /> Tạo dự án đầu tiên
-          </Link>
-        </div>
-      ) : (
+      {/* ==================== 1. NGƯỜI MỚI ==================================
+          Còn thiếu website hoặc khoá AI thì làm luôn tại đây, trước khi bày ra
+          những việc mà bấm vào cũng chưa chạy được. */}
+      {!coKhoa || duAnHoatDong.length === 0 ? (
+        <KhoiDongNhanh
+          coKhoa={coKhoa}
+          coDuAn={duAnHoatDong.length > 0}
+          hang={listAiProviderStatuses().map(({ id, label, model }) => ({ id, ten: label, model }))}
+        />
+      ) : null}
+
+      {duAnHoatDong.length === 0 ? null : (
         <>
           {/* ==================== 0. HÔM NAY ============================= */}
-          <HomNay identity={identity} duAn={duAnHoatDong.map((p) => ({ id: p.id, ten: p.name }))} />
+          <HomNay
+            identity={identity}
+            duAn={duAnHoatDong.map((p) => ({ id: p.id, ten: p.name }))}
+            coKhoa={coKhoa}
+          />
 
           {/* ==================== 2. TẠO BÀI NHANH ======================== */}
           <TaoBaiNhanh

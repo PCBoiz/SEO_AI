@@ -1,3 +1,4 @@
+import { docCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { z } from "zod";
 import type { ModuleDefinition } from "@/domain/modules/module-definition";
 import { moduleJobBaseShape } from "@/domain/modules/module-job";
@@ -205,10 +206,7 @@ async function resolveWordpressTarget(
     // gắn vào WordPress.com trỏ về *.wordpress.com, http→https, www↔non-www.
     // Probe là GET không kèm thông tin đăng nhập nên đi theo là an toàn — nhờ
     // vậy người dùng nhập tên miền nào cũng chạy, không phải tự sửa URL.
-    const probe = await fetch(`${baseUrl}/wp-json/`, {
-      method: "GET",
-      redirect: "follow",
-    });
+    const probe = await docCongKhai(`${baseUrl}/wp-json/`);
     probeStatus = probe.status;
     canonicalBase = originOf(probe.url) ?? baseUrl;
   } catch (error) {

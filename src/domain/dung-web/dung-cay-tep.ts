@@ -959,7 +959,7 @@ ${than.join("\n")}
     : [
         `        <link rel="preconnect" href="https://fonts.googleapis.com" />`,
         `        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />`,
-        `        <link rel="stylesheet" href=${js(fontUrl)} />`,
+        `        <link rel="stylesheet" href={${js(fontUrl)}} />`,
       ].join("\n");
   const nhapChung = chung.map((c) => `import ${c.component} from "@/components/khoi/${c.tenTep}";`);
   const dat = (ten: string) => chung.some((c) => c.component === ten);

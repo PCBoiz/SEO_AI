@@ -31,6 +31,11 @@ export function kiemMaCron(
   return timingSafeEqual(a, b) ? "dung" : "sai";
 }
 
+/** Cron của chính Antigravity đã bật chưa — để giao diện thôi nhắc người dùng dán crontab. */
+export function cronDangBat(secret: string | undefined = process.env.CRON_SECRET): boolean {
+  return kiemMaCron(null, secret) !== "chua-bat";
+}
+
 /** Câu cho người vận hành, in trong log cron và trong VIEC-CAN-LAM. */
 export const CAU_CRON_CHUA_BAT =
   "Cron chưa bật: đặt biến CRON_SECRET (≥ 16 ký tự ngẫu nhiên) ở Vercel → Settings → Environment Variables rồi Redeploy.";

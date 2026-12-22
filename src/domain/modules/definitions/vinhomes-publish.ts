@@ -1,3 +1,4 @@
+import { kiemDiaChiCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { z } from "zod";
 import type { ModuleDefinition } from "@/domain/modules/module-definition";
 import { moduleJobBaseShape } from "@/domain/modules/module-job";
@@ -95,9 +96,9 @@ export const vinhomesPublishModule: ModuleDefinition<
     "RIS_GEO_SCHEMA",
     "RIS_CHON_ANH",
   ],
-  async execute({ input, upstream, integrations, drive }) {
+  async execute({ input, upstream, integrations, drive, laKhongGianGoc }) {
     // Ưu tiên kết nối theo DỰ ÁN; chưa cấu hình thì rơi về biến môi trường.
-    const cauHinh = layCauHinhTrang(integrations.custom_site);
+    const cauHinh = layCauHinhTrang(integrations.custom_site, laKhongGianGoc === true);
 
     const title =
       input.title.trim() ||
@@ -160,6 +161,7 @@ export const vinhomesPublishModule: ModuleDefinition<
       ...(anhGui.length > 0 ? { anh: anhGui } : {}),
     };
 
+    await kiemDiaChiCongKhai(cauHinh.ingestUrl);
     const phanHoi = await fetch(cauHinh.ingestUrl, {
       method: "POST",
       headers: {

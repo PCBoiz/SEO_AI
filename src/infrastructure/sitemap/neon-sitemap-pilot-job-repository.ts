@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import type {
   CreateSitemapPilotJobResult,
@@ -98,6 +98,14 @@ export class NeonSitemapPilotJobRepository
       .orderBy(desc(sitemapPilotBridgeJobs.createdAt))
       .limit(limit);
     return rows.map(mapRow);
+  }
+
+  async demTu(workspaceId: string, tu: Date): Promise<number> {
+    const [dong] = await this.database
+      .select({ so: count() })
+      .from(sitemapPilotBridgeJobs)
+      .where(and(eq(sitemapPilotBridgeJobs.workspaceId, workspaceId), gte(sitemapPilotBridgeJobs.createdAt, tu)));
+    return dong?.so ?? 0;
   }
 
   async setStatus(

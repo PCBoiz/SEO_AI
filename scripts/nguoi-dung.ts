@@ -1,3 +1,6 @@
+// Người mới TỰ đăng ký được bằng Google và có workspace riêng (22/12/2026). Lệnh
+// này còn dùng để đưa người vào MỘT WORKSPACE CÓ SẴN, và để khoá tài khoản.
+//
 // Quản lý người dùng đăng nhập bằng Google — thêm, khoá, mở, gỡ liên kết.
 //
 // ═══════════════════════════════════════════════════════════════════════════

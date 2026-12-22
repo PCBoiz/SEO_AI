@@ -26,6 +26,8 @@ export interface SitemapPilotJobRepository {
     projectId: string,
     limit: number,
   ): Promise<SitemapPilotJob[]>;
+  /** Số lượt của không gian từ mốc `tu` — cho hạn mức trong ngày. */
+  demTu(workspaceId: string, tu: Date): Promise<number>;
   setStatus(
     workspaceId: string,
     jobId: string,

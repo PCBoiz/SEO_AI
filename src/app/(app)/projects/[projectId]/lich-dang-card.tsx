@@ -11,7 +11,6 @@ import type { AiProviderId } from "@/domain/ai/ai-model-provider";
 // kéo cả thư viện (285 KB) xuống trình duyệt. Kiểu thì `import type`, bị xoá khi
 // biên dịch nên không kéo gì theo.
 import {
-  BUOC_LICH_DANG,
   CHUYEN_MUC_LICH,
   tachDanhSachChuDe,
   type LuotLich,
@@ -39,6 +38,8 @@ interface TrangThai {
   nguonGoCuoi: "vps" | "cron" | "tu-go" | "tay" | null;
   lanGoVpsCuoi: string | null;
   baoToiNgay: { ngay: string; ketQua: string } | null;
+  /** Máy chủ của Antigravity tự gõ mỗi ngày — không cần crontab. */
+  cronBat: boolean;
   dangDo: { luot: LuotLich; cacBuoc: BuocTienDoView[] } | null;
   tickPath: string;
   goTuTrang: "bat-dau-luot-hom-nay" | "cuu-luot-dung-im" | null;
@@ -292,8 +293,9 @@ export function LichDangCard({
       });
       const d = (await r.json().catch(() => ({}))) as { maMoi?: string | null; error?: { message?: string } };
       if (!r.ok) throw new Error(d.error?.message ?? "Không lưu được lịch.");
-      if (d.maMoi) setMaVuaCap(d.maMoi);
-      setThongBao(form.bat ? "Đã lưu. Lịch sẽ chạy mỗi ngày sau giờ đã đặt — khi máy chủ (VPS hay cron Vercel) đã được cài lệnh kiểm." : "Đã lưu. Lịch đang tắt.");
+      // Cron của Antigravity đã bật thì không cần dán gì lên máy chủ.
+      if (d.maMoi && !tt?.cronBat) setMaVuaCap(d.maMoi);
+      setThongBao(form.bat ? (tt?.cronBat ? "Đã lưu. Máy sẽ tự viết mỗi ngày một bài." : "Đã lưu. Lịch sẽ chạy mỗi ngày sau giờ đã đặt — khi máy chủ (VPS hay cron Vercel) đã được cài lệnh kiểm.") : "Đã lưu. Lịch đang tắt.");
       await taiLai();
     } catch (e) {
       setLoi(e instanceof Error ? e.message : "Không lưu được lịch.");
@@ -455,7 +457,7 @@ export function LichDangCard({
                 background: "color-mix(in oklab, var(--spectrum-2) 10%, transparent)",
               }}
             >
-              {tinLuoi} <strong>Dán dòng crontab (mục 15) thì việc này chạy cả khi không ai mở trang.</strong>
+              {tinLuoi} {tt.cronBat ? null : <strong>Dán dòng crontab (mục 15) thì việc này chạy cả khi không ai mở trang.</strong>}
             </p>
           )}
 
@@ -465,7 +467,7 @@ export function LichDangCard({
             <p className="text-[11px] text-muted-foreground">
               {tt.lanGoCuoi
                 ? `Máy chủ kiểm lần gần nhất ${gioVN(tt.lanGoCuoi)} (${tt.nguonGoCuoi ? TEN_NGUON[tt.nguonGoCuoi] : "?"}) — ${tt.ketQuaGoCuoi ?? ""}`
-                : "Máy chủ chưa kiểm lần nào. Việc kỹ thuật, làm một lần: dán lệnh (bên dưới) vào máy chủ rồi chờ tối đa 10 phút."}
+                : tt.cronBat ? "Máy chủ chưa kiểm lần nào; mỗi ngày kiểm một lần vào khoảng 19:00–20:00." : "Máy chủ chưa kiểm lần nào. Việc kỹ thuật, làm một lần: dán lệnh (bên dưới) vào máy chủ rồi chờ tối đa 10 phút."}
             </p>
           )}
 
@@ -478,7 +480,7 @@ export function LichDangCard({
           {/* HAI CÂU CẢNH BÁO — sinh ra từ lượt kẹt thật 12/09: bước 5 đứng
               im 23 phút, không ai gõ, và thẻ chỉ ghi "nhịp gõ gần nhất 02:31"
               — đúng nhưng vô dụng. */}
-          {tt.daLap && tt.cauHinh?.bat && !tt.lanGoVpsCuoi && (
+          {tt.daLap && tt.cauHinh?.bat && !tt.lanGoVpsCuoi && !tt.cronBat && (
             <p role="alert" className="rounded-md border p-2.5 text-xs leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)", background: "color-mix(in oklab, var(--warning) 10%, transparent)" }}>
               <strong>Máy chủ (VPS hay cron Vercel) chưa kiểm lần nào.</strong> Không có máy chủ kiểm định kỳ thì một bước bị ngắt giữa
               chừng là cả lượt đứng im, và ngày mai không có gì tự chạy. <strong>Việc kỹ thuật, làm một lần</strong> —
@@ -521,7 +523,11 @@ export function LichDangCard({
                   Mỗi ngày một bài
                 </label>
               </FormField>
-              <FormField label="Giờ bắt đầu viết (giờ Việt Nam)" htmlFor={`ld-gio-${projectId}`}>
+              <FormField
+                label="Giờ bắt đầu viết (giờ Việt Nam)"
+                htmlFor={`ld-gio-${projectId}`}
+                description={tt.cronBat ? "Máy kiểm mỗi ngày một lần từ 19:00, nên chọn giờ không muộn hơn 19:00." : undefined}
+              >
                 <select
                   id={`ld-gio-${projectId}`}
                   value={form.gioChay}
@@ -732,7 +738,7 @@ function TienDo({ dangDo }: { dangDo: NonNullable<TrangThai["dangDo"]> }) {
         ))}
       </ol>
       <p className="text-[11px] text-muted-foreground">
-        {BUOC_LICH_DANG.length} bước, mỗi bước một lượt chạy riêng. Tải lại trang để cập nhật.
+        {dangDo.cacBuoc.length} bước, mỗi bước một lượt chạy riêng. Tải lại trang để cập nhật.
       </p>
     </div>
   );
@@ -768,7 +774,7 @@ function SoLuot({ luot }: { luot: LuotLich[] }) {
                 chờ duyệt — mở hàng chờ <ExternalLink className="h-3 w-3" />
               </a>
             ) : l.ketQua === "da-dang" ? (
-              <span style={{ color: "var(--success)" }}>chờ duyệt</span>
+              <span style={{ color: "var(--success)" }}>{l.khongDang ? "xong, ở mục Bài đã viết" : "chờ duyệt"}</span>
             ) : l.ketQua ? (
               <span className="max-w-full truncate" style={{ color: "var(--destructive)" }} title={l.loi}>
                 {l.ketQua === "het-han" ? "hết hạn" : "dừng"}

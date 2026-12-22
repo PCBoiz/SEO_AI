@@ -16,6 +16,7 @@ import {
 } from "@/domain/lich-dang/lich-dang-thuan";
 export {
   BUOC_LICH_DANG,
+  buocCuaLuot,
   CHUYEN_MUC_LICH,
   chuanHoaChuDe,
   congNgay,

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/app/login/login-form";
+import { cauLoiDangNhap } from "@/domain/auth/loi-dang-nhap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentIdentity } from "@/lib/auth/dal";
 import { getOAuthProviderStatuses } from "@/infrastructure/config/oauth-environment";
@@ -14,8 +15,10 @@ export default async function LoginPage({
   }
 
   const query = await searchParams;
-  const oauthProviders = getOAuthProviderStatuses().filter(
-    (provider) => provider.configured,
+  // Make.com chỉ vào được khi tài khoản đã liên kết từ trước, nên không mời
+  // người mới bấm: nút ấy với họ luôn báo lỗi. Google thì ai cũng vào được.
+  const coGoogle = getOAuthProviderStatuses().some(
+    (provider) => provider.id === "google" && provider.configured,
   );
   const allowPasswordLogin = process.env.APP_RUNTIME?.trim() !== "vercel";
 
@@ -29,60 +32,45 @@ export default async function LoginPage({
           <div>
             <h1 className="text-xl font-semibold">Antigravity OS</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Đăng nhập vào không gian tự động hóa
+              Viết bài chuẩn SEO, dựng website và hẹn lịch đăng bằng AI
             </p>
           </div>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle bac="h2">Truy cập workspace</CardTitle>
+            <CardTitle bac="h2">Đăng nhập</CardTitle>
           </CardHeader>
           <CardContent>
             {query.oauth_error && (
               <p
                 role="alert"
-                className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+                className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
               >
-                Đăng nhập OAuth chưa hoàn tất ({query.oauth_error}). Tài khoản chủ
-                sở hữu phải dùng đúng email đã cấu hình.
+                {cauLoiDangNhap(query.oauth_error)}
               </p>
             )}
-            {allowPasswordLogin ? (
-              <LoginForm />
-            ) : (
-              <p className="rounded-md border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
-                Hệ thống chỉ cho phép đăng nhập bằng OAuth. Tài khoản và mật khẩu
-                local không được gửi lên máy chủ.
-              </p>
+            {coGoogle && (
+              <>
+                <a
+                  href="/api/v1/oauth/google/start?intent=login"
+                  className="flex h-11 items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  Tiếp tục với Google
+                </a>
+                <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
+                  Lần đầu vào, bạn có ngay một không gian riêng. Chỉ bạn thấy dự
+                  án và khoá AI của mình.
+                </p>
+              </>
             )}
-            {oauthProviders.length > 0 && (
-              <div
-                className={
-                  allowPasswordLogin ? "mt-5 border-t border-border pt-4" : "mt-4"
-                }
-              >
-                {allowPasswordLogin && (
-                  <p className="mb-3 text-center text-xs text-muted-foreground">
-                    Hoặc đăng nhập bằng tài khoản đã liên kết
-                  </p>
-                )}
-                <div className="flex flex-col gap-2">
-                  {oauthProviders.map((provider) => (
-                    <a
-                      key={provider.id}
-                      href={`/api/v1/oauth/${provider.id}/start?intent=login`}
-                      className="inline-flex h-9 items-center justify-center rounded-md border border-border text-sm font-medium hover:bg-accent"
-                    >
-                      Đăng nhập với {provider.id === "google" ? "Google" : "Make.com"}
-                    </a>
-                  ))}
-                </div>
+            {allowPasswordLogin && (
+              <div className={coGoogle ? "mt-5 border-t border-border pt-5" : ""}>
+                <LoginForm />
               </div>
             )}
-            {!allowPasswordLogin && oauthProviders.length === 0 && (
-              <p className="mt-4 text-xs text-destructive" role="alert">
-                Chưa có nhà cung cấp OAuth nào được cấu hình. Quản trị viên cần
-                kiểm tra biến môi trường phía server.
+            {!allowPasswordLogin && !coGoogle && (
+              <p className="text-sm text-destructive" role="alert">
+                Đăng nhập đang tạm ngưng. Vui lòng quay lại sau.
               </p>
             )}
           </CardContent>
