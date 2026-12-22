@@ -1,4 +1,5 @@
 import "server-only";
+import { webThat } from "@/domain/projects/chua-co-website";
 
 import { randomUUID } from "node:crypto";
 import { assertRolePermission } from "@/domain/auth/permissions";
@@ -58,7 +59,7 @@ export async function batLichNhanh(
     nhan: "Danh sách chủ đề bài viết",
     moTa: "Mỗi dòng một bài; lịch viết mỗi ngày một chủ đề theo thứ tự",
     loai: "danh-sach",
-    boiCanh: { siteName: duAn.name, websiteUrl: duAn.website, industry: duAn.industry ?? "", audienceBrief, ...chung },
+    boiCanh: { siteName: duAn.name, websiteUrl: webThat(duAn.website), industry: duAn.industry ?? "", audienceBrief, ...chung },
     gioiHanKyTu: 160,
     gioiHanMuc: 30,
   });

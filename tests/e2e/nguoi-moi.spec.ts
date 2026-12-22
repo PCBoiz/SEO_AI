@@ -54,7 +54,7 @@ test("người mới: hai bước ngay tại trang Bắt đầu rồi bật tự
   await page.getByLabel("Tên doanh nghiệp").fill("Nha khoa An Bình");
   await page.getByLabel("Địa chỉ website").fill("nhakhoaanbinh.example");
   await page.getByLabel("Bạn làm nghề gì, ở đâu?").fill("phòng khám nha khoa tại Hạ Long");
-  await page.getByRole("button", { name: "Lưu website" }).click();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByText("Hôm nay máy đã làm gì")).toBeVisible();
   // Chưa có khoá thì chưa mời bật lịch.
   await expect(page.getByRole("button", { name: "Bật tự viết mỗi ngày" })).toHaveCount(0);
@@ -72,4 +72,58 @@ test("người mới: hai bước ngay tại trang Bắt đầu rồi bật tự
   // Danh sách dự án chỉ có đúng dự án của mình.
   const duAn = (await (await page.request.get("/api/v1/projects")).json()) as { projects: { name: string }[] };
   expect(duAn.projects.map((p) => p.name)).toEqual(["Nha khoa An Bình"]);
+});
+
+test("người chưa có website: bỏ trống địa chỉ, dán khoá bằng một nút, địa chỉ giữ chỗ không hiện ra", async ({ page, context }) => {
+  const moi = await taoNguoiMoi();
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  let modelGui = "";
+  await page.route("**/api/v1/ai/keys/verify", (r) => {
+    modelGui = (r.request().postDataJSON() as { model: string }).model;
+    return r.fulfill({ json: { verified: true, model: modelGui } });
+  });
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(moi.email);
+  await page.getByLabel("Mật khẩu").fill(moi.password);
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await expect(page).toHaveURL(/\/bat-dau$/);
+
+  await page.getByLabel("Tên doanh nghiệp").fill("Tiệm bánh Mây");
+  await page.getByLabel("Tôi chưa có website").check();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+
+  await expect(page.getByRole("link", { name: "Mở trang lấy khoá" })).toBeVisible();
+  if (process.env.ANH_DIR) await page.screenshot({ path: `${process.env.ANH_DIR}/3-lay-khoa.png`, fullPage: true });
+  // Chép nhầm thứ khác thì được nhắc, không gửi đi.
+  await page.evaluate(() => navigator.clipboard.writeText("xin chào"));
+  await page.getByRole("button", { name: "Dán", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "không giống khoá AI" })).toBeVisible();
+  await page.evaluate(() => navigator.clipboard.writeText("AIzaKhoaGiaChoPhepThu"));
+  await page.getByRole("button", { name: "Dán", exact: true }).click();
+  await page.getByRole("button", { name: /Lưu khoá .*Gemini/ }).click();
+  await expect(page.getByLabel("Bài này viết về gì?")).toBeVisible();
+  // Khoá miễn phí phải đi với bản nhiều lượt nhất.
+  expect(modelGui).toBe("gemini-3.5-flash-lite");
+
+  await page.goto("/projects");
+  await expect(page.getByText("Chưa có website", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Mở Tiệm bánh Mây" }).click();
+  await page.getByRole("link", { name: "Thông tin", exact: true }).click();
+  await expect(page.getByLabel("Địa chỉ website", { exact: true })).toHaveValue("");
+  await page.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã lưu");
+  await expect(page.locator("body")).not.toContainText("chua-co-website");
+
+  if (process.env.ANH_DIR) await page.screenshot({ path: `${process.env.ANH_DIR}/4-noi-website.png`, fullPage: true });
+  // Website không phải WordPress (ở đây là chính máy chủ thử): quay về đúng thẻ, có câu chỉ dẫn.
+  await page.getByLabel("Địa chỉ website WordPress").fill(new URL(page.url()).origin);
+  await page.getByRole("button", { name: "Nối website" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "không dùng WordPress" })).toBeVisible();
+
+  // Đường dẫn quay về giả mạo (không có mã khớp) không ghi được gì.
+  await page.goto("/api/v1/integrations/wordpress/callback?state=gia&user_login=x&password=y&site_url=https://evil.example");
+  await expect(page).toHaveURL(/\/projects\?noi=het_han$/);
+  await expect(page.getByRole("alert").filter({ hasText: "quá 10 phút" })).toBeVisible();
+  const ds = (await (await page.request.get("/api/v1/projects")).json()) as { projects: { integrations: { wordpress: { status: string } } }[] };
+  expect(ds.projects.every((p) => p.integrations.wordpress.status !== "configured")).toBe(true);
 });

@@ -1,3 +1,4 @@
+import { webThat } from "@/domain/projects/chua-co-website";
 import { z } from "zod";
 import { aiProviderIds } from "@/domain/ai/ai-model-provider";
 import type { ModuleJob } from "@/domain/modules/module-job";
@@ -251,7 +252,7 @@ export function poolCuaLuot(
       .join("\n\n")
       .slice(0, 8_000),
     siteName: duAn.name,
-    websiteUrl: duAn.website,
+    websiteUrl: webThat(duAn.website),
     // Bước đăng: tiêu đề để trống → lấy từ bước viết tiêu đề; ngày = ngày của
     // lượt (không phải ngày máy chủ chạy bước cuối — lượt có thể tràn qua nửa đêm).
     chuyenMuc: cauHinh.chuyenMuc,

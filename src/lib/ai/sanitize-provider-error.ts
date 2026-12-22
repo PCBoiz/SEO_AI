@@ -1,7 +1,9 @@
 import { AiProviderError } from "@/infrastructure/ai/ai-provider-error";
+import { chiTietLoiAi, loiAiDeHieu } from "@/lib/ai/loi-ai-de-hieu";
+import { DAU_CHI_TIET } from "@/lib/ai/tach-cau-loi";
 
-// Dựng thông điệp lỗi an toàn để LƯU vào job / hiển thị cho owner: nối HTTP status
-// và thông điệp gốc của provider (đã bắt trong AiProviderError.details), rồi loại
+// Dựng thông điệp lỗi an toàn để LƯU vào job / hiển thị: câu dễ hiểu ở trước, mã
+// lỗi và thông điệp gốc của hãng ở sau `DAU_CHI_TIET` (`CauLoi` gấp lại), rồi loại
 // mọi chuỗi trông giống secret (key) trước khi rời server. Không bao giờ chứa key.
 export function sanitizeProviderErrorMessage(
   error: unknown,
@@ -9,15 +11,8 @@ export function sanitizeProviderErrorMessage(
 ): string {
   let raw = error instanceof Error ? error.message : fallback;
   if (error instanceof AiProviderError) {
-    const status =
-      typeof error.details?.status === "number"
-        ? ` (HTTP ${error.details.status})`
-        : "";
-    const detail =
-      typeof error.details?.detail === "string"
-        ? ` Provider báo: "${error.details.detail}"`
-        : "";
-    raw = `${raw}${status}${detail}`;
+    const chiTiet = chiTietLoiAi(error);
+    raw = `${loiAiDeHieu(error)}${chiTiet ? `${DAU_CHI_TIET}${chiTiet}` : ""}`;
   }
   return cheBiMat(raw).slice(0, 500);
 }
@@ -31,7 +26,7 @@ export function sanitizeProviderErrorMessage(
  * Bốn mẫu, và hai mẫu cuối được thêm sau khi thử thật thấy chúng lọt:
  *
  *   · `sk-…`      khoá OpenAI / DeepSeek / Anthropic
- *   · `AIza…`     khoá Google
+ *   · `AIza…`, `AQ.…`  khoá Google
  *   · `scheme://người:mậtkhẩu@máy`  chuỗi kết nối cơ sở dữ liệu — Postgres báo
  *     lỗi kết nối là kèm nguyên chuỗi này, mật khẩu và tất cả
  *   · `Bearer <token>`  token uỷ quyền trong thông báo lỗi HTTP
@@ -44,6 +39,7 @@ function cheBiMat(chuoi: string): string {
     chuoi
       .replace(/sk-[A-Za-z0-9_-]{8,}/g, "sk-***")
       .replace(/AIza[A-Za-z0-9_-]{8,}/g, "AIza***")
+      .replace(/\bAQ\.[A-Za-z0-9_-]{8,}/g, "AQ.***")
       // Giữ lại phần tên máy để còn gỡ lỗi được; chỉ bỏ phần người dùng+mật khẩu.
       .replace(
         /([a-z][a-z0-9+.-]*:\/\/)[^\s/@:]+:[^\s/@]+@/gi,

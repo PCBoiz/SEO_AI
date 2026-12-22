@@ -1,5 +1,6 @@
 "use client";
 
+import { CHUA_CO_WEBSITE } from "@/domain/projects/chua-co-website";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -44,7 +45,7 @@ const projectFormSchema = z
   .object({
     name: z.string().trim().min(1, "Điền tên doanh nghiệp").max(100),
     // Cho gõ "tenmien.vn" không cần https://, giống bước đầu ở Trang chủ.
-    website: z.string().transform(themHttps).pipe(z.url("Địa chỉ website chưa đúng, ví dụ: tenmien.vn")),
+    website: z.string().transform((d) => themHttps(d) || CHUA_CO_WEBSITE).pipe(z.url("Địa chỉ website chưa đúng, ví dụ: tenmien.vn")),
     location: z.string().trim().max(100),
     industry: z.string().trim().max(100),
     language: z.string().min(1, "Ngôn ngữ là bắt buộc"),
@@ -160,7 +161,7 @@ export function ProjectForm() {
 
   return (
     <Trang hep>
-      <DauTrang veDau={{ href: "/projects", ten: "Website" }} ten="Thêm website" moTa="Chỉ cần tên và địa chỉ. Phần còn lại điền sau cũng được." />
+      <DauTrang veDau={{ href: "/projects", ten: "Website" }} ten="Thêm website" moTa="Chỉ cần tên. Phần còn lại điền sau cũng được." />
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Card>
@@ -177,8 +178,7 @@ export function ProjectForm() {
               label="Địa chỉ website"
               htmlFor="project-website"
               error={errors.website?.message}
-              required
-              description="Chưa có website thì gõ tên miền bạn định dùng."
+              description="Chưa có website thì để trống, bổ sung sau."
             >
               <Input id="project-website" {...register("website")} placeholder="nhakhoaanbinh.vn" inputMode="url" autoCapitalize="none" />
             </FormField>

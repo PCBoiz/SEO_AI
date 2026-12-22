@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, Loader2 } from "lucide-react";
+import { CauLoi } from "@/components/ui/cau-loi";
 import { Button } from "@/components/ui/button";
 
 /** Bật lịch tự viết mỗi ngày: một nút, máy tự điền chủ đề và viết luôn bài đầu. */
@@ -42,13 +43,11 @@ export function BatLichNhanh({ projectId }: { projectId: string }) {
         {dangLam ? "Đang chọn chủ đề…" : "Bật tự viết mỗi ngày"}
       </Button>
       <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-        Máy tự chọn chủ đề, viết bài đầu ngay bây giờ rồi mỗi ngày một bài. Mỗi bài tốn khoảng 8 lượt gọi AI bằng khoá
-        của bạn. Tắt lúc nào cũng được.
+        Máy tự chọn chủ đề, viết bài đầu ngay bây giờ rồi mỗi ngày một bài. Tắt lúc nào
+        cũng được.
       </p>
       {loi ? (
-        <p role="alert" className="mt-2 text-sm text-destructive">
-          {loi}
-        </p>
+        <CauLoi loi={loi} className="mt-2" />
       ) : null}
     </div>
   );

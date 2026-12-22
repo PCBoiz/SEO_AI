@@ -1,3 +1,5 @@
+import { BaoKetQuaNoi } from "@/components/modules/noi-wordpress";
+import { tenMienHien } from "@/domain/projects/chua-co-website";
 import Link from "next/link";
 import { ChevronRight, Globe } from "lucide-react";
 import { DauTrang, Trang } from "@/components/layout/trang";
@@ -13,7 +15,8 @@ import { getProjectService } from "@/lib/projects/project-service.server";
 export const metadata = { title: "Website" };
 
 /** Danh sách website. Mỗi dòng trả lời ngay: máy có đang tự viết cho nó không. */
-export default async function ProjectsPage() {
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ noi?: string }> }) {
+  const { noi } = await searchParams;
   const identity = await requirePageIdentity();
   const projects = await getProjectService().list(identity);
   const canCreate = roleHasPermission(identity.role, "project.create");
@@ -42,6 +45,7 @@ export default async function ProjectsPage() {
           <Badge variant="outline">Quyền chỉ xem</Badge>
         )}
       </DauTrang>
+      <BaoKetQuaNoi ma={noi} />
 
       {projects.length === 0 ? (
         <EmptyState
@@ -64,7 +68,7 @@ export default async function ProjectsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-semibold text-foreground">{project.name}</h2>
-                    <p className="truncate text-sm text-muted-foreground">{hostname(project.website)}</p>
+                    <p className="truncate text-sm text-muted-foreground">{tenMienHien(project.website)}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
                     {project.integrations.wordpress.status === "configured" ? <Badge variant="outline">WordPress</Badge> : null}
@@ -93,8 +97,4 @@ export default async function ProjectsPage() {
       )}
     </Trang>
   );
-}
-
-function hostname(url: string): string {
-  return new URL(url).hostname;
 }

@@ -1,3 +1,4 @@
+import { webThat } from "@/domain/projects/chua-co-website";
 import { errorResponse } from "@/lib/api-response";
 import { requirePermission } from "@/lib/auth/dal";
 import { getProjectService } from "@/lib/projects/project-service.server";
@@ -95,7 +96,7 @@ export async function POST(request: Request, { params }: Ctx): Promise<Response>
       {
         dienThoai,
         zalo: String(than.zalo ?? "").trim(),
-        diaChi: duAn.website,
+        diaChi: webThat(duAn.website),
         webhookKhach: bangKhach.daLap ? `${new URL(request.url).origin}${bangKhach.webhookUrl}` : undefined,
       },
       true,

@@ -1,5 +1,7 @@
 "use client";
 
+import { themHttps } from "@/domain/ai/doan-nha-cung-cap";
+import { CHUA_CO_WEBSITE, webThat } from "@/domain/projects/chua-co-website";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -59,15 +61,15 @@ const wordpressComMessages: Record<
   },
   state_mismatch: {
     tone: "error",
-    text: "Phiên kết nối không hợp lệ hoặc đã quá hạn (10 phút). Bấm lại nút kết nối để bắt đầu lại.",
+    text: "Lượt nối đã quá 10 phút. Bấm nối lại từ đầu.",
   },
   missing_code: {
     tone: "error",
-    text: "WordPress.com không trả về mã uỷ quyền. Bấm lại nút kết nối để thử lại.",
+    text: "WordPress.com chưa trả lời. Bấm nối lại.",
   },
   failed: {
     tone: "error",
-    text: "Không lấy được token từ WordPress.com. Kiểm tra Redirect URL của ứng dụng tại developer.wordpress.com có khớp với địa chỉ app không.",
+    text: "Chưa nối được WordPress.com. Bấm nối lại; nếu vẫn không được, chép bài rồi dán tay.",
   },
 };
 
@@ -88,7 +90,7 @@ export function ProjectEditForm({
   const router = useRouter();
   const [fields, setFields] = useState({
     name: project.name,
-    website: project.website,
+    website: webThat(project.website),
     location: project.location,
     industry: project.industry,
     language: localizePreset(project.language),
@@ -148,6 +150,7 @@ export function ProjectEditForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...fields,
+          website: themHttps(fields.website) || CHUA_CO_WEBSITE,
           competitors: competitors.map(({ domain, priority }) => ({
             domain,
             priority,
@@ -201,8 +204,8 @@ export function ProjectEditForm({
             <FormField label="Tên doanh nghiệp" htmlFor="edit-project-name" required>
               <Input id="edit-project-name" value={fields.name} onChange={(event) => updateField("name", event.target.value)} disabled={!canEdit} />
             </FormField>
-            <FormField label="Địa chỉ website" htmlFor="edit-project-website" required>
-              <Input id="edit-project-website" type="url" value={fields.website} onChange={(event) => updateField("website", event.target.value)} disabled={!canEdit} />
+            <FormField label="Địa chỉ website" htmlFor="edit-project-website" description="Chưa có thì để trống.">
+              <Input id="edit-project-website" inputMode="url" autoCapitalize="none" value={fields.website} onChange={(event) => updateField("website", event.target.value)} disabled={!canEdit} />
             </FormField>
             <FormField label="Địa điểm / thị trường" htmlFor="edit-project-location">
               <Input id="edit-project-location" value={fields.location} onChange={(event) => updateField("location", event.target.value)} disabled={!canEdit} />
@@ -251,7 +254,11 @@ export function ProjectEditForm({
           </CardContent>
         </Card>
 
-        <Card>
+        <details open={Boolean(wordpressComResult)}>
+          <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-foreground">
+            Nối WordPress bằng tay, hoặc ngắt kết nối
+          </summary>
+        <Card className="mt-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5" /> Nối WordPress để đăng bài</CardTitle>
           </CardHeader>
@@ -303,7 +310,7 @@ export function ProjectEditForm({
                   Site của bạn ở trên <span className="font-medium">WordPress.com</span> (địa chỉ *.wordpress.com, gói Free/Cá nhân/Cao cấp)?
                 </p>
                 <p className="text-[13px] text-muted-foreground">
-                  Bấm nút dưới đây để cấp quyền một chạm — không cần tự lấy token, không cần dùng terminal. Bạn sẽ được chuyển sang WordPress.com để chọn site và bấm Approve, rồi quay lại đây.
+                  Bấm nút dưới, chọn website của bạn rồi bấm Approve. Máy tự quay lại đây.
                 </p>
                 <a
                   href={`/api/v1/integrations/wordpress-com/start?projectId=${encodeURIComponent(project.id)}`}
@@ -318,6 +325,7 @@ export function ProjectEditForm({
             <p className="text-[13px] text-muted-foreground">Mật khẩu được mã hoá khi lưu. Nối xong, mở một bài viết và bấm Gửi bản nháp để đăng.</p>
           </CardContent>
         </Card>
+        </details>
 
         {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-[13px] text-destructive">{error}</p>}
         {saved && <p role="status" className="flex items-center gap-2 text-[13px] text-success"><CheckCircle2 className="h-3.5 w-3.5" /> Đã lưu thay đổi.</p>}

@@ -18,6 +18,13 @@ export function doanNhaCungCap(khoa: string): AiProviderId | null {
   return null;
 }
 
+/**
+ * Model cho người dùng khoá Google MIỄN PHÍ. Mức miễn phí của các bản Flash đầy
+ * đủ chỉ khoảng 20 lượt một ngày (chưa đủ ba bài), bản Lite khoảng 500. Google
+ * không công bố con số; đây là số các dự án miễn phí đọc được cuối 2026.
+ */
+export const MODEL_GOOGLE_MIEN_PHI = "gemini-3.5-flash-lite";
+
 /** Trang lấy khoá của từng hãng. */
 export const NOI_LAY_KHOA: Record<AiProviderId, string> = {
   gemini: "https://aistudio.google.com/apikey",

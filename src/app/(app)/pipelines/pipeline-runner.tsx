@@ -1,5 +1,7 @@
 "use client";
 
+import { CauLoi } from "@/components/ui/cau-loi";
+import { webThat } from "@/domain/projects/chua-co-website";
 import { useEffect, useMemo, useRef, useState } from "react";
 // (useEffect dùng để đồng bộ sơ đồ khi bật/tắt bước đăng WordPress)
 import { DauTrang, Trang } from "@/components/layout/trang";
@@ -415,7 +417,7 @@ export function PipelineRunner({
       language: nextProject?.language ?? current.language,
       tone: nextProject?.tone ?? current.tone,
       siteName: nextProject?.name ?? current.siteName,
-      websiteUrl: nextProject?.website ?? current.websiteUrl,
+      websiteUrl: nextProject ? webThat(nextProject.website) : current.websiteUrl,
     }));
   }
 
@@ -963,9 +965,7 @@ export function PipelineRunner({
                 </div>
               ))}
               {displaySteps.some((step) => step.error) && (
-                <p role="alert" className="text-[13px] text-destructive">
-                  {displaySteps.find((step) => step.error)?.error}
-                </p>
+                <CauLoi loi={displaySteps.find((step) => step.error)?.error ?? ""} />
               )}
             </CardContent>
           </Card>
@@ -1274,7 +1274,7 @@ function initialPool(project: ProjectOption | undefined): Record<string, string>
     audienceBrief: "",
     pageUrl: "",
     siteName: project?.name ?? "",
-    websiteUrl: project?.website ?? "",
+    websiteUrl: webThat(project?.website),
   };
 }
 

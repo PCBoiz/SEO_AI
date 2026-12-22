@@ -1,3 +1,4 @@
+import { chuaCoWebsite, webThat } from "@/domain/projects/chua-co-website";
 import { errorResponse } from "@/lib/api-response";
 import { requirePermission } from "@/lib/auth/dal";
 import { getProjectService } from "@/lib/projects/project-service.server";
@@ -63,7 +64,7 @@ export async function GET(request: Request, { params }: Ctx): Promise<Response> 
     const thongTin = {
       dienThoai: soGui || daLuu?.dienThoai || "0000 000 000",
       zalo: url.searchParams.get("zalo")?.trim() ?? daLuu?.zalo ?? "",
-      diaChi: duAn.website,
+      diaChi: webThat(duAn.website),
       webhookKhach: bangKhach.daLap ? `${url.origin}${bangKhach.webhookUrl}` : undefined,
     };
 
@@ -125,7 +126,7 @@ export async function GET(request: Request, { params }: Ctx): Promise<Response> 
         // Không có URL website thì canonical/sitemap/thẻ chia sẻ trỏ vào
         // example.com — trang lên mạng vẫn chạy, nhưng Google và Zalo đọc sai
         // địa chỉ. Phải nói ra ở thẻ, vì không ai mở meta.ts để thấy.
-        thieuTenMien: !duAn.website?.trim(),
+        thieuTenMien: chuaCoWebsite(duAn.website),
         daLuu: daLuu ? { dienThoai: daLuu.dienThoai, zalo: daLuu.zalo, anhMoDau: daLuu.anhMoDau } : null,
         duLieuCan: hopDong.kienTruc.duLieuCan,
         canVietMoi: hopDong.kienTruc.canVietMoi,

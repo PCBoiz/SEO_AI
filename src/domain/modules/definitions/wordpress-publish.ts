@@ -1,3 +1,4 @@
+import { gocWordpress } from "@/domain/projects/goc-wordpress";
 import { docCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { z } from "zod";
 import { firstHeadline, stripBlockLabels } from "@/domain/bai-viet/van-ban-bai";
@@ -209,7 +210,7 @@ async function resolveWordpressTarget(
     // vậy người dùng nhập tên miền nào cũng chạy, không phải tự sửa URL.
     const probe = await docCongKhai(`${baseUrl}/wp-json/`);
     probeStatus = probe.status;
-    canonicalBase = originOf(probe.url) ?? baseUrl;
+    canonicalBase = gocWordpress(probe.url) ?? baseUrl;
   } catch (error) {
     // Lỗi mạng/DNS: không suy đoán, báo thẳng để owner sửa URL.
     throw new Error(
@@ -253,16 +254,6 @@ async function resolveWordpressTarget(
     // Site WordPress.com dùng OAuth2 — ô "Mật khẩu ứng dụng" lúc này chứa token.
     authorization: `Bearer ${credentials.password}`,
   };
-}
-
-// Gốc (scheme + host) của URL cuối cùng sau khi đi hết chuyển hướng. Trả null
-// khi không parse được — ví dụ Response giả lập trong test có url rỗng.
-function originOf(value: string): string | null {
-  try {
-    return new URL(value).origin;
-  } catch {
-    return null;
-  }
 }
 
 // Chỉ lấy host của URL redirect để đưa vào thông báo lỗi — tránh ghi nguyên URL

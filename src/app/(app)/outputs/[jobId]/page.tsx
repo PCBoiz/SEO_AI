@@ -1,3 +1,5 @@
+import { BaoKetQuaNoi } from "@/components/modules/noi-wordpress";
+import { chuaCoWebsite, tenMienHien } from "@/domain/projects/chua-co-website";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DauTrang, Trang } from "@/components/layout/trang";
@@ -19,8 +21,14 @@ export const metadata: Metadata = { title: "Đọc bài viết" };
 const chu = (x: unknown): string => (typeof x === "string" ? x : "");
 
 /** Một bài viết hoàn chỉnh: đọc, chọn tiêu đề, sửa, chép, tải, đăng. */
-export default async function TrangDocBai({ params }: { params: Promise<{ jobId: string }> }) {
-  const [{ jobId }, identity] = await Promise.all([params, requirePageIdentity()]);
+export default async function TrangDocBai({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ jobId: string }>;
+  searchParams: Promise<{ noi?: string }>;
+}) {
+  const [{ jobId }, { noi }, identity] = await Promise.all([params, searchParams, requirePageIdentity()]);
   const viec = getModuleJobService();
   const lay = async (id: string): Promise<ModuleJob | null> => {
     try {
@@ -69,6 +77,7 @@ export default async function TrangDocBai({ params }: { params: Promise<{ jobId:
         ten={bai.tieuDe}
         moTa={`${duAn?.name ?? "Website đã xoá"}, viết ngày ${bai.luc.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}`}
       />
+      <BaoKetQuaNoi ma={noi} />
       <BaiChiTiet
         // Lưu tiêu đề hay nội dung xong thì trang đọc lại từ máy chủ; khoá theo
         // lần sửa cuối để ô nhập nhận đúng bản mới.
@@ -89,6 +98,8 @@ export default async function TrangDocBai({ params }: { params: Promise<{ jobId:
         }}
         ai={bai.thanBaiJob.input.ai as { provider: string; model: string }}
         kenh={kenh}
+        website={!duAn || chuaCoWebsite(duAn.website) ? "" : tenMienHien(duAn.website)}
+        duocNoi={duAn?.status === "active" && roleHasPermission(identity.role, "project.update")}
         duocSua={duocSua}
       />
     </Trang>
