@@ -16,6 +16,7 @@ import type {
   OAuthProviderId,
 } from "@/domain/auth/oauth";
 import {
+  AppError,
   AuthenticationError,
   ConfigurationError,
   ConflictError,
@@ -30,7 +31,9 @@ import {
 } from "@/infrastructure/config/oauth-environment";
 import { logger } from "@/infrastructure/observability/logger";
 import type { AuthenticatedIdentity } from "@/lib/auth/dal";
+import { moTaiKhoanGoogle, timNguoiTheoEmail } from "@/lib/auth/mo-tai-khoan.server";
 import { createSession } from "@/lib/auth/session.server";
+import { layCheDo } from "@/lib/che-do-don-gian.server";
 import { databaseAdapter } from "@/lib/db";
 import {
   pgAuthAccounts,
@@ -217,7 +220,7 @@ export async function completeOAuth(
     }
     if (!account) {
       throw new AuthenticationError(
-        "Tài khoản OAuth này chưa được liên kết. Hãy đăng nhập local rồi liên kết trong Cài đặt.",
+        "Tài khoản này chưa được liên kết. Hãy đăng nhập bằng Google.",
       );
     }
     const loginUpdate = {
@@ -237,7 +240,10 @@ export async function completeOAuth(
         .where(eq(authAccounts.id, account.accountId));
     }
     await createSession(account.userId);
-    return { redirectPath: "/dashboard?oauth=login_success", intent: "login" };
+    // Cùng đích với đăng nhập bằng mật khẩu: chế độ Đơn giản (mặc định, và là
+    // thứ mọi người mới gặp) vào thẳng "Bắt đầu", không rơi vào Tổng quan.
+    const redirectPath = (await layCheDo()) === "don-gian" ? "/bat-dau" : "/dashboard";
+    return { redirectPath, intent: "login" };
   }
 
   if (!identity) {
@@ -254,31 +260,16 @@ export async function completeOAuth(
 }
 
 /**
- * Lần đầu đăng nhập bằng Google: nối tài khoản Google vào một người dùng
- * đã có sẵn trong cơ sở dữ liệu.
+ * Đăng nhập Google mà tài khoản Google này CHƯA liên kết với ai.
  *
- * ══════════════════════════════════════════════════════════════════════════
- * HÀNG RÀO NẰM Ở BẢNG NGƯỜI DÙNG, KHÔNG NẰM Ở BIẾN MÔI TRƯỜNG.
+ *  · Email đã có trong bảng `users` và đang hoạt động → nối vào người đó (chủ
+ *    dự án và những người được thêm tay bằng `scripts/nguoi-dung.ts`).
+ *  · Email đã có nhưng bị KHOÁ → từ chối. Không được rơi xuống nhánh mở mới:
+ *    khoá một người mà họ vào lại được bằng tài khoản mới thì khoá để làm gì.
+ *  · Chưa có → mở tài khoản với không gian RIÊNG (xem `mo-tai-khoan.server.ts`).
  *
- * Bản trước đọc `OAUTH_BOOTSTRAP_EMAIL` và chỉ cho ĐÚNG MỘT địa chỉ đó vào,
- * kể cả khi cơ sở dữ liệu đã có sẵn nhiều người dùng hợp lệ. Hệ quả: muốn
- * thêm một người là phải sửa biến môi trường rồi triển khai lại — một thao
- * tác hạ tầng cho một việc lẽ ra thuộc về dữ liệu. Và vì chỉ chứa được một
- * giá trị, nó biến "ai được vào" thành "ai đang giữ biến đó".
- *
- * ⚠️ NHƯNG ĐỪNG BỎ HÀNG RÀO ĐI. Bỏ hẳn phép kiểm là cho BẤT KỲ tài khoản
- * Google nào đăng nhập vào một hệ thống đang giữ khoá API, địa chỉ webhook,
- * và quyền đẩy bài lên trang thương mại đang chạy thật.
- *
- * Điều kiện bây giờ: email phải ứng với một người dùng đang HOẠT ĐỘNG trong
- * bảng `users`. Thêm người là thêm một dòng; khoá người là đổi `status`.
- * Không cần triển khai lại, và danh sách ai được vào nằm đúng chỗ nó nên
- * nằm — trong dữ liệu.
- *
- * Email tới đây đã được Google xác thực: `email_verified !== true` bị chặn
- * từ trước, ở chỗ đọc mã định danh. Không có bước đó thì phép so email này
- * vô nghĩa, vì ai cũng khai được một địa chỉ không phải của mình.
- * ══════════════════════════════════════════════════════════════════════════
+ * Email tới đây đã được Google xác minh: `email_verified !== true` bị chặn từ
+ * trước, ở chỗ đọc mã định danh.
  */
 async function bootstrapGoogleLogin(
   profile: OAuthProfile,
@@ -286,22 +277,31 @@ async function bootstrapGoogleLogin(
   const email = profile.email?.trim().toLowerCase();
   if (!email) return undefined;
 
-  const [user] =
-    databaseAdapter.kind === "neon"
-      ? await databaseAdapter.db
-          .select({ id: pgUsers.id, status: pgUsers.status })
-          .from(pgUsers)
-          .where(eq(pgUsers.email, email))
-          .limit(1)
-      : await databaseAdapter.db
-          .select({ id: users.id, status: users.status })
-          .from(users)
-          .where(eq(users.email, email))
-          .limit(1);
-  if (!user || user.status !== "active") return undefined;
+  const daCo = await timNguoiTheoEmail(email);
+  if (daCo) return noiVaoNguoiDangCo(daCo, profile);
 
-  await linkLoginAccount(user.id, "google", profile);
+  try {
+    return await moTaiKhoanGoogle({ subject: profile.subject, email, displayName: profile.displayName });
+  } catch (loi) {
+    // Hai cú bấm gần nhau: cú trước vừa mở xong thì khoá duy nhất trên email
+    // làm cú này hỏng. Tra lại — thấy thì vào luôn, không thấy mới là lỗi thật.
+    const vuaMo = await timNguoiTheoEmail(email);
+    if (vuaMo) return noiVaoNguoiDangCo(vuaMo, profile);
+    throw loi;
+  }
+}
+
+async function noiVaoNguoiDangCo(
+  nguoi: { id: string; status: "active" | "disabled" },
+  profile: OAuthProfile,
+): Promise<{ accountId: string; userId: string } | undefined> {
+  if (nguoi.status !== "active") throw taiKhoanBiKhoa();
+  await linkLoginAccount(nguoi.id, "google", profile);
   return findLinkedAccount("google", profile.subject);
+}
+
+function taiKhoanBiKhoa(): AppError {
+  return new AppError("TAI_KHOAN_BI_KHOA", "Tài khoản này đang bị khoá.", { status: 403 });
 }
 
 export async function listOAuthConnectionSummaries(

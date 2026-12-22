@@ -34,6 +34,16 @@ export const BUOC_LICH_DANG = [
   "RIS_VHGG_PUBLISH",
 ] as const;
 
+/**
+ * Các bước của MỘT lượt cụ thể. Dự án chưa nối website thì không có nơi để đẩy
+ * bài: bỏ hai bước cuối (chọn ảnh, đẩy bài) thay vì để lượt nào cũng viết xong
+ * rồi báo hỏng. Là phần ĐẦU của `BUOC_LICH_DANG`, nên số thứ tự bước — thứ nằm
+ * trong khoá chống trùng — không đổi.
+ */
+export function buocCuaLuot(luot: Pick<LuotLich, "khongDang">): readonly string[] {
+  return luot.khongDang ? BUOC_LICH_DANG.slice(0, BUOC_LICH_DANG.indexOf("RIS_CHON_ANH")) : BUOC_LICH_DANG;
+}
+
 export const CHUYEN_MUC_LICH = ["Tiến độ", "Chính sách", "Sự kiện", "Thị trường"] as const;
 
 export type NguonChuDe = "danh-sach" | "search-console";
@@ -55,6 +65,8 @@ export interface LuotLich {
    * `[luat] “trích”` của lượt trước, được đưa vào lời nhắc để AI tránh.
    */
   suaVi?: string[];
+  /** Lúc mở lượt dự án chưa nối website: viết xong để ở mục Bài đã viết, không đẩy đi đâu. */
+  khongDang?: boolean;
 }
 
 /* ─────────────────────────── Giờ Việt Nam ─────────────────────────────── */

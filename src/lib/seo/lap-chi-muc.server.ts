@@ -1,5 +1,6 @@
 import "server-only";
 
+import { docCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { chonProperty, docLyDoGoogle } from "@/domain/seo/search-console";
 import {
   docSitemap,
@@ -93,7 +94,7 @@ async function soiThat(
   let urls: string[];
   try {
     const goc = website.replace(/\/+$/, "");
-    const r = await fetch(`${goc}/sitemap.xml`, {
+    const r = await docCongKhai(`${goc}/sitemap.xml`, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: { "user-agent": "AntigravityOS/1.0 (+kiem lap chi muc)" },
     });

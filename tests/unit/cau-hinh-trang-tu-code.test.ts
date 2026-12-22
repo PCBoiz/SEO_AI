@@ -20,6 +20,7 @@ describe("Cấu hình trang tự code", () => {
         config: { siteUrl: "https://halongxanh360.vn" },
         secret: "khoa-cua-du-an",
       },
+      true,
       BIEN_MOI_TRUONG,
     );
 
@@ -31,7 +32,7 @@ describe("Cấu hình trang tự code", () => {
   });
 
   it("rơi về biến môi trường khi dự án chưa cấu hình gì", () => {
-    const cauHinh = layCauHinhTrang(undefined, BIEN_MOI_TRUONG);
+    const cauHinh = layCauHinhTrang(undefined, true, BIEN_MOI_TRUONG);
 
     // Nhánh này giữ cho những luồng đang chạy bằng biến môi trường không gãy
     // giữa chừng lúc đổi sang kết nối theo dự án.
@@ -39,18 +40,27 @@ describe("Cấu hình trang tự code", () => {
     expect(cauHinh.token).toBe("khoa-tu-bien-moi-truong");
   });
 
+  it("KHÔNG rơi về trang của chủ dự án khi không gian là của người tự đăng ký", () => {
+    expect(() => layCauHinhTrang(undefined, false, BIEN_MOI_TRUONG)).toThrow(/chưa nối trang web/);
+    // Đã nối trang của chính họ thì vẫn đăng được.
+    expect(
+      layCauHinhTrang({ config: { siteUrl: "https://cua-toi.example" }, secret: "k" }, false, BIEN_MOI_TRUONG).siteUrl,
+    ).toBe("https://cua-toi.example");
+  });
+
   it("DỪNG HẲN khi dự án mới điền một nửa, thay vì lặng lẽ đăng sang trang khác", () => {
     // Chỉ có địa chỉ, thiếu khoá.
     expect(() =>
       layCauHinhTrang(
         { config: { siteUrl: "https://halongxanh360.vn" }, secret: "" },
+        true,
         BIEN_MOI_TRUONG,
       ),
     ).toThrow(ConfigurationError);
 
     // Chỉ có khoá, thiếu địa chỉ.
     expect(() =>
-      layCauHinhTrang({ config: {}, secret: "khoa-cua-du-an" }, BIEN_MOI_TRUONG),
+      layCauHinhTrang({ config: {}, secret: "khoa-cua-du-an" }, true, BIEN_MOI_TRUONG),
     ).toThrow(ConfigurationError);
   });
 
@@ -58,6 +68,7 @@ describe("Cấu hình trang tự code", () => {
     expect(() =>
       layCauHinhTrang(
         { config: { siteUrl: "http://halongxanh360.vn" }, secret: "khoa" },
+        true,
         BIEN_MOI_TRUONG,
       ),
     ).toThrow(ConfigurationError);
@@ -66,6 +77,7 @@ describe("Cấu hình trang tự code", () => {
   it("vẫn cho localhost qua HTTP, để chạy thử ở máy", () => {
     const cauHinh = layCauHinhTrang(
       { config: { siteUrl: "http://localhost:3000" }, secret: "khoa" },
+      true,
       BIEN_MOI_TRUONG,
     );
 
@@ -78,6 +90,7 @@ describe("Cấu hình trang tự code", () => {
     // trông như hỏng hạ tầng trong khi chỉ là thừa vài ký tự.
     const cauHinh = layCauHinhTrang(
       { config: { siteUrl: "https://halongxanh360.vn/tin-tuc/" }, secret: "k" },
+      true,
       BIEN_MOI_TRUONG,
     );
 

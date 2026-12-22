@@ -44,7 +44,7 @@ Sau khi đăng nhập, mở `/automations/sitemap` để chạy thử Module 1 b
 
 ## OAuth và AI provider
 
-`.env.example` có placeholder cho Google OAuth, Make OAuth và bốn AI provider. Không điền secret vào file được commit hoặc gửi qua chat. OAuth login thường chỉ chấp nhận tài khoản đã liên kết. Riêng staging có bootstrap một lần cho đúng email Google đã seed và allowlist bằng `OAUTH_BOOTSTRAP_EMAIL`; email phải được Google xác minh và không tạo tài khoản ngoài allowlist.
+`.env.example` có placeholder cho Google OAuth, Make OAuth và bốn AI provider. Không điền secret vào file được commit hoặc gửi qua chat. Đăng nhập Google mở cho mọi người: email Google đã xác minh nào cũng tự có tài khoản kèm một workspace riêng (đặt `DANG_KY_MOI=dong` để ngừng nhận người mới). Email đã được thêm sẵn bằng `npm run nguoi-dung` thì vào đúng workspace đã gán; tài khoản bị khoá không vào lại được. Giới hạn dùng mỗi ngày nằm ở `src/domain/auth/han-muc.ts`, không áp cho workspace gốc.
 
 AI mặc định dùng `AI_EXECUTION_MODE=mock`. Khi chuyển sang `live`, mỗi provider chỉ khả dụng nếu có key server-side tương ứng và mỗi request UI phải xác nhận khả năng phát sinh chi phí. Hệ thống không tự retry, không fallback sang model khác và không fallback từ live về mock.
 

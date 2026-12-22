@@ -19,6 +19,40 @@ Kho anh em: `D:\vinhomes_ha_long_xanh` (halongxanh360.vn) — nơi bài được
 chi tiết những gì đã làm.** ĐÃ DỪNG sau vòng 80 (báo cáo gửi trong hội thoại
 13/09). Phiên sau chỉ chạy tiếp khi chị nói.
 
+## 22/12/2026 (vòng 100) — Ai có Gmail cũng vào được; người mới chỉ còn hai bước
+
+**Chủ dự án chốt:** bỏ cách đăng nhập rườm rà, ai cũng đăng nhập được; thêm tự
+động hoá, bớt thao tác. Làm trên nhánh + PR, chưa gộp.
+
+**Đăng nhập.** Trước: chỉ email được thêm tay mới vào được. Giờ mỗi email Google
+đã xác minh tự có tài khoản + workspace RIÊNG (`mo-tai-khoan.server.ts`). Công
+tắc đóng: `DANG_KY_MOI=dong`. Người bị khoá không vào lại được, kể cả bằng tài
+khoản Google khác cùng email.
+
+**Hai lỗ hổng chỉ thành nguy hiểm khi người lạ vào được, đã vá:**
+- Module đăng bài rơi về `VINHOMES_*` khi dự án chưa nối website, tức người lạ
+  đăng được bài lên halongxanh360. Giờ chỉ workspace GỐC (cũ nhất) được dùng.
+- Khối địa chỉ và ảnh của bộ dựng web đặt chữ trần vào thuộc tính JSX; một dấu
+  `"` là thoát ra thành mã, mà bản xem thử chạy mã đó trên máy chủ. Mọi thuộc
+  tính giờ qua `chu()`. `ve-trang-ma-la.test.ts` nhét chữ phá vào mọi khuôn khối.
+- Địa chỉ người dùng gõ (quét web, WordPress, trang tự code) bị chặn nếu trỏ về
+  mạng nội bộ (`fetch-cong-khai.ts`). Còn hở: DNS đổi giữa lúc kiểm và lúc gọi.
+
+**Hạn mức** (`han-muc.ts`): 150 bước, 200 tin nhắn, 20 lần sitemap mỗi ngày, 20
+dự án, 100 tài khoản mới/ngày. Workspace gốc miễn. CHƯA tính: phân tích
+Analytics, kiểm khoá AI, quét website.
+
+**Người mới.** Hai bước ngay tại Bắt đầu (`khoi-dong-nhanh.tsx`): tên + địa chỉ
+website, rồi dán khoá AI (tự nhận ra hãng, lưu và kiểm trong một nút).
+
+**Tự động hoá.** Nút "Bật tự viết mỗi ngày" (`bat-nhanh.server.ts`): AI chọn chủ
+đề, các ô còn lại lấy từ hồ sơ dự án. Dự án chưa nối website thì lịch dừng sau
+bước viết và để bài ở "Bài đã viết", thay vì ngày nào cũng báo hỏng ở bước đăng.
+Cron đã bật thì giao diện thôi nhắc dán crontab.
+
+**Đo 22/12:** `/api/v1/lich-dang/cron` trên trang thật vẫn trả 503 — Vercel chưa
+có `CRON_SECRET` (A2).
+
 ## 30/09/2026 (vòng 99) — Soát khả năng tiếp cận CHÍNH Antigravity: 2 lỗi nghiêm trọng, 17 chỗ → 0
 
 **Đóng vòng 98 trước:** trang thật trả `xemTruoc ok 122ms` và `anh ok 2×1 168ms`

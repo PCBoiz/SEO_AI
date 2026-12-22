@@ -73,11 +73,13 @@ describe("soát cây tệp trước khi giao", () => {
   });
 
   it("bắt ảnh thiếu alt và alt rỗng", () => {
-    const thieu = sua(cayThat(), "src/components/khoi/hero-anh.tsx", (v) => v.replace(/alt=".*?"/, ""));
+    const thieu = sua(cayThat(), "src/components/khoi/hero-anh.tsx", (v) => v.replace(/alt=\{".*?"\}/, ""));
     expect(soatCayTep(thieu).some((l) => l.loi.includes("thiếu alt"))).toBe(true);
 
-    const rong = sua(cayThat(), "src/components/khoi/hero-anh.tsx", (v) => v.replace(/alt=".*?"/, 'alt=""'));
-    expect(soatCayTep(rong).some((l) => l.loi.includes("alt rỗng"))).toBe(true);
+    for (const kieu of ['alt=""', 'alt={""}']) {
+      const rong = sua(cayThat(), "src/components/khoi/hero-anh.tsx", (v) => v.replace(/alt=\{".*?"\}/, kieu));
+      expect(soatCayTep(rong).some((l) => l.loi.includes("alt rỗng")), kieu).toBe(true);
+    }
   });
 
   it("bắt chữ undefined lọt vào nội dung", () => {

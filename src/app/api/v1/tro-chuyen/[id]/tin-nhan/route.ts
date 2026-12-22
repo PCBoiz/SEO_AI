@@ -1,4 +1,5 @@
 import { requirePermission } from "@/lib/auth/dal";
+import { kiemHanMucTinNhan } from "@/lib/han-muc/han-muc.server";
 import { getTroChuyenService, phanHoiLoiTroChuyen } from "@/lib/tro-chuyen/tro-chuyen-service.server";
 import { xemCuoc, xemTin } from "@/domain/tro-chuyen/xem";
 
@@ -17,6 +18,7 @@ export async function POST(request: Request, { params }: Ctx): Promise<Response>
   try {
     const identity = await requirePermission("pipeline.run");
     const { id } = await params;
+    await kiemHanMucTinNhan(identity.workspaceId);
     const body = (await request.json().catch(() => ({}))) as {
       noiDung?: unknown;
       provider?: unknown;

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { WorkspaceRole } from "@/domain/auth/permissions";
+import { HAN_MUC, MOT_NGAY_MS, kiemHanMuc } from "@/domain/auth/han-muc";
 import { assertRolePermission } from "@/domain/auth/permissions";
 import type { AutomationProvider } from "@/domain/automation/automation-provider";
 import type { ProjectRepository } from "@/domain/projects/project-repository";
@@ -35,6 +36,8 @@ export class SitemapPilotService {
     private readonly projects: ProjectRepository,
     private readonly provider: AutomationProvider,
     private readonly livePolicy?: SitemapLivePolicy,
+    /** `true` = không gian này không bị giới hạn lượt (không gian của chủ dự án). */
+    private readonly mienHanMuc: (workspaceId: string) => Promise<boolean> = async () => true,
   ) {}
 
   async create(
@@ -76,6 +79,14 @@ export class SitemapPilotService {
       throw new ValidationError(
         "PROJECT_ARCHIVED",
         "Không thể chạy Sitemap cho dự án đã lưu trữ.",
+      );
+    }
+
+    if (!(await this.mienHanMuc(actor.workspaceId))) {
+      kiemHanMuc(
+        await this.jobs.demTu(actor.workspaceId, new Date(Date.now() - MOT_NGAY_MS)),
+        HAN_MUC.sitemapMoiNgay,
+        `Bạn đã chạy Sitemap ${HAN_MUC.sitemapMoiNgay} lần trong 24 giờ qua — mức tối đa của một tài khoản. Vui lòng quay lại sau.`,
       );
     }
 

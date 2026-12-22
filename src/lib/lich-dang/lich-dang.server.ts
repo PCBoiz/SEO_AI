@@ -1,9 +1,10 @@
 import "server-only";
 
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import {
   BUOC_LICH_DANG,
+  buocCuaLuot,
   LUOT_HET_HAN_SAU_NGAY,
   SO_LUOT_GIU,
   cauHinhLichSchema,
@@ -42,10 +43,13 @@ import {
 } from "@/lib/db/postgres-schema";
 import { projectIntegrations, projects, workspaceMembers } from "@/lib/db/schema";
 import { getSocialCredentials, integrationCredentialContext } from "@/lib/integrations/integration-service.server";
+import { kiemDiaChiCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { layCauHinhTrang } from "@/infrastructure/config/vinhomes-site-environment";
+import { cronDangBat } from "@/lib/lich-dang/cron";
 import { getModuleJobRepository, runModuleJobAppNative } from "@/lib/modules/module-engine.server";
 import { nenGoTuTrang, type LyDoGoTuTrang } from "@/domain/lich-dang/luoi-an-toan";
 import { getModuleJobService } from "@/lib/modules/module-service.server";
+import { laKhongGianGoc } from "@/lib/workspaces/khong-gian-goc.server";
 import { getProjectService } from "@/lib/projects/project-service.server";
 import { layTruyVanChoLich } from "@/lib/seo/search-console.server";
 
@@ -121,6 +125,8 @@ export interface TrangThaiLich {
   /** Tiến độ lượt đang dở, đọc từ bảng job. */
   dangDo: { luot: LuotLich; cacBuoc: BuocTienDo[] } | null;
   tickPath: string;
+  /** Cron của Antigravity đã bật chưa — bật rồi thì không ai phải dán crontab. */
+  cronBat: boolean;
   /**
    * Trang nên tự gõ một nhịp hộ hay không (chỉ khi CHƯA có crontab) — xem
    * `domain/lich-dang/luoi-an-toan.ts`. `null` = không cần.
@@ -244,11 +250,11 @@ export async function trangThaiLich(
   const tickPath = `/api/v1/lich-dang/${projectId}/tick`;
   const row = await timBanGhi(projectId);
   if (!row || row.workspaceId !== identity.workspaceId || row.status !== "configured") {
-    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, goTuTrang: null };
+    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, cronBat: cronDangBat(), goTuTrang: null };
   }
   const c = docCauHinh(row.config);
   if (!c) {
-    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, goTuTrang: null };
+    return { daLap: false, cauHinh: null, coMa: false, luot: [], lanGoCuoi: null, ketQuaGoCuoi: null, nguonGoCuoi: null, lanGoVpsCuoi: null, baoToiNgay: null, dangDo: null, tickPath, cronBat: cronDangBat(), goTuTrang: null };
   }
   const dangDo = luotDangDo(c.luot);
   let tienDo: TrangThaiLich["dangDo"] = null;
@@ -260,7 +266,7 @@ export async function trangThaiLich(
     );
     tienDo = {
       luot: dangDo,
-      cacBuoc: tinhTienDo(BUOC_LICH_DANG, (b, lan) => khoaBuocLich(projectId, dangDo.ngay, dangDo.lan, b, lan), jobs, new Date()).cacBuoc,
+      cacBuoc: tinhTienDo(buocCuaLuot(dangDo), (b, lan) => khoaBuocLich(projectId, dangDo.ngay, dangDo.lan, b, lan), jobs, new Date()).cacBuoc,
     };
   }
   return {
@@ -275,6 +281,7 @@ export async function trangThaiLich(
     baoToiNgay: c.ngayBaoToiNgay ? { ngay: c.ngayBaoToiNgay, ketQua: c.ketQuaBaoToiNgay ?? "" } : null,
     dangDo: tienDo,
     tickPath,
+    cronBat: cronDangBat(),
     // Lưới an toàn cho người CHƯA dán crontab: xem `luoi-an-toan.ts`. Chỉ nêu
     // ra ở đây; quyết định gõ hay không là của giao diện (nó biết mình vừa gõ
     // trong lần mở trang này chưa).
@@ -435,11 +442,23 @@ export async function goNhip(
   return ketQua;
 }
 
+/** Có nơi nào để đẩy bài sang chưa — cùng quy tắc với bước đăng (`layCauHinhTrang`). */
+async function daNoiWebsite(workspaceId: string, projectId: string): Promise<boolean> {
+  const tichHop = await getSocialCredentials(workspaceId, projectId, "custom_site");
+  try {
+    layCauHinhTrang(tichHop ?? undefined, await laKhongGianGoc(workspaceId));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Gọi `/api/bao-bai-toi-ngay` của website dự án bằng khoá đăng bài. Trả câu ngắn để ghi dấu vết. */
 async function goWebsiteBaoToiNgay(workspaceId: string, projectId: string): Promise<string> {
   try {
     const tichHop = await getSocialCredentials(workspaceId, projectId, "custom_site");
-    const cauHinh = layCauHinhTrang(tichHop ?? undefined);
+    const cauHinh = layCauHinhTrang(tichHop ?? undefined, await laKhongGianGoc(workspaceId));
+    await kiemDiaChiCongKhai(cauHinh.siteUrl);
     const r = await fetch(`${cauHinh.siteUrl}/api/bao-bai-toi-ngay`, {
       method: "POST",
       headers: { Authorization: `Bearer ${cauHinh.token}` },
@@ -516,6 +535,7 @@ async function goThat(
     if (!chon) return { trangThai: "het-chu-de" };
     const lan = c.luot.filter((l) => l.ngay === homNay).reduce((m, l) => Math.max(m, l.lan + 1), 0);
     luot = { ngay: homNay, lan, chuDe: chon.chuDe, nguon: chon.nguon, batDauLuc: bayGio.toISOString() };
+    if (!(await daNoiWebsite(workspaceId, projectId))) luot.khongDang = true;
     c.luot.push(luot);
   }
 
@@ -530,7 +550,7 @@ async function goThat(
   const docTienDo = async (l: LuotLich) => {
     const khoa = (b: number, lanThu: 0 | 1) => khoaBuocLich(projectId, l.ngay, l.lan, b, lanThu);
     const jobs = await repository.listByIdempotencyKeys(workspaceId, projectId, khoaCuaLuot(projectId, l));
-    return { khoa, tienDo: tinhTienDo(BUOC_LICH_DANG, khoa, jobs, bayGio, (job) => laTuChoiNoiDung(job.errorMessage)) };
+    return { khoa, tienDo: tinhTienDo(buocCuaLuot(l), khoa, jobs, bayGio, (job) => laTuChoiNoiDung(job.errorMessage)) };
   };
   let { khoa, tienDo } = await docTienDo(luotDang);
 
@@ -598,7 +618,7 @@ async function goThat(
   const duAn = await layDuAn(workspaceId, projectId);
   if (!duAn) return { trangThai: "loi", lyDo: "Không tìm thấy dự án." };
 
-  const moduleKey = BUOC_LICH_DANG[hd.buoc]!;
+  const moduleKey = buocCuaLuot(luotDang)[hd.buoc]!;
   const view = toModuleDefinitionView(getModuleDefinition(moduleKey));
   const dauVao = dungDauVao(
     {
@@ -734,7 +754,11 @@ async function tuGoTiep(goc: string, projectId: string): Promise<void> {
    không mở lượt và phải đợi 24 giờ nữa.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** Trần số dự án gõ trong một nhịp — mỗi lượt gọi Vercel tối đa 300 giây. */
+/**
+ * Trần số dự án gõ trong một nhịp — mỗi lượt gọi Vercel tối đa 300 giây. Dự án
+ * cũ được gõ TRƯỚC: ai cũng đăng ký được, không xếp thứ tự thì hai mươi lịch của
+ * người mới đẩy lịch của chủ dự án ra ngoài trần mà không ai biết.
+ */
 export const TOI_DA_MOI_NHIP_CRON = 20;
 
 export interface KetQuaGoTatCa {
@@ -770,6 +794,7 @@ export async function goNhipTatCa(
               eq(pgProjects.status, "active"),
             ),
           )
+          .orderBy(asc(pgProjects.createdAt))
           .limit(TOI_DA_MOI_NHIP_CRON)
       : await databaseAdapter.db
           .select({
@@ -786,6 +811,7 @@ export async function goNhipTatCa(
               eq(projects.status, "active"),
             ),
           )
+          .orderBy(asc(projects.createdAt))
           .limit(TOI_DA_MOI_NHIP_CRON);
 
   const ra: KetQuaGoTatCa[] = [];

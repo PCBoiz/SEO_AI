@@ -66,6 +66,11 @@ export interface ModuleExecutionContext<TInput> {
     google_business?: { config: Record<string, string>; secret: string };
     custom_site?: { config: Record<string, string>; secret: string };
   };
+  /**
+   * Job thuộc không gian của chủ dự án. Thiếu = KHÔNG: module chỉ được dùng
+   * khoá chung của máy chủ khi giá trị này là `true`.
+   */
+  laKhongGianGoc?: boolean;
 }
 
 // Khai báo trường form để trang runner generic tự render (không cần trang riêng

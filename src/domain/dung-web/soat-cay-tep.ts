@@ -82,7 +82,7 @@ export function soatCayTep(cay: CayTep): LoiSoat[] {
     //    khiếm thị và với Google.
     for (const the of van.match(/<img[^>]*>/g) ?? []) {
       if (!/\balt=/.test(the)) loi.push({ tep: d, loi: "thẻ <img> thiếu alt", muc: "nang" });
-      else if (/\balt=""/.test(the)) loi.push({ tep: d, loi: "thẻ <img> có alt rỗng", muc: "nhe" });
+      else if (/\balt=(?:""|\{""\})/.test(the)) loi.push({ tep: d, loi: "thẻ <img> có alt rỗng", muc: "nhe" });
     }
 
     // 4. Chữ "undefined"/"null" lọt vào nội dung: dấu hiệu một ô chữ bị thiếu
@@ -92,7 +92,7 @@ export function soatCayTep(cay: CayTep): LoiSoat[] {
     }
 
     // 5. Liên kết trống `href="#"`: nút bấm không đi đâu cả.
-    if (/href="#"/.test(van)) loi.push({ tep: d, loi: 'có liên kết trống href="#"', muc: "nang" });
+    if (/href=\{?"#"/.test(van)) loi.push({ tep: d, loi: 'có liên kết trống href="#"', muc: "nang" });
 
     // 6. JSON-LD phải parse được — dữ liệu có cấu trúc hỏng thì Google bỏ qua
     //    im lặng, không ai biết.
@@ -126,7 +126,7 @@ export function soatCayTep(cay: CayTep): LoiSoat[] {
   // 10. Số điện thoại/tên chỉ được nằm ở MỘT chỗ (`src/lib/thong-tin.ts`).
   //     Khối nào gõ thẳng `tel:` là khối đó sẽ giữ số cũ khi chủ website đổi số.
   for (const d of duongDan.filter((x) => laKhoi(x) || laTrang(x) || x === "src/app/layout.tsx" || x === "src/app/not-found.tsx")) {
-    if (/href="tel:/.test(chu(d))) loi.push({ tep: d, loi: "số điện thoại gõ thẳng vào khối — phải qua LINK_GOI của thong-tin.ts", muc: "nang" });
+    if (/href=\{?"tel:/.test(chu(d))) loi.push({ tep: d, loi: "số điện thoại gõ thẳng vào khối — phải qua LINK_GOI của thong-tin.ts", muc: "nang" });
   }
 
   // 8. Biến thiết kế: khối nào cũng dựa vào chúng.

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { AiProviderId } from "@/domain/ai/ai-model-provider";
+import { laKhongGianGoc } from "@/lib/workspaces/khong-gian-goc.server";
 import {
   flattenModuleOutput,
   getModuleDefinition,
@@ -225,6 +226,7 @@ export async function runModuleJobAppNative(
       upstream,
       integrations,
       drive,
+      laKhongGianGoc: await laKhongGianGoc(workspaceId),
       async generate(request) {
         if (!adapter) {
           throw new Error("Module này không dùng AI nhưng đã gọi generate().");

@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import type {
   CreateSitemapPilotJobResult,
   NewSitemapPilotJob,
@@ -92,6 +92,14 @@ export class SqliteSitemapPilotJobRepository
       .orderBy(desc(sitemapPilotJobs.createdAt))
       .limit(limit);
     return rows.map(mapRow);
+  }
+
+  async demTu(workspaceId: string, tu: Date): Promise<number> {
+    const [dong] = await this.database
+      .select({ so: count() })
+      .from(sitemapPilotJobs)
+      .where(and(eq(sitemapPilotJobs.workspaceId, workspaceId), gte(sitemapPilotJobs.createdAt, tu)));
+    return dong?.so ?? 0;
   }
 
   async setStatus(

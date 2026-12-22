@@ -5,6 +5,8 @@ import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BUOC_LICH_DANG, type CauHinhLich } from "@/domain/lich-dang/lich-dang";
+import { ProjectService } from "@/application/projects/project-service";
+import { SqliteProjectRepository } from "@/infrastructure/projects/sqlite-project-repository";
 import { SqliteDatabaseAdapter } from "@/infrastructure/database/sqlite-adapter";
 import type { AuthenticatedIdentity } from "@/lib/auth/dal";
 import { moduleJobs, projectIntegrations, projects, users, workspaceMembers, workspaces } from "@/lib/db/schema";
@@ -42,8 +44,11 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 vi.mock("@/lib/auth/oauth.server", () => ({ getVault: () => giu.vault }));
+// Bản thật giữ kết nối của lần gọi ĐẦU; mỗi phép thử ở đây một cơ sở dữ liệu,
+// nên dựng dịch vụ thật trên adapter đang mở.
 vi.mock("@/lib/projects/project-service.server", () => ({
-  getProjectService: () => ({ get: async () => ({}) }),
+  getProjectService: () =>
+    new ProjectService(new SqliteProjectRepository((giu.adapter as SqliteDatabaseAdapter).db), giu.vault as Vault),
 }));
 vi.mock("@/lib/seo/search-console.server", () => ({
   layTruyVanChoLich: async () => giu.truyVanGsc,
@@ -67,6 +72,7 @@ vi.mock("@/lib/google/anh-web.server", () => ({
   thuAnhChoWeb: async (bytes: Buffer) => ({ bytes, mime: "image/webp", rong: 1, cao: 1 }),
 }));
 vi.mock("@/lib/ai/ai-provider-registry.server", () => ({
+  listAiProviderStatuses: () => [{ id: "deepseek", label: "DeepSeek", model: "deepseek-flash" }],
   getUserAiModelProvider: (o: { provider: string; model: string }) => ({
     id: o.provider,
     model: o.model,
@@ -81,7 +87,9 @@ vi.mock("@/lib/ai/ai-provider-registry.server", () => ({
         giu.hongKhi.conLai -= 1;
         throw new Error("Nhà cung cấp AI trả 429 (giả)");
       }
-      const text = r.prompt.includes("JSON-LD")
+      const text = r.prompt.includes('Ô cần viết: "Danh sách chủ đề bài viết"')
+        ? "Giá niềng răng ở Hạ Long\nBọc răng sứ có đau không\nTrồng răng implant mất bao lâu"
+        : r.prompt.includes("JSON-LD")
         ? '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[]}</script>'
         : r.prompt.includes("Danh sách ảnh (số")
           ? '{"chon":[{"so":1,"alt":"AI mô tả"}]}'
@@ -92,6 +100,8 @@ vi.mock("@/lib/ai/ai-provider-registry.server", () => ({
 }));
 
 import { goNhip, goNhipTatCa, luuCauHinhLich, taoMaMoi, trangThaiLich } from "@/lib/lich-dang/lich-dang.server";
+import { tomTatLich } from "@/domain/lich-dang/tom-tat";
+import { batLichNhanh } from "@/lib/lich-dang/bat-nhanh.server";
 import { getAiKeyService } from "@/lib/ai/ai-key-service.server";
 
 const CAU_HINH: CauHinhLich = {
@@ -558,5 +568,49 @@ describe("lịch đăng bài — một ngày một bài, chạy thật trên SQL
     expect(dau.at(-1)).toBe("xong");
     expect(demJob(adapter)).toHaveLength(BUOC_LICH_DANG.length);
     expect(await go(ma, new Date("2026-09-12T23:05:00Z"))).toEqual({ trangThai: "tat" });
+  });
+
+  it("chưa nối website: viết đủ bài rồi để ở Kết quả, không thử đẩy đi đâu và không báo hỏng", async () => {
+    const adapter = await dung();
+    delete process.env.VINHOMES_SITE_URL;
+    delete process.env.VINHOMES_INGEST_TOKEN;
+    const { maMoi: ma } = (await luuCauHinhLich(CHU, "p1", CAU_HINH)) as { maMoi: string };
+    const dau = await goToiXong(ma, LUC_0605);
+    expect(dau).toEqual(["tao:0", "tao:1", "tao:2", "tao:3", "tao:4", "tao:5", "tao:6", "xong"]);
+    expect(demJob(adapter).map((j) => j.moduleKey)).not.toContain("RIS_VHGG_PUBLISH");
+    expect(giu.baiDaNhan).toHaveLength(0);
+
+    const tt = await trangThaiLich(CHU, "p1");
+    expect(tt.luot[0]).toMatchObject({ ketQua: "da-dang", khongDang: true });
+    const cau = tomTatLich(tt, LUC_0605);
+    expect(cau.muc).toBe("on");
+    expect(cau.cau).toContain("mục Bài đã viết");
+    expect(cau.duyetUrl).toBeUndefined();
+  });
+
+  it("bật nhanh: AI chọn chủ đề, lịch bật và chạy được; bật lại thì giữ nguyên chủ đề đã có", async () => {
+    await dung();
+    expect(await batLichNhanh(CHU, "p1")).toEqual({ soChuDe: 3 });
+    const { cauHinh } = await trangThaiLich(CHU, "p1");
+    expect(cauHinh).toMatchObject({
+      bat: true,
+      ai: { provider: "deepseek", model: "deepseek-v4-flash" },
+      chuDe: ["Giá niềng răng ở Hạ Long", "Bọc răng sứ có đau không", "Trồng răng implant mất bao lâu"],
+    });
+    expect(await go(null, LUC_0605, { identity: CHU })).toMatchObject({ trangThai: "da-tao", buoc: 0 });
+
+    await luuCauHinhLich(CHU, "p1", { ...cauHinh!, bat: false, chuDe: ["Chủ đề tự gõ"] });
+    const soLoiGoi = giu.loiGoiAi.length;
+    expect(await batLichNhanh(CHU, "p1")).toEqual({ soChuDe: 1 });
+    expect((await trangThaiLich(CHU, "p1")).cauHinh).toMatchObject({ bat: true, chuDe: ["Chủ đề tự gõ"] });
+    expect(giu.loiGoiAi).toHaveLength(soLoiGoi);
+  });
+
+  it("bật nhanh: chưa có khoá AI, hay là người của không gian khác, thì không bật gì", async () => {
+    await dung();
+    await expect(batLichNhanh({ ...CHU, workspaceId: "ws-khac" }, "p1")).rejects.toMatchObject({ status: 404 });
+    await getAiKeyService().deleteKey("u1", "deepseek");
+    await expect(batLichNhanh(CHU, "p1")).rejects.toThrow(/Chưa có khoá AI/);
+    expect((await trangThaiLich(CHU, "p1")).daLap).toBe(false);
   });
 });

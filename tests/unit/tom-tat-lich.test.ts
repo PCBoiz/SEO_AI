@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { tomTatLich, duongDuyet, type DauVaoTomTat } from "@/domain/lich-dang/tom-tat";
+import { GIO_CRON_VN, tomTatLich, duongDuyet, type DauVaoTomTat } from "@/domain/lich-dang/tom-tat";
 import { BUOC_LICH_DANG, type BuocTienDo, type LuotLich } from "@/domain/lich-dang/lich-dang";
 
 // 12/09/2026 09:00 giờ VN = 02:00Z.
@@ -109,5 +110,18 @@ describe("tomTatLich — một câu cho người không rành kỹ thuật", () 
   it("duongDuyet: gốc website + /duyet-bai; địa chỉ hỏng thì trả nguyên", () => {
     expect(duongDuyet("https://a.vn/tin-tuc/x?y=1")).toBe("https://a.vn/duyet-bai");
     expect(duongDuyet("không phải url")).toBe("không phải url");
+  });
+
+  it("cron của Antigravity đã bật: trước 20:00 không báo trễ, không nhắc dán lệnh", () => {
+    const kq = tomTatLich(coSo({ cronBat: true, lanGoVpsCuoi: null }), BAY_GIO);
+    expect(kq.muc).toBe("on");
+    expect(kq.cau).toContain("19:00–20:00");
+    // 20:30 giờ VN mà vẫn chưa có bài thì mới là trễ thật.
+    expect(tomTatLich(coSo({ cronBat: true }), new Date("2026-09-12T13:30:00Z")).muc).toBe("can-xem");
+  });
+
+  it("giờ cron nói trên giao diện khớp vercel.json", () => {
+    const cron = JSON.parse(readFileSync("vercel.json", "utf8")) as { crons: { schedule: string }[] };
+    expect(cron.crons[0]!.schedule).toBe(`0 ${GIO_CRON_VN - 7} * * *`);
   });
 });

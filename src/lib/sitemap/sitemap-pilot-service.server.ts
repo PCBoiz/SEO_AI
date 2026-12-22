@@ -8,6 +8,7 @@ import { NeonSitemapPilotJobRepository } from "@/infrastructure/sitemap/neon-sit
 import { NeonProjectRepository } from "@/infrastructure/projects/neon-project-repository";
 import { SqliteProjectRepository } from "@/infrastructure/projects/sqlite-project-repository";
 import { databaseAdapter } from "@/lib/db";
+import { laKhongGianGoc } from "@/lib/workspaces/khong-gian-goc.server";
 
 let service: SitemapPilotService | undefined;
 
@@ -48,6 +49,7 @@ export function getSitemapPilotService(): SitemapPilotService {
       maxSites: 1,
       requireCostConfirmation: true,
     },
+    laKhongGianGoc,
   );
   return service;
 }

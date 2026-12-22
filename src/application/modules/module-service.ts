@@ -24,6 +24,8 @@ export class ModuleJobService {
   constructor(
     private readonly jobs: ModuleJobRepository,
     private readonly projects: ProjectRepository,
+    /** Ném lỗi khi không gian đã hết hạn mức chạy trong ngày. */
+    private readonly kiemHanMuc?: (workspaceId: string) => Promise<void>,
   ) {}
 
   async create(
@@ -52,6 +54,15 @@ export class ModuleJobService {
         "PROJECT_ARCHIVED",
         "Không thể chạy module cho dự án đã lưu trữ.",
       );
+    }
+
+    if (this.kiemHanMuc) {
+      // Gửi lại cùng khoá chống trùng chỉ đọc lại job cũ, không tốn thêm gì —
+      // lịch đăng dựa vào điều đó, nên không tính là một lượt chạy mới.
+      const daCo = await this.jobs.listByIdempotencyKeys(actor.workspaceId, input.projectId, [
+        input.idempotencyKey,
+      ]);
+      if (daCo.length === 0) await this.kiemHanMuc(actor.workspaceId);
     }
 
     const created = await this.jobs.create({

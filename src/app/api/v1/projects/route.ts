@@ -1,6 +1,7 @@
 import { ValidationError } from "@/domain/shared/app-error";
 import { errorResponse } from "@/lib/api-response";
 import { requireApiIdentity, requirePermission } from "@/lib/auth/dal";
+import { kiemHanMucDuAn } from "@/lib/han-muc/han-muc.server";
 import { getProjectService } from "@/lib/projects/project-service.server";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const identity = await requirePermission("project.create");
     const input = await readJson(request);
+    await kiemHanMucDuAn(identity.workspaceId);
     const project = await getProjectService().create(identity, input);
     return Response.json(
       { project },

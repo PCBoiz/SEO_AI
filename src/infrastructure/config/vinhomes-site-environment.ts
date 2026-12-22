@@ -77,7 +77,15 @@ export function getVinhomesSiteConfig(
  *                đã cấu hình; `undefined` nếu chưa.
  */
 export function layCauHinhTrang(
-  tichHop?: { config: Record<string, string>; secret: string },
+  tichHop: { config: Record<string, string>; secret: string } | undefined,
+  /**
+   * Có được rơi về trang trong biến môi trường không — chỉ KHÔNG GIAN GỐC.
+   *
+   * Biến ấy là khoá đăng bài lên halongxanh360 của chủ dự án. Từ khi ai cũng
+   * đăng ký được, rơi về vô điều kiện nghĩa là người lạ tạo một dự án chưa cấu
+   * hình gì rồi bấm "Đăng bài" là bài lên trang của chủ dự án.
+   */
+  choPhepTrangChung: boolean,
   source: Record<string, string | undefined> = process.env,
 ): VinhomesSiteConfig {
   const diaChi = tichHop?.config?.siteUrl?.trim();
@@ -98,6 +106,13 @@ export function layCauHinhTrang(
     throw new ConfigurationError(
       "CUSTOM_SITE_HALF_CONFIGURED",
       "Kết nối trang tự code của dự án này mới điền một nửa — cần cả địa chỉ trang lẫn khoá đăng bài. Mở phần “Kết nối nền tảng” để điền nốt.",
+    );
+  }
+
+  if (!choPhepTrangChung) {
+    throw new ConfigurationError(
+      "CUSTOM_SITE_NOT_CONFIGURED",
+      "Dự án này chưa nối trang web để đăng bài. Mở phần “Kết nối nền tảng” của dự án để điền địa chỉ trang và khoá đăng bài.",
     );
   }
 

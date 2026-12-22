@@ -19,7 +19,7 @@ import { CAU_GO_TU_TRANG, type LyDoGoTuTrang } from "@/domain/lich-dang/cau-go-t
 const KHOA_LAN_GO = (projectId: string) => `antigravity:go-ho:${projectId}`;
 const CACH_NHAU_MS = 10 * 60_000;
 
-export function GoHoLich({ projectId, lyDo }: { projectId: string; lyDo: LyDoGoTuTrang }) {
+export function GoHoLich({ projectId, lyDo, cronBat }: { projectId: string; lyDo: LyDoGoTuTrang; cronBat: boolean }) {
   const [tin, setTin] = useState<string>(CAU_GO_TU_TRANG[lyDo]);
   const daGo = useRef(false);
 
@@ -57,7 +57,8 @@ export function GoHoLich({ projectId, lyDo }: { projectId: string; lyDo: LyDoGoT
 
   return (
     <p role="status" className="mt-2 text-xs leading-relaxed text-muted-foreground">
-      {tin} Dán dòng crontab (mục 15) thì việc này chạy cả khi không ai mở trang.
+      {tin}
+      {cronBat ? null : " Dán dòng crontab (mục 15) thì việc này chạy cả khi không ai mở trang."}
     </p>
   );
 }
