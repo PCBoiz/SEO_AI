@@ -1,3 +1,4 @@
+import { gocWordpress } from "@/domain/projects/goc-wordpress";
 import { docCongKhai, kiemDiaChiCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import type { KetQuaNoiWp } from "@/lib/integrations/ket-qua-noi-wp";
 
@@ -40,9 +41,10 @@ export function trangQuayVe(ve: string | null, projectId: string): string {
 export async function timManChapThuan(
   dia: string,
 ): Promise<{ ok: true; goc: string; man: string } | { ok: false; vi: KetQuaNoiWp }> {
+  const cong = `${dia.replace(/\/+$/, "")}/wp-json/`;
   let r: Response;
   try {
-    r = await docCongKhai(`${dia.replace(/\/+$/, "")}/wp-json/`, { signal: AbortSignal.timeout(12_000) });
+    r = await docCongKhai(cong, { signal: AbortSignal.timeout(12_000) });
   } catch {
     return { ok: false, vi: "khong_mo_duoc" };
   }
@@ -57,7 +59,7 @@ export async function timManChapThuan(
     return { ok: false, vi: r.status === 401 || r.status === 403 ? "bi_tat" : "khong_phai_wp" };
   }
   const man = d.authentication?.["application-passwords"]?.endpoints?.authorization;
-  const goc = new URL(r.url || dia).origin;
+  const goc = gocWordpress(r.url || cong) ?? "";
   if (typeof man !== "string" || !man.startsWith("https://") || !goc.startsWith("https://")) {
     return { ok: false, vi: "bi_tat" };
   }

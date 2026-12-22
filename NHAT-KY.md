@@ -33,8 +33,10 @@ Google không công bố). Đừng đổi về bản đầy đủ nếu chưa đ
 
 **Nối WordPress một nút** (`wordpress-mot-cham.ts`): đưa sang màn chấp thuận có
 sẵn của WordPress rồi quay lại đúng bài đang mở. Mật khẩu ứng dụng về trên địa
-chỉ (WordPress quy định), nên callback đọc xong chuyển hướng ngay. CHƯA thử với
-một website WordPress thật.
+chỉ (WordPress quy định), nên callback đọc xong chuyển hướng ngay. Bước tìm màn chấp
+thuận đã thử với ba trang thật của wordpress.org, nhờ đó sửa được lỗi mất thư mục
+con (`ten-mien.vn/blog`) ở cả lúc nối lẫn lúc đăng. Bấm đồng ý và đăng bài thật
+thì CHƯA thử.
 
 **Báo lỗi AI**: câu dễ hiểu ở ngoài, mã lỗi gấp trong "Chi tiết kỹ thuật"
 (`loi-ai-de-hieu.ts`, `CauLoi`).

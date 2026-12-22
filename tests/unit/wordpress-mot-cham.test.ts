@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { gocWordpress } from "@/domain/projects/goc-wordpress";
 import { docTrangThaiNoiWp, thuTaiKhoanWp, timManChapThuan, trangQuayVe } from "@/lib/integrations/wordpress-mot-cham";
 
 function gia(than: unknown, status = 200): void {
@@ -13,6 +14,13 @@ describe("tìm màn chấp thuận", () => {
   it("website WordPress: trả đúng địa chỉ do website khai", async () => {
     gia(WP);
     expect(await timManChapThuan("https://nha-khoa.example/")).toEqual({ ok: true, goc: "https://nha-khoa.example", man: MAN });
+  });
+
+  it("WordPress cài trong thư mục con: giữ nguyên thư mục", async () => {
+    gia(WP);
+    expect(await timManChapThuan("https://nha-khoa.example/blog/")).toMatchObject({ goc: "https://nha-khoa.example/blog" });
+    expect(gocWordpress("https://a.example/dang-nhap")).toBe("https://a.example");
+    expect(gocWordpress("https://a.example/wp-json/")).toBe("https://a.example");
   });
 
   it("phân biệt không phải WordPress, bị tắt, và không mở được", async () => {
