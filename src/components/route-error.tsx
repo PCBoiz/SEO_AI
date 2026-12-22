@@ -34,7 +34,7 @@ export function RouteError({
             {description}
           </p>
           {error.digest && (
-            <p className="font-mono text-xs text-muted-foreground">
+            <p className="font-mono text-[13px] text-muted-foreground">
               Mã đối chiếu log: {error.digest}
             </p>
           )}

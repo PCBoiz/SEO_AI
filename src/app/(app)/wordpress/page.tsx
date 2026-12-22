@@ -1,3 +1,4 @@
+import { DauTrang, Trang } from "@/components/layout/trang";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -31,20 +32,13 @@ export default async function WordpressPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div>
-        <h1 className="text-xl font-semibold text-foreground">WordPress</h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Trạng thái kết nối của từng dự án và các bài đã đăng. Bài viết được
-          ghép từ Module 7/8/10/11 rồi đăng qua Module 12 — mặc định tạo bản nháp
-          để bạn duyệt trong WordPress trước khi publish.
-        </p>
-      </div>
+    <Trang>
+      <DauTrang ten="WordPress" moTa="Website nào đã nối, bài nào đã gửi. Mặc định bài vào nháp để bạn duyệt trong WordPress." />
 
       <section className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Globe className="h-4 w-4 text-geo" /> Kết nối theo dự án
-          <span className="metric text-xs text-muted-foreground">
+          <span className="metric text-[13px] text-muted-foreground">
             {connected.length}/{projects.length} đã cấu hình
           </span>
         </h2>
@@ -74,24 +68,24 @@ export default async function WordpressPage() {
                   </div>
                   {ready ? (
                     <>
-                      <p className="truncate text-xs text-muted-foreground">
+                      <p className="truncate text-[13px] text-muted-foreground">
                         {wordpress.url}
                       </p>
-                      <p className="flex items-center gap-1.5 text-xs text-success">
+                      <p className="flex items-center gap-1.5 text-[13px] text-success">
                         <CheckCircle2 className="h-3 w-3" /> Thông tin đăng nhập
                         đã mã hóa
                       </p>
                     </>
                   ) : (
-                    <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                      <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
+                    <p className="flex items-start gap-1.5 text-[13px] text-muted-foreground">
+                      <TriangleAlert className="mt-0.5 h-3 w-3 shrink-0 text-warning" />
                       Thêm địa chỉ site và Application Password (hoặc bấm &quot;Kết
                       nối WordPress.com&quot;) để đăng bài tự động.
                     </p>
                   )}
                   <Link
                     href={`/projects/${project.id}`}
-                    className="mt-auto inline-flex w-fit items-center gap-1.5 pt-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    className="mt-auto inline-flex w-fit items-center gap-1.5 pt-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Settings2 className="h-3 w-3" />
                     {ready ? "Sửa cấu hình" : "Cấu hình ngay"}
@@ -112,7 +106,7 @@ export default async function WordpressPage() {
             </p>
             <Link
               href="/automations/run/RIS_WP_PUBLISH"
-              className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
             >
               <Play className="h-3.5 w-3.5" /> Chạy Module 12
             </Link>
@@ -137,7 +131,7 @@ export default async function WordpressPage() {
                     <span className="block truncate text-sm text-foreground">
                       {extractTitle(result) ?? job.errorMessage ?? "(không có tiêu đề)"}
                     </span>
-                    <span className="metric text-[11px] text-muted-foreground">
+                    <span className="metric text-xs text-muted-foreground">
                       {projectNames.get(job.projectId) ?? "(dự án đã xoá)"} ·{" "}
                       {job.createdAt.toLocaleString("vi-VN")}
                     </span>
@@ -147,7 +141,7 @@ export default async function WordpressPage() {
                       href={postUrl}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <ExternalLink className="h-3 w-3" /> Mở bài
                     </a>
@@ -158,7 +152,7 @@ export default async function WordpressPage() {
           </div>
         )}
       </section>
-    </div>
+    </Trang>
   );
 }
 

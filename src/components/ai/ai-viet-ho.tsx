@@ -7,7 +7,7 @@ import type { AiProviderId } from "@/domain/ai/ai-model-provider";
 /* ══════════════════════════════════════════════════════════════════════════
    NÚT "AI VIẾT HỘ" cạnh một ô nhập — dùng chung cho mọi form.
 
-   Người dùng bấm → chọn nhà cung cấp (khoá API của chính họ ở trang API Keys)
+   Người dùng bấm → chọn nhà cung cấp (khoá API của chính họ ở trang Khoá AI)
    → gõ gợi ý nếu muốn → "Viết". Kết quả điền thẳng vào ô. Mỗi lần viết là một
    job của module ẩn `RIS_VIET_HO`, nên LỊCH SỬ có sẵn: bản AI viết và bản
    trước khi AI viết đè — bấm "Dùng" là quay về.
@@ -233,7 +233,7 @@ export function AiVietHo({
           type="button"
           onClick={mo ? () => setMo(false) : moPanel}
           disabled={disabled || dangViet}
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-50"
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
           aria-expanded={mo}
         >
           {dangViet ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3 text-geo" />}
@@ -246,7 +246,7 @@ export function AiVietHo({
               setXemLichSu((x) => !x);
               if (!mo) moPanel();
             }}
-            className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
+            className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-xs text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
           >
             <History className="h-3 w-3" /> {soBan} bản đã viết
           </button>
@@ -256,7 +256,7 @@ export function AiVietHo({
       {mo && (
         <div className="flex flex-col gap-2 rounded-md border border-border bg-accent/20 p-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-[11px] text-muted-foreground" htmlFor={`vh-nc-${truong}`}>
+            <label className="text-xs text-muted-foreground" htmlFor={`vh-nc-${truong}`}>
               Viết bằng
             </label>
             <select
@@ -264,7 +264,7 @@ export function AiVietHo({
               value={provider}
               onChange={(e) => setProvider(e.target.value as AiProviderId)}
               disabled={dangViet}
-              className="h-7 rounded-md border border-border bg-input px-2 text-[11px]"
+              className="h-7 rounded-md border border-border bg-input px-2 text-xs"
             >
               {nhaCungCap.map((n) => (
                 <option key={n.id} value={n.id}>
@@ -272,7 +272,7 @@ export function AiVietHo({
                 </option>
               ))}
             </select>
-            <span className="text-[11px] text-muted-foreground">(khoá của bạn ở trang API Keys)</span>
+            <span className="text-xs text-muted-foreground">(khoá của bạn ở trang Khoá AI)</span>
           </div>
           <div className="flex flex-wrap gap-2">
             <input
@@ -286,13 +286,13 @@ export function AiVietHo({
               }}
               disabled={dangViet}
               placeholder={giaTri.trim() ? "Gợi ý: ngắn hơn, nhấn vào pháp lý, đổi giọng…" : "Gợi ý cho AI (tuỳ chọn)"}
-              className="h-7 min-w-0 flex-1 rounded-md border border-border bg-input px-2 text-[11px]"
+              className="h-7 min-w-0 flex-1 rounded-md border border-border bg-input px-2 text-xs"
             />
             <button
               type="button"
               onClick={() => void viet()}
               disabled={dangViet || nhaCungCap.length === 0}
-              className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-[11px] text-primary-foreground disabled:opacity-50"
+              className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-xs text-primary-foreground disabled:opacity-50"
             >
               {dangViet ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
               {giaTri.trim() ? "Viết lại" : "Viết"}
@@ -300,21 +300,21 @@ export function AiVietHo({
             <button
               type="button"
               onClick={() => setMo(false)}
-              className="inline-flex h-7 items-center rounded-md px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+              className="inline-flex h-7 items-center rounded-md px-1.5 text-xs text-muted-foreground hover:text-foreground"
               aria-label="Đóng"
             >
               <X className="h-3 w-3" />
             </button>
           </div>
           {loi && (
-            <p role="alert" className="text-[11px] text-destructive">
+            <p role="alert" className="text-xs text-destructive">
               {loi}
             </p>
           )}
           {xemLichSu && lichSu && lichSu.length > 0 && (
             <ul className="flex max-h-56 flex-col divide-y divide-border overflow-y-auto">
               {lichSu.map((b, i) => (
-                <li key={b.jobId} className="flex flex-col gap-1 py-1.5 text-[11px]">
+                <li key={b.jobId} className="flex flex-col gap-1 py-1.5 text-xs">
                   <div className="flex flex-wrap items-center gap-x-2">
                     <span className="text-muted-foreground">
                       #{lichSu.length - i} · {gioVN(b.luc)} · {b.provider}

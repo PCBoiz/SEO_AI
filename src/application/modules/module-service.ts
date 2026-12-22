@@ -157,7 +157,7 @@ export class ModuleJobService {
     assertRolePermission(actor.role, "workspace.read");
     return this.jobs.listRecentByWorkspace(
       actor.workspaceId,
-      Math.min(Math.max(limit, 1), 50),
+      Math.min(Math.max(limit, 1), 200),
     );
   }
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /** Bật lịch tự viết mỗi ngày: một nút, máy tự điền chủ đề và viết luôn bài đầu. */
 export function BatLichNhanh({ projectId }: { projectId: string }) {
@@ -30,16 +31,17 @@ export function BatLichNhanh({ projectId }: { projectId: string }) {
 
   return (
     <div className="mt-3">
-      <button
+      <Button
         type="button"
         onClick={() => void bat()}
         disabled={dangLam}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-60"
+        variant="outline"
+        size="lg"
       >
         {dangLam ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <CalendarClock className="h-4 w-4" aria-hidden />}
         {dangLam ? "Đang chọn chủ đề…" : "Bật tự viết mỗi ngày"}
-      </button>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+      </Button>
+      <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
         Máy tự chọn chủ đề, viết bài đầu ngay bây giờ rồi mỗi ngày một bài. Mỗi bài tốn khoảng 8 lượt gọi AI bằng khoá
         của bạn. Tắt lúc nào cũng được.
       </p>

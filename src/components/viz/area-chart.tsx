@@ -24,7 +24,7 @@ export function AreaChart({
   const withData = series.filter((s) => s.points.length > 0);
   if (withData.length === 0) {
     return (
-      <div className="flex h-40 items-center justify-center text-xs text-muted-foreground">
+      <div className="flex h-40 items-center justify-center text-[13px] text-muted-foreground">
         Chưa có dữ liệu để hiển thị.
       </div>
     );
@@ -150,7 +150,7 @@ export function AreaChart({
           {withData.map((s, si) => (
             <span
               key={si}
-              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+              className="flex items-center gap-1.5 text-[13px] text-muted-foreground"
             >
               <span
                 className="h-2 w-2 rounded-full"

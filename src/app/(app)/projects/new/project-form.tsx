@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Globe, Loader2, Plus, ShieldCheck, X } from "lucide-react";
+import { Loader2, Plus, X } from "lucide-react";
 import { z } from "zod";
+import { DauTrang, Trang } from "@/components/layout/trang";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField, Input } from "@/components/ui/input";
 import { WordpressHelp } from "@/components/modules/wordpress-help";
+import { themHttps } from "@/domain/ai/doan-nha-cung-cap";
 
 const languages = [
   "Tiếng Việt",
@@ -40,8 +42,9 @@ const tones = [
 const optionalUrl = z.union([z.url("URL không hợp lệ"), z.literal("")]);
 const projectFormSchema = z
   .object({
-    name: z.string().trim().min(1, "Tên dự án là bắt buộc").max(100),
-    website: z.url("URL không hợp lệ"),
+    name: z.string().trim().min(1, "Điền tên doanh nghiệp").max(100),
+    // Cho gõ "tenmien.vn" không cần https://, giống bước đầu ở Trang chủ.
+    website: z.string().transform(themHttps).pipe(z.url("Địa chỉ website chưa đúng, ví dụ: tenmien.vn")),
     location: z.string().trim().max(100),
     industry: z.string().trim().max(100),
     language: z.string().min(1, "Ngôn ngữ là bắt buộc"),
@@ -111,7 +114,7 @@ export function ProjectForm() {
       return;
     }
     if (competitors.length >= 10) {
-      setCompetitorError("Mỗi dự án có tối đa 10 đối thủ.");
+      setCompetitorError("Mỗi website có tối đa 10 đối thủ.");
       return;
     }
     setCompetitors((current) => [...current, domain]);
@@ -146,7 +149,7 @@ export function ProjectForm() {
       const payload = (await response.json().catch(() => ({}))) as ApiErrorEnvelope;
       const firstIssue = payload.error?.details?.issues?.[0]?.message;
       setServerError(
-        firstIssue ?? payload.error?.message ?? "Không thể tạo dự án.",
+        firstIssue ?? payload.error?.message ?? "Không thể thêm website.",
       );
       return;
     }
@@ -156,47 +159,28 @@ export function ProjectForm() {
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6 p-4 sm:p-6">
-      <div className="flex items-center gap-3">
-        {/* Liên kết ĐƯỢC TẠO DÁNG như nút, chứ KHÔNG phải nút lồng trong liên
-            kết. `<button>` nằm trong `<a>` là HTML không hợp lệ — hai phần tử
-            tương tác không được lồng nhau — và trình đọc màn hình gặp một nút
-            không có tên bên trong một liên kết có tên, không biết đọc cái nào.
-            Audit bắt được đúng chỗ này. */}
-        <Link
-          href="/projects"
-          aria-label="Quay lại danh sách dự án"
-          className={buttonVariants({ variant: "ghost", size: "icon" })}
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <div>
-          <h1 className="text-lg font-semibold text-foreground">Tạo dự án</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Thiết lập không gian tự động hóa được lưu cục bộ
-          </p>
-        </div>
-      </div>
+    <Trang hep>
+      <DauTrang veDau={{ href: "/projects", ten: "Website" }} ten="Thêm website" moTa="Chỉ cần tên và địa chỉ. Phần còn lại điền sau cũng được." />
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Globe className="h-3.5 w-3.5" /> Thông tin chung
+              Website của bạn
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <FormField label="Tên dự án" htmlFor="project-name" error={errors.name?.message} required>
-              <Input id="project-name" {...register("name")} placeholder="Ví dụ: SEO Công ty ABC" autoFocus />
+            <FormField label="Tên doanh nghiệp" htmlFor="project-name" error={errors.name?.message} required>
+              <Input id="project-name" {...register("name")} placeholder="Ví dụ: Nha khoa An Bình" autoFocus />
             </FormField>
             <FormField
-              label="URL website"
+              label="Địa chỉ website"
               htmlFor="project-website"
               error={errors.website?.message}
               required
-              description="Chưa có website? Điền tên miền dự kiến (ví dụ https://tenkhach.vn) — sửa lại lúc nào cũng được. Ô này dùng cho sitemap và khai báo với Google."
+              description="Chưa có website thì gõ tên miền bạn định dùng."
             >
-              <Input id="project-website" {...register("website")} placeholder="https://example.com" type="url" />
+              <Input id="project-website" {...register("website")} placeholder="nhakhoaanbinh.vn" inputMode="url" autoCapitalize="none" />
             </FormField>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FormField label="Địa điểm / thị trường" htmlFor="project-location" error={errors.location?.message}>
@@ -206,14 +190,25 @@ export function ProjectForm() {
                 <Input id="project-industry" {...register("industry")} placeholder="Thương mại điện tử" />
               </FormField>
             </div>
+          </CardContent>
+        </Card>
+
+        <details className="group">
+          <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-foreground">
+            Thêm chi tiết: giọng văn, đối thủ, WordPress
+          </summary>
+          <div className="flex flex-col gap-4 pt-2">
+        <Card>
+          <CardHeader><CardTitle>Cách viết</CardTitle></CardHeader>
+          <CardContent>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FormField label="Ngôn ngữ" htmlFor="project-language" error={errors.language?.message} required>
-                <select id="project-language" {...register("language")} className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                <select id="project-language" {...register("language")} className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {languages.map((language) => <option key={language}>{language}</option>)}
                 </select>
               </FormField>
               <FormField label="Giọng văn" htmlFor="project-tone" error={errors.tone?.message} required>
-                <select id="project-tone" {...register("tone")} className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                <select id="project-tone" {...register("tone")} className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {tones.map((tone) => <option key={tone}>{tone}</option>)}
                 </select>
               </FormField>
@@ -266,13 +261,12 @@ export function ProjectForm() {
         <Card>
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5" /> Tích hợp WordPress
-              <Badge variant="outline" className="text-[10px]">Tùy chọn · lưu nháp, chưa kết nối live</Badge>
+              Nối WordPress để đăng bài
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <p className="text-xs text-muted-foreground">
-              Thông tin đăng nhập được mã hóa khi lưu. Kết nối thật chạy khi bạn chạy Module 12 · Đăng WordPress.
+            <p className="text-[13px] text-muted-foreground">
+              Mật khẩu được mã hoá khi lưu. Bỏ trống nếu website không dùng WordPress.
             </p>
             <FormField label="WordPress URL" htmlFor="wordpress-url" description="Địa chỉ gốc của site — không kèm /wp-admin." error={errors.wordpressUrl?.message}>
               <Input id="wordpress-url" {...register("wordpressUrl")} placeholder="https://tenmien.com" type="url" />
@@ -289,21 +283,24 @@ export function ProjectForm() {
           </CardContent>
         </Card>
 
+          </div>
+        </details>
+
         {serverError && (
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive" role="alert">
+          <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-[13px] text-destructive" role="alert">
             {serverError}
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-3">
-          <Link href="/projects"><Button type="button" variant="outline">Hủy</Button></Link>
-          <Button type="submit" disabled={isSubmitting}>
+        <div className="flex flex-row-reverse items-center justify-end gap-3">
+          <Link href="/projects" className={buttonVariants({ variant: "ghost", size: "lg" })}>Hủy</Link>
+          <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Tạo dự án
+            Lưu website
           </Button>
         </div>
       </form>
-    </div>
+    </Trang>
   );
 }
 

@@ -101,7 +101,7 @@ export function XemTruocWeb({
               role="tab"
               aria-selected={t.duong === duong}
               onClick={() => chonTrang(t.duong)}
-              className={`rounded-md px-2.5 py-1 text-xs transition-[background-color,color] duration-150 ${
+              className={`rounded-md px-2.5 py-1 text-[13px] transition-[background-color,color] duration-150 ${
                 t.duong === duong ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}
             >
@@ -143,7 +143,7 @@ export function XemTruocWeb({
             href={moTab}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground"
             title="Mở bản xem thử ở tab mới"
           >
             <ExternalLink className="h-3.5 w-3.5" /> Tab mới
@@ -169,12 +169,12 @@ export function XemTruocWeb({
           />
         </div>
         {dangTai && (
-          <p role="status" className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-[11px] text-white">
+          <p role="status" className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">
             Đang dựng bản xem thử — lần đầu vài giây (tải ảnh)…
           </p>
         )}
       </div>
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         Bản xem thử: đúng bố cục, chữ, màu, ảnh, liên kết. Biểu mẫu chưa gửi được và ảnh chưa qua bộ nén — hai thứ đó
         có khi web lên mạng.{ghiChu ? ` ${ghiChu}` : ""}
       </p>

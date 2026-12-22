@@ -81,8 +81,8 @@ export async function KhoiSearchConsole({
         <span
           className={
             daNoiSearchConsole
-              ? "rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-400"
-              : "rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] text-warning"
+              ? "rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-xs text-success"
+              : "rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-xs text-warning"
           }
         >
           {daNoiSearchConsole
@@ -99,7 +99,7 @@ export async function KhoiSearchConsole({
           nên link chia sẻ được và nút Back hoạt động. Hiện cả khi chỉ có một
           dự án, để người đọc không bao giờ phải đoán số này của ai. */}
       {duAnDangXem && (
-        <form method="get" className="flex flex-wrap items-center gap-2 text-xs">
+        <form method="get" className="flex flex-wrap items-center gap-2 text-[13px]">
           <label htmlFor="chon-du-an" className="text-muted-foreground">
             Dự án đang xem
           </label>
@@ -107,7 +107,7 @@ export async function KhoiSearchConsole({
             id="chon-du-an"
             name="duAn"
             defaultValue={duAnDangXem.id}
-            className="rounded-md border border-border bg-accent/40 px-2 py-1 text-foreground"
+            className="min-w-0 max-w-full rounded-md border border-border bg-accent/40 px-2 py-1 text-foreground"
           >
             {duAnHoatDong.map((p) => (
               <option key={p.id} value={p.id}>
@@ -131,7 +131,7 @@ export async function KhoiSearchConsole({
       )}
 
       {soLieu && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           Property <span className="metric text-foreground">{soLieu.property}</span>{" "}
           · {soLieu.khoang.batDau} → {soLieu.khoang.ketThuc}
         </p>
@@ -209,12 +209,12 @@ export async function KhoiSearchConsole({
             <h3 className="text-sm font-medium text-foreground">
               {tieuDeTrangThai(hieuQua)}
             </h3>
-            <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            <p className="max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
               {moTaTrangThai(hieuQua)}
             </p>
             {hieuQua?.trangThai === "khong-thay-property" && duAnDangXem && (
               <div className="mt-2 flex flex-col gap-1 rounded-lg border border-border bg-accent/30 p-3">
-                <span className="text-xs text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   Dự án <span className="text-foreground">{duAnDangXem.name}</span> đang
                   ghi website:{" "}
                   <span className="metric text-foreground">{hieuQua.website}</span>{" "}
@@ -225,13 +225,13 @@ export async function KhoiSearchConsole({
                     sửa ô này
                   </Link>
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   {hieuQua.daThay.length > 0
                     ? "Tài khoản này đang quản lý:"
                     : "Tài khoản này chưa quản lý property nào."}
                 </span>
                 {hieuQua.daThay.map((p) => (
-                  <span key={p} className="metric text-xs text-foreground">
+                  <span key={p} className="metric text-[13px] text-foreground">
                     {p}
                   </span>
                 ))}
@@ -244,9 +244,9 @@ export async function KhoiSearchConsole({
             ).map((step, i) => (
               <li
                 key={i}
-                className="flex items-start gap-2.5 text-xs text-muted-foreground"
+                className="flex items-start gap-2.5 text-[13px] text-muted-foreground"
               >
-                <span className="metric mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] text-foreground">
+                <span className="metric mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs text-foreground">
                   {i + 1}
                 </span>
                 <span>{step}</span>
@@ -262,14 +262,14 @@ export async function KhoiSearchConsole({
                 href={hieuQua.lienKet}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning/15 px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-warning/25"
+                className="inline-flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning/15 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-warning/25"
               >
                 <ArrowRight className="h-3.5 w-3.5" /> Bật API Search Console
               </a>
             ) : daCauHinh ? (
               <a
                 href="/api/v1/oauth/google/start?intent=connect"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-accent px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-accent/70"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-accent px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-accent/70"
               >
                 <Search className="h-3.5 w-3.5" />{" "}
                 {thieuSearchConsole
@@ -281,14 +281,14 @@ export async function KhoiSearchConsole({
             ) : (
               <Link
                 href="/settings"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-accent/40 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-accent/40 px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Search className="h-3.5 w-3.5" /> Xem điều kiện kết nối
               </Link>
             )}
             <Link
               href="/settings"
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
             >
               Cấu hình kết nối <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -349,7 +349,7 @@ export function KhungChoSearchConsole() {
         <h2 className="text-base font-medium text-foreground">
           Google Search Console
         </h2>
-        <span className="rounded-full border border-border bg-accent/40 px-2 py-0.5 text-[11px] text-muted-foreground">
+        <span className="rounded-full border border-border bg-accent/40 px-2 py-0.5 text-xs text-muted-foreground">
           đang hỏi Google…
         </span>
       </div>
@@ -517,7 +517,7 @@ function BangTrangTop({ trang }: { trang: TrangTop[] }) {
       {/* Bảng là thứ DUY NHẤT trong trang được phép rộng hơn khung, và chỉ khi
           nằm trong hộp cuộn riêng của nó. */}
       <div className="overflow-x-auto">
-        <table className="w-full text-xs">
+        <table className="w-full text-[13px]">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th className="pb-2 font-normal">Trang</th>
@@ -573,7 +573,7 @@ function GhiChuCachDem({ soLieu }: { soLieu: HieuQuaTimKiem }) {
   const coAnDanh = Boolean(anDanh && anDanh.impressions > 0 && soLieu.tuKhoaTop.length > 0);
   if (!trangNhieuHon && !coAnDanh) return null;
   return (
-    <div className="flex flex-col gap-1.5 text-xs leading-relaxed text-muted-foreground">
+    <div className="flex flex-col gap-1.5 text-[13px] leading-relaxed text-muted-foreground">
       {trangNhieuHon && (
         <p>
           Bảng trang cộng ra {tongTheoTrang.toLocaleString("vi-VN")} lượt hiển thị, nhiều hơn thẻ Hiển thị (
@@ -617,13 +617,13 @@ function BangTuKhoa({ tuKhoa }: { tuKhoa: TuKhoaTop[] }) {
           </h3>
         </div>
         {soDuoiDai > 0 && (
-          <span className="metric text-[11px] text-muted-foreground">
+          <span className="metric text-xs text-muted-foreground">
             {soDuoiDai}/{tuKhoa.length} đuôi dài
           </span>
         )}
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-xs">
+        <table className="w-full text-[13px]">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th className="pb-2 font-normal">Truy vấn</th>
@@ -639,7 +639,7 @@ function BangTuKhoa({ tuKhoa }: { tuKhoa: TuKhoaTop[] }) {
                   <span className="truncate">{t.truyVan}</span>
                   {t.duoiDai && (
                     <span
-                      className="ml-1.5 rounded px-1 py-0.5 text-[10px] leading-none"
+                      className="ml-1.5 rounded px-1 py-0.5 text-xs leading-none"
                       style={{
                         background:
                           "color-mix(in oklab, var(--spectrum-2) 16%, transparent)",
@@ -700,13 +700,13 @@ function GhiChuGeo() {
           Vì sao không có bảng &quot;được AI trích dẫn&quot;
         </h3>
       </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Không nguồn nào cấp được số đó. Search Console gộp lượt hiển thị trong AI
         Overviews vào tổng chung và không có chiều nào lọc riêng; ChatGPT và
         Perplexity không phát API cho chủ trang. Một ô trống kèm lời hứa &quot;sẽ
         theo dõi&quot; thì tệ hơn không có ô nào — nên nó đã được gỡ.
       </p>
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Thứ đo được thật nằm ngay trên: <strong>truy vấn đuôi dài</strong>. Truy
         vấn từ 7 chữ trở lên kích hoạt AI Overviews <strong>46,4%</strong> số lần,
         so với truy vấn 1 chữ chỉ 9,5%. Lên hạng ở nhóm đó là đường vào AI thật sự

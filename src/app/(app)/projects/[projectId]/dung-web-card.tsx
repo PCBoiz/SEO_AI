@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Download, ExternalLink, Globe2, KeyRound, Loader2, PencilLine, Play, Square, UploadCloud } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { FormField, Input } from "@/components/ui/input";
 import { XemTruocWeb } from "@/components/dung-web/xem-truoc-web";
 
@@ -158,14 +158,14 @@ function DayGitHub({
   // khi dữ liệu về — cùng bài học CLS ở vòng 41.
   return (
     <div className="flex min-h-[7rem] flex-col gap-2 rounded-md border border-border/60 p-3">
-      <p className="flex items-center gap-2 text-xs font-medium text-foreground">
+      <p className="flex items-center gap-2 text-[13px] font-medium text-foreground">
         <UploadCloud className="h-3.5 w-3.5 text-geo" /> Đưa lên mạng không cần máy: GitHub → Cloudflare tự dựng
       </p>
       {tt === null ? (
-        <p className="text-[11px] text-muted-foreground">đang kiểm…</p>
+        <p className="text-xs text-muted-foreground">đang kiểm…</p>
       ) : tt.ketNoi === null ? (
         <>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Một lần duy nhất: tạo <em>Personal access token</em> trên GitHub (Settings → Developer settings →
             Fine-grained tokens; quyền <span className="metric">Contents: Read and write</span> và{" "}
             <span className="metric">Administration: Read and write</span> cho “All repositories”) rồi dán vào đây. Token
@@ -188,7 +188,7 @@ function DayGitHub({
         </>
       ) : (
         <>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             GitHub: <strong className="text-foreground">{tt.ketNoi.login}</strong>{" "}
             <button type="button" onClick={() => void goToken()} className="underline underline-offset-2">
               gỡ token
@@ -208,10 +208,10 @@ function DayGitHub({
               {dangDay ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
               {tt.kho ? "Đẩy bản mới lên GitHub" : "Đẩy lên GitHub"}
             </Button>
-            {!soHopLe && <span className="text-[11px] text-muted-foreground">Điền số điện thoại rồi nút sẽ bật.</span>}
+            {!soHopLe && <span className="text-xs text-muted-foreground">Điền số điện thoại rồi nút sẽ bật.</span>}
           </div>
           {ketQua && (
-            <div role="status" className="rounded-md border p-2.5 text-[11px] leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--success, #10b981) 40%, transparent)", background: "color-mix(in oklab, var(--success, #10b981) 10%, transparent)" }}>
+            <div role="status" className="rounded-md border p-2.5 text-xs leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--success, var(--success)) 40%, transparent)", background: "color-mix(in oklab, var(--success, var(--success)) 10%, transparent)" }}>
               <p className="font-medium text-foreground">
                 Đã đẩy lên{" "}
                 <a href={ketQua.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
@@ -236,13 +236,15 @@ function DayGitHub({
         </>
       )}
       {loi && (
-        <p role="alert" className="text-[11px] text-destructive">
+        <p role="alert" className="text-xs text-destructive">
           {loi}
         </p>
       )}
     </div>
   );
 }
+
+const KHONG_DOC_DUOC = "Không đọc được trạng thái.";
 
 export function DungWebCard({ projectId }: { projectId: string }) {
   const [tt, setTt] = useState<TrangThai | null>(null);
@@ -267,7 +269,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
       .then((r) => (r.ok ? (r.json() as Promise<TrangThai>) : null))
       .then((d) => {
         if (huy) return;
-        setTt(d ?? { coBanDung: false, lyDo: "Không đọc được trạng thái." });
+        setTt(d ?? { coBanDung: false, lyDo: KHONG_DOC_DUOC });
         // Số đã dùng lần trước: điền sẵn nếu ô còn trống — không ghi đè thứ
         // người dùng đang gõ.
         if (d?.daLuu) {
@@ -278,7 +280,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
         }
       })
       .catch(() => {
-        if (!huy) setTt({ coBanDung: false, lyDo: "Không đọc được trạng thái." });
+        if (!huy) setTt({ coBanDung: false, lyDo: KHONG_DOC_DUOC });
       });
     return () => {
       huy = true;
@@ -359,23 +361,28 @@ export function DungWebCard({ projectId }: { projectId: string }) {
       </h2>
 
       {tt === null ? (
-        <p className="text-xs text-muted-foreground">đang kiểm…</p>
+        <p className="text-[13px] text-muted-foreground">đang kiểm…</p>
       ) : !tt.coBanDung ? (
         <>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {tt.lyDo ?? "Chưa có bản dựng nào."} Máy hỏi bạn website để làm gì, rồi tự chọn trang, khối,
-            màu, chữ — và trả về mã nguồn một website Next.js chạy được.
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
+            {tt.lyDo === KHONG_DOC_DUOC ? "Chưa đọc được trạng thái, tải lại trang để thử lại." : "Chưa có bản dựng nào."} Kể website để làm gì, cho ai, máy sẽ chọn trang, màu và viết chữ. Bạn xem thử
+            tại đây, ưng rồi mới đưa lên mạng.
           </p>
-          <Link
-            href="/pipelines"
-            className="inline-flex min-h-9 w-fit items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Mở Quy trình → chọn “Dựng website — bản nháp”
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/tro-chuyen" className={buttonVariants({ size: "lg" })}>
+              Kể cho trợ lý, nó dựng luôn
+            </Link>
+            <Link
+              href="/pipelines?luong=website_draft"
+              className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              hoặc tự điền từng ô
+            </Link>
+          </div>
         </>
       ) : (
         <>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
             <strong className="text-foreground">{tt.tenWebsite}</strong> — {tt.soTrang} trang. Xem thử ngay bên dưới
             (bấm được các liên kết, đổi cỡ màn hình). Ưng rồi mới tới bước đưa lên mạng; chưa ưng thì bấm “Sửa”.
           </p>
@@ -389,7 +396,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
           {(tt.soat?.length ?? 0) > 0 && (
             <div
               role="alert"
-              className="rounded-md border p-2.5 text-xs leading-relaxed"
+              className="rounded-md border p-2.5 text-[13px] leading-relaxed"
               style={{
                 borderColor: "color-mix(in oklab, var(--destructive) 40%, transparent)",
                 background: "color-mix(in oklab, var(--destructive) 10%, transparent)",
@@ -410,7 +417,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
           )}
 
           <div className="flex flex-wrap items-center gap-3 rounded-md border border-border/60 p-3">
-            <p className="mr-auto text-xs text-muted-foreground">Bản này thế nào?</p>
+            <p className="mr-auto text-[13px] text-muted-foreground">Bản này thế nào?</p>
             <Link
               href={`/tro-chuyen?duAn=${encodeURIComponent(projectId)}`}
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground hover:bg-accent"
@@ -424,7 +431,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
             )}
           </div>
           {!daChot && (
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               “Sửa” mở Trò chuyện gắn sẵn dự án này: gõ bằng lời điều muốn đổi (“giọng thân thiện hơn”, “thêm trang
               bảng hàng”…) — trợ lý sửa và cho xem lại ngay trong cuộc trò chuyện. Chỉ đổi chữ thì tốn 1 lượt gọi AI.
               Muốn tự chỉnh từng bước:{" "}
@@ -437,7 +444,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
 
           {daChot && (
             <div className="flex flex-col gap-4 border-t border-border/60 pt-4">
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-[13px] leading-relaxed text-muted-foreground">
                 <strong className="text-foreground">Đưa lên mạng.</strong> Điền số điện thoại thật (mọi nút gọi trên
                 web dùng số này), rồi đẩy lên GitHub — Cloudflare tự dựng, miễn phí, cho phép thương mại. Hoặc tải
                 .zip về cho người khác đưa lên.
@@ -474,7 +481,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
                       id={`dw-anh-${projectId}`}
                       value={anhMoDau}
                       onChange={(e) => setAnhMoDau(e.target.value)}
-                      className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+                      className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
                     >
                       <option value="">Máy tự chọn (tấm đầu ở thư mục gốc)</option>
                       {tt.anhDrive!.map((a) => (
@@ -489,19 +496,19 @@ export function DungWebCard({ projectId }: { projectId: string }) {
               </div>
 
               {tt.thieuTenMien && (
-                <p className="rounded-md border p-2.5 text-xs leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)", background: "color-mix(in oklab, var(--warning) 10%, transparent)" }}>
+                <p className="rounded-md border p-2.5 text-[13px] leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)", background: "color-mix(in oklab, var(--warning) 10%, transparent)" }}>
                   <strong className="text-foreground">Chưa có tên miền.</strong> Điền “URL website” (tên miền dự kiến cũng
                   được) ở phần thông tin website cuối trang, rồi tải lại — sitemap, canonical và thẻ chia sẻ Zalo/Facebook
                   dùng địa chỉ đó. Chưa điền thì chúng trỏ vào example.com.
                 </p>
               )}
               {(tt.thieu?.length ?? 0) > 0 && (
-                <p className="rounded-md border p-2.5 text-xs leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)", background: "color-mix(in oklab, var(--warning) 10%, transparent)" }}>
+                <p className="rounded-md border p-2.5 text-[13px] leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)", background: "color-mix(in oklab, var(--warning) 10%, transparent)" }}>
                   Còn thiếu: {tt.thieu!.join("; ")}.
                 </p>
               )}
               {loi && (
-                <p role="alert" className="text-xs text-destructive">
+                <p role="alert" className="text-[13px] text-destructive">
                   {loi}
                 </p>
               )}
@@ -512,7 +519,7 @@ export function DungWebCard({ projectId }: { projectId: string }) {
                   Tải mã nguồn (.zip)
                 </Button>
                 {tt.xemTruocDuoc === false ? (
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     Xem thử trên máy chỉ có khi Antigravity chạy trên máy bạn — bản này chạy trên Vercel. Muốn xem
                     bản thật: Đẩy lên GitHub ở khung dưới.
                   </span>
@@ -538,11 +545,11 @@ export function DungWebCard({ projectId }: { projectId: string }) {
                     {dangDung ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />} Xem thử trên máy
                   </Button>
                 )}
-                {!soHopLe && <span className="text-[11px] text-muted-foreground">Điền số điện thoại rồi nút sẽ bật.</span>}
+                {!soHopLe && <span className="text-xs text-muted-foreground">Điền số điện thoại rồi nút sẽ bật.</span>}
               </div>
 
               {tinXemTruoc && (
-                <p role="status" className="text-[11px] text-muted-foreground">
+                <p role="status" className="text-xs text-muted-foreground">
                   {tinXemTruoc}
                 </p>
               )}
@@ -551,19 +558,19 @@ export function DungWebCard({ projectId }: { projectId: string }) {
             </div>
           )}
 
-          <details className="group text-[11px] text-muted-foreground">
-            <summary className="cursor-pointer select-none text-xs text-foreground/80 hover:text-foreground">
+          <details className="group text-xs text-muted-foreground">
+            <summary className="cursor-pointer select-none text-[13px] text-foreground/80 hover:text-foreground">
               Chi tiết bản dựng — {tt.soTrang} trang, {tt.soTep} tệp, ảnh, dữ liệu cần điền
             </summary>
             <div className="mt-2 flex flex-col gap-2 border-l border-border/60 pl-3">
-              <ul className="flex flex-col gap-1 text-[11px] text-muted-foreground">
+              <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
                 {tt.trang?.map((t) => (
                   <li key={t.duong}>
                     <span className="metric">{t.duong}</span> — {t.tieuDe} ({t.soKhoi} khối)
                   </li>
                 ))}
               </ul>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {tt.soAnhDrive === null || tt.soAnhDrive === undefined ? (
                   <>
                     <strong className="text-foreground">Chưa nối thư mục Drive</strong> — website sẽ toàn chữ, không có
@@ -581,12 +588,12 @@ export function DungWebCard({ projectId }: { projectId: string }) {
                 )}
               </p>
               {(tt.boQua?.length ?? 0) > 0 && (
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Khối chưa có bản dựng, đã bỏ khỏi trang: {tt.boQua!.join(", ")}.
                 </p>
               )}
               {(tt.duLieuCan?.length ?? 0) > 0 && (
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   <p className="font-medium text-foreground">Dữ liệu thật bạn cần điền vào sau khi tải:</p>
                   <ul className="mt-1 list-disc pl-4">
                     {tt.duLieuCan!.map((d) => (

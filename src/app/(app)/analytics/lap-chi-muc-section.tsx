@@ -30,11 +30,11 @@ export async function KhoiLapChiMuc({
         <h2 className="text-base font-medium text-foreground">
           Google đã lập chỉ mục trang nào
         </h2>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-[13px] text-muted-foreground">
           · dự án <span className="text-foreground">{duAn.name}</span>
         </span>
         {kq.trangThai === "ok" && (
-          <span className="metric ml-auto text-[11px] text-muted-foreground">
+          <span className="metric ml-auto text-xs text-muted-foreground">
             soi lúc {gioVN(kq.soiLuc)} · đệm 30 phút
           </span>
         )}
@@ -45,11 +45,11 @@ export async function KhoiLapChiMuc({
       ) : (
         <div className="glass flex flex-col gap-2 p-5">
           <p className="text-sm text-foreground">{tieuDe(kq)}</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">{moTa(kq)}</p>
+          <p className="text-[13px] leading-relaxed text-muted-foreground">{moTa(kq)}</p>
           {kq.trangThai === "khong-thay-property" && (
             <Link
               href={`/projects/${duAn.id}`}
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"
             >
               Sửa website của dự án {duAn.name} <ArrowRight className="h-3 w-3" />
             </Link>
@@ -68,7 +68,7 @@ export function KhungChoLapChiMuc() {
         <h2 className="text-base font-medium text-foreground">
           Google đã lập chỉ mục trang nào
         </h2>
-        <span className="rounded-full border border-border bg-accent/40 px-2 py-0.5 text-[11px] text-muted-foreground">
+        <span className="rounded-full border border-border bg-accent/40 px-2 py-0.5 text-xs text-muted-foreground">
           đang soi từng địa chỉ trong sitemap — mất 10–20 giây…
         </span>
       </div>
@@ -102,7 +102,7 @@ function BangChiMuc({ kq }: { kq: Extract<KetQuaChiMuc, { trangThai: "ok" }> }) 
       {/* Trang chủ là trang quyết định TÊN SITE. Google đọc bản mới chưa là
           câu hỏi cụ thể nhất người dùng đang có sau khi đổi tên. */}
       {trangChu && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           Trang chủ: Google crawl lần cuối{" "}
           <span className="metric text-foreground">
             {trangChu.crawlGanNhat ? gioVN(trangChu.crawlGanNhat) : "chưa bao giờ"}
@@ -113,16 +113,16 @@ function BangChiMuc({ kq }: { kq: Extract<KetQuaChiMuc, { trangThai: "ok" }> }) 
       )}
 
       {canXem.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-3 text-center text-xs text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border p-3 text-center text-[13px] text-muted-foreground">
           Cả {t.tong} địa chỉ đều đã vào chỉ mục. Không có gì cần làm ở đây.
         </p>
       ) : (
         <>
-          <h3 className="text-xs font-medium text-foreground">
+          <h3 className="text-[13px] font-medium text-foreground">
             {canXem.length} địa chỉ cần để ý — xếp theo mức cần sửa
           </h3>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-[13px]">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th className="pb-2 font-normal">Trang</th>
@@ -143,7 +143,7 @@ function BangChiMuc({ kq }: { kq: Extract<KetQuaChiMuc, { trangThai: "ok" }> }) 
 
       {/* Cảnh báo canonical lệch — Google gộp trang này vào trang khác. */}
       {t.dong.some((d) => d.canonicalLech) && (
-        <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-foreground">
+        <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-[13px] text-foreground">
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
           <span>
             {t.dong.filter((d) => d.canonicalLech).length} trang bị Google gộp
@@ -208,7 +208,7 @@ function GiaiThich({ dong }: { dong: DongChiMuc[] }) {
   }
   if (muc.length === 0) return null;
   return (
-    <ul className="flex flex-col gap-1.5 text-xs leading-relaxed text-muted-foreground">
+    <ul className="flex flex-col gap-1.5 text-[13px] leading-relaxed text-muted-foreground">
       {muc.map((m) => (
         <li key={m}>· {m}</li>
       ))}
@@ -219,7 +219,7 @@ function GiaiThich({ dong }: { dong: DongChiMuc[] }) {
 function Nhan({ mau, children }: { mau: string; children: React.ReactNode }) {
   return (
     <span
-      className="inline-block rounded px-1.5 py-0.5 text-[11px] leading-tight"
+      className="inline-block rounded px-1.5 py-0.5 text-xs leading-tight"
       style={{ background: `color-mix(in oklab, ${mau} 14%, transparent)`, color: mau }}
     >
       {children}

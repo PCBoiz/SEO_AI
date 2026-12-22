@@ -2,6 +2,9 @@ import { listAiProviderStatuses } from "@/lib/ai/ai-provider-registry.server";
 import { getAiKeyService } from "@/lib/ai/ai-key-service.server";
 import { requirePageIdentity } from "@/lib/auth/dal";
 import { AiKeysForm } from "@/app/(app)/ai-keys/ai-keys-form";
+import { KhungCaiDat } from "@/app/(app)/settings/khung-cai-dat";
+
+export const metadata = { title: "Khoá AI" };
 
 export default async function AiKeysPage() {
   const identity = await requirePageIdentity();
@@ -11,5 +14,9 @@ export default async function AiKeysPage() {
     label: provider.label,
     model: provider.model,
   }));
-  return <AiKeysForm providers={providers} initialKeys={statuses} />;
+  return (
+    <KhungCaiDat mo="khoa-ai">
+      <AiKeysForm providers={providers} initialKeys={statuses} />
+    </KhungCaiDat>
+  );
 }

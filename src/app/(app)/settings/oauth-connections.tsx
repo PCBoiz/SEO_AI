@@ -19,30 +19,30 @@ export function OAuthConnections({
   notice?: { kind: "success" | "error"; message: string };
 }) {
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4" /> OAuth và kết nối dịch vụ
+          <KeyRound className="h-4 w-4" aria-hidden /> Google
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Liên kết đăng nhập chỉ xác nhận danh tính. Kết nối tự động hóa cấp token
-          riêng cho Google Drive/Sheets và token được mã hóa trong Vault.
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          Nối để máy lấy ảnh từ Drive, ghi khách vào Sheets và đọc Search Console.
+          Bạn chỉ cấp quyền khi bấm nút, và gỡ được trong tài khoản Google.
         </p>
         {notice && (
           <p
             role={notice.kind === "error" ? "alert" : "status"}
             className={
               notice.kind === "error"
-                ? "rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
-                : "rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400"
+                ? "rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-[13px] text-destructive"
+                : "rounded-lg border border-success/30 bg-success/10 p-3 text-[13px] text-success"
             }
           >
             {notice.message}
           </p>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           {connections
             .filter((connection) => connection.provider !== "make")
             .map((connection) => {
@@ -57,7 +57,7 @@ export function OAuthConnections({
                   <p className="text-sm font-medium">
                     {providerLabels[connection.provider]}
                   </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="mt-0.5 text-[13px] text-muted-foreground">
                     {connection.accountLabel ?? "Chưa có tài khoản liên kết"}
                   </p>
                 </div>
@@ -86,12 +86,12 @@ export function OAuthConnections({
                         : "Thiếu cấu hình"}
                 </Badge>
               </div>
-              <div className="flex flex-wrap gap-2 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <ShieldCheck className="h-3 w-3" />
                   {connection.linkedForLogin
-                    ? "Đã liên kết đăng nhập"
-                    : "Chưa liên kết đăng nhập"}
+                    ? "Đăng nhập được bằng Google"
+                    : "Chưa dùng để đăng nhập"}
                 </span>
                 {/* ĐẾM SCOPE KHÔNG NÓI LÊN ĐIỀU GÌ. "5 scope đã cấp" đọc như
                     một lời trấn an, trong khi cái thiếu lại đúng là cái người
@@ -105,7 +105,7 @@ export function OAuthConnections({
                 ) : null}
               </div>
               {connection.choThamDinh ? (
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[13px] leading-relaxed text-muted-foreground">
                   Nối Google Drive, Sheets và Search Console đang chờ Google duyệt nên chưa mở cho tài khoản này. Viết
                   bài, dựng website và lịch tự viết vẫn dùng bình thường.
                 </p>
@@ -114,16 +114,16 @@ export function OAuthConnections({
                 <div className="mt-auto flex flex-wrap gap-2">
                   <Link
                     href={`/api/v1/oauth/${connection.provider}/start?intent=link`}
-                    className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-accent"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-border px-4 text-sm font-medium hover:bg-accent"
                   >
-                    <Link2 className="h-3.5 w-3.5" /> Liên kết đăng nhập
+                    <Link2 className="h-3.5 w-3.5" /> Dùng để đăng nhập
                   </Link>
                   {canManageIntegrations && connection.automationConfigured && (
                     <Link
                       href={`/api/v1/oauth/${connection.provider}/start?intent=connect`}
-                      className="inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                      className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                     >
-                      {thieuQuyen ? "Cấp thêm quyền" : "Kết nối tự động hóa"}
+                      {thieuQuyen ? "Cấp thêm quyền" : "Nối Google"}
                     </Link>
                   )}
                 </div>
@@ -132,12 +132,6 @@ export function OAuthConnections({
             );
           })}
         </div>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
-          Google dùng quyền tăng dần: đăng nhập chỉ xin openid/email/profile; quyền
-          Drive, Sheets và Search Console chỉ được yêu cầu khi bấm “Kết nối tự
-          động hóa”. Danh sách quyền có thể dài ra sau các bản cập nhật — khi đó
-          bấm lại nút này để cấp phần còn thiếu.
-        </p>
       </CardContent>
     </Card>
   );

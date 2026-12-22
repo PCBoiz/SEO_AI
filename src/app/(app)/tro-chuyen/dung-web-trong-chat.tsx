@@ -234,7 +234,7 @@ export function DungWebTrongChat({
 
       {!duAnId ? (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Cuộc trò chuyện này chưa gắn dự án. Website dựng ra nằm trong một dự án — chọn dự án có sẵn, hoặc tạo dự án mới.
           </p>
           {duAn.length > 0 && (
@@ -257,7 +257,7 @@ export function DungWebTrongChat({
             </div>
           )}
           <div className="flex flex-wrap items-end gap-2">
-            <label className="flex min-w-[16rem] flex-1 flex-col gap-1 text-xs text-muted-foreground">
+            <label className="flex min-w-[16rem] flex-1 flex-col gap-1 text-[13px] text-muted-foreground">
               Tên miền dự kiến của «{hanhDong.tenWebsite}» (sửa sau được)
               <input
                 type="url"
@@ -275,7 +275,7 @@ export function DungWebTrongChat({
       ) : (
         <>
           {buoc.length > 0 && (
-            <ol className="flex flex-col gap-1 text-xs">
+            <ol className="flex flex-col gap-1 text-[13px]">
               {buoc.map((b, i) => (
                 <li key={b.key} className="flex items-start gap-2">
                   <span className="mt-0.5 w-4 shrink-0">
@@ -299,7 +299,7 @@ export function DungWebTrongChat({
           )}
 
           {loi && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-[13px] text-destructive">
               {loi}
             </p>
           )}
@@ -319,7 +319,7 @@ export function DungWebTrongChat({
                 >
                   <Check className="h-4 w-4" /> Ưng ý — đưa lên mạng
                 </Link>
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
                   <PencilLine className="h-3.5 w-3.5" /> Cần sửa? Gõ điều muốn đổi vào ô chat — trợ lý dựng lại.
                 </span>
               </div>
@@ -337,11 +337,11 @@ export function DungWebTrongChat({
                 <Play className="h-3.5 w-3.5" /> {coBan ? "Dựng lại theo yêu cầu này" : "Dựng ngay"}
               </Button>
             )}
-            {!ai && <span className="text-xs text-muted-foreground">Tin này không ghi nhà cung cấp AI — gửi lại yêu cầu để dựng.</span>}
+            {!ai && <span className="text-[13px] text-muted-foreground">Tin này không ghi nhà cung cấp AI — gửi lại yêu cầu để dựng.</span>}
           </div>
         </>
       )}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Mỗi lần dựng là {luong.length} lượt gọi AI bằng khoá của bạn (chỉ sửa chữ: 1 lượt).
       </p>
     </div>

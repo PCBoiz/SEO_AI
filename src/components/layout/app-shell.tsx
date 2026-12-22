@@ -1,16 +1,15 @@
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
-import { AuroraBackground } from "@/components/layout/aurora-background";
+import { ThanhDuoi } from "@/components/layout/mobile-navigation";
 import type { AuthenticatedIdentity } from "@/lib/auth/dal";
 import { layCheDo } from "@/lib/che-do-don-gian.server";
 
 interface AppShellProps {
   children: React.ReactNode;
   identity: AuthenticatedIdentity;
-  topbarActions?: React.ReactNode;
 }
 
-export async function AppShell({ children, identity, topbarActions }: AppShellProps) {
+export async function AppShell({ children, identity }: AppShellProps) {
   // Đọc chế độ ở MÁY CHỦ để sidebar dựng ra đúng ngay từ đầu — xem ghi chú
   // trong `lib/che-do-don-gian.ts` về việc vì sao không dùng localStorage.
   const cheDo = await layCheDo();
@@ -39,11 +38,12 @@ export async function AppShell({ children, identity, topbarActions }: AppShellPr
      * ═══════════════════════════════════════════════════════════════════
      */
     <div className="relative flex min-h-dvh md:h-dvh md:min-h-0">
-      <AuroraBackground />
       <Sidebar identity={identity} cheDo={cheDo} />
       <div className="flex min-w-0 flex-1 flex-col md:overflow-hidden">
-        <Topbar identity={identity} actions={topbarActions} cheDo={cheDo} />
-        <main className="flex-1 md:overflow-y-auto">{children}</main>
+        <Topbar cheDo={cheDo} />
+        {/* Đệm dưới chừa chỗ cho thanh điều hướng cố định trên điện thoại. */}
+        <main className="flex-1 pb-20 md:overflow-y-auto md:pb-0">{children}</main>
+        <ThanhDuoi cheDo={cheDo} />
       </div>
     </div>
   );

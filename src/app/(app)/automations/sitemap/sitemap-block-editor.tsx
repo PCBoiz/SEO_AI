@@ -16,7 +16,7 @@ import type { SitemapRow } from "@/domain/sitemap/sitemap-structure";
 // các nút thao tác, thay cho một khối text thô. Dữ liệu là danh sách phẳng kèm
 // `depth` nên thụt/bỏ thụt và đổi chỗ chỉ là phép biến đổi mảng đơn giản.
 
-const DEPTH_COLORS = ["#4fe3c1", "#35c4f0", "#9b8cff", "#e07ad6"];
+const DEPTH_COLORS = ["var(--spectrum-1)", "var(--spectrum-2)", "var(--spectrum-3)", "var(--spectrum-4)"];
 const MAX_DEPTH = 3;
 
 export function SitemapBlockEditor({
@@ -94,7 +94,7 @@ export function SitemapBlockEditor({
           type="button"
           disabled={disabled}
           onClick={() => onChange([{ label: "", slug: "", depth: 0 }])}
-          className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-[13px] font-medium text-background disabled:opacity-50"
         >
           <Plus className="h-3.5 w-3.5" /> Thêm trang đầu tiên
         </button>
@@ -105,7 +105,7 @@ export function SitemapBlockEditor({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {rows.length} trang · dùng nút{" "}
           <ChevronRight className="inline h-3 w-3" />{" "}
           <ChevronLeft className="inline h-3 w-3" /> để đổi cấp (trang con / trang
@@ -116,7 +116,7 @@ export function SitemapBlockEditor({
           type="button"
           disabled={disabled}
           onClick={() => onChange([...rows, { label: "", slug: "", depth: 0 }])}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2 py-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
         >
           <Plus className="h-3 w-3" /> Thêm trang
         </button>
@@ -159,12 +159,12 @@ export function SitemapBlockEditor({
                   placeholder="/duong-dan (để trống nếu chỉ là mục nhóm)"
                   onChange={(event) => update(index, { slug: event.target.value })}
                   aria-label={`Đường dẫn dòng ${index + 1}`}
-                  className="h-8 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 font-mono text-xs text-muted-foreground transition-colors focus:border-border focus:bg-input focus:outline-none sm:max-w-[46%]"
+                  className="h-8 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 font-mono text-[13px] text-muted-foreground transition-colors focus:border-border focus:bg-input focus:outline-none sm:max-w-[46%]"
                 />
               </span>
 
               {children > 0 && (
-                <span className="metric hidden shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">
+                <span className="metric hidden shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-xs text-muted-foreground sm:inline">
                   {children} con
                 </span>
               )}

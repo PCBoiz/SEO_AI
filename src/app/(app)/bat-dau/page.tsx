@@ -1,65 +1,52 @@
 import Link from "next/link";
-import { ArrowRight, CircleAlert, CircleCheck, Clock, Globe2 } from "lucide-react";
-import { requirePageIdentity } from "@/lib/auth/dal";
-import { getProjectService } from "@/lib/projects/project-service.server";
-import { listAiProviderStatuses } from "@/lib/ai/ai-provider-registry.server";
-import { getAiKeyService } from "@/lib/ai/ai-key-service.server";
-import { getModuleJobService } from "@/lib/modules/module-service.server";
-// Nạp registry để `danhSachViec()` thấy đủ 19 module. Import chỉ-để-tác-dụng-phụ
-// này BẮT BUỘC phải có — thiếu nó thì danh sách việc trống trơn mà không báo lỗi.
+import { ArrowRight, CircleAlert, CircleCheck, FileText, Loader2 } from "lucide-react";
+import { DauTrang, Trang } from "@/components/layout/trang";
+import { buttonVariants } from "@/components/ui/button";
+import { gomBaiViet } from "@/domain/bai-viet/gom-bai";
+import { tenHienThi } from "@/domain/modules/ngon-ngu-nguoi-dung";
+// Nạp registry để `tenHienThi()` biết tên mọi module. Import chỉ-để-tác-dụng-phụ
+// này BẮT BUỘC phải có: thiếu nó thì tên việc rơi về "Việc không rõ".
 import "@/domain/modules/registry";
-import {
-  danhSachViec,
-  tenHienThi,
-  THU_TU_NHOM,
-  type ViecLam,
-} from "@/domain/modules/ngon-ngu-nguoi-dung";
-import { layCheDo } from "@/lib/che-do-don-gian.server";
-import { docHopDongWeb } from "@/lib/dung-web/tu-job.server";
-import { getTroChuyenService, thieuBangTroChuyen } from "@/lib/tro-chuyen/tro-chuyen-service.server";
+import { getAiKeyService } from "@/lib/ai/ai-key-service.server";
+import { listAiProviderStatuses } from "@/lib/ai/ai-provider-registry.server";
+import { requirePageIdentity } from "@/lib/auth/dal";
 import { khoWebCuaDuAn } from "@/lib/dung-web/github.server";
-import { DoiCheDo } from "./doi-che-do";
+import { docHopDongWeb } from "@/lib/dung-web/tu-job.server";
+import { getModuleJobService } from "@/lib/modules/module-service.server";
+import { getProjectService } from "@/lib/projects/project-service.server";
+import { dinhDangLuc } from "@/lib/thoi-gian";
+import { getTroChuyenService, thieuBangTroChuyen } from "@/lib/tro-chuyen/tro-chuyen-service.server";
 import { HomNay } from "./hom-nay";
 import { KhoiDongNhanh } from "./khoi-dong-nhanh";
 import { TaoBaiNhanh } from "./tao-bai-nhanh";
 
-export const metadata = { title: "Bắt đầu" };
+export const metadata = { title: "Trang chủ" };
+
+const HAI_NGAY_MS = 48 * 60 * 60_000;
 
 /**
- * Chế độ ĐƠN GIẢN — màn hình chính cho người không biết lập trình.
+ * TRANG CHỦ: chỉ giữ những việc làm HẰNG NGÀY.
  *
- * Ba khối, đúng ba việc mà người vận hành cần, xếp theo mức độ thường dùng:
+ *   - Chưa đủ website và khoá AI: hai bước khởi động, không bày gì khác lên trước.
+ *   - Đủ rồi: ô viết bài, máy đã tự làm gì hôm nay, bên phải là việc đang chạy,
+ *     việc hỏng, bài gần đây.
  *
- *   0. HÔM NAY     — máy đã tự làm gì (lịch đăng, khách mới), có gì cần duyệt.
- *   1. TẠO BÀI     — một ô nhập, hệ thống lo phần còn lại.
- *   2. VIỆC KHÁC   — danh sách việc gọi theo NGÔN NGỮ NGƯỜI DÙNG, có ghi rõ
- *                    "dùng khi nào" và "cần làm gì trước".
- *   3. VỪA XONG    — kết quả gần đây, xem và dùng lại được ngay.
- *
- * Những gì CỐ Ý KHÔNG hiện ở đây: số hiệu module, mã module, tên nhà cung cấp
- * AI, khái niệm ghim/nối luồng, trạng thái hàng đợi. Người cần chúng thì bấm
- * sang bản đầy đủ — không mất gì cả.
+ * Danh sách hơn hai mươi việc lẻ nằm ở trang Công cụ. Để chung ở đây thì trang
+ * dài hơn ba màn hình và việc dùng mỗi ngày chìm giữa việc cả năm dùng một lần.
  */
-export default async function TrangBatDau() {
+export default async function TrangChu() {
   const identity = await requirePageIdentity();
-  const khoaNguoiDung = await getAiKeyService().listStatus(identity.userId);
-  const [cheDo, projects, recentJobs] = await Promise.all([
-    layCheDo(),
+  const [khoaNguoiDung, projects, recentJobs] = await Promise.all([
+    getAiKeyService().listStatus(identity.userId),
     getProjectService().list(identity),
-    getModuleJobService().listRecentActivity(identity, 20),
+    getModuleJobService().listRecentActivity(identity, 60),
   ]);
 
   /**
-   * Trò chuyện dùng được chưa? Cách dựng website DỄ NHẤT nằm trong đó (kể
-   * bằng lời, xem thử ngay), nhưng nó cần hai bảng trong cơ sở dữ liệu mà chủ
-   * dự án phải tự tạo một lần (VIEC-CAN-LAM mục 23 / A8).
-   *
-   * ⚠️ Vì sao phải ĐO chứ không cứ thế mời: dẫn người dùng vào một màn đang
-   * hỏng thì còn khó hiểu hơn màn cũ. Chưa có bảng thì trang này mời cách cũ
-   * và nói rõ một câu là thiếu gì. Làm xong A8 là nó tự đổi, không cần sửa mã.
-   *
-   * Lỗi khác (mạng chập, Neon ngủ) KHÔNG được làm hỏng trang Bắt đầu: coi như
-   * dùng được, màn Trò chuyện tự báo lỗi của nó.
+   * Trò chuyện dùng được chưa? Nó cần hai bảng mà chủ dự án phải tự tạo một lần
+   * (VIEC-CAN-LAM mục 23 / A8). Phải ĐO chứ không cứ thế mời: dẫn người dùng vào
+   * một màn đang hỏng còn khó hiểu hơn màn cũ. Lỗi khác (mạng chập, Neon ngủ)
+   * không được làm hỏng Trang chủ: coi như dùng được, màn Trò chuyện tự báo.
    */
   let troChuyenDung = true;
   try {
@@ -70,17 +57,32 @@ export default async function TrangBatDau() {
 
   const duAnHoatDong = projects.filter((p) => p.status === "active");
   const tenDuAn = new Map(projects.map((p) => [p.id, p.name]));
-  const coKhoa = khoaNguoiDung.some((k) => k.configured && k.status !== "error");
-  const viecs = danhSachViec();
 
-  // Chỉ lấy việc đã CHẠY XONG và có kết quả. Việc đang chạy hoặc lỗi thuộc về
-  // khối cảnh báo riêng bên dưới, không trộn vào danh sách "dùng lại được".
-  const daXong = recentJobs.filter((j) => j.status === "succeeded").slice(0, 6);
-  const dangChay = recentJobs.filter((j) =>
-    ["queued", "dispatching", "running"].includes(j.status),
-  );
-  const bicLoi = recentJobs.filter((j) =>
-    ["failed", "timed_out"].includes(j.status),
+  // Khoá CỦA CHÍNH NGƯỜI DÙNG, không phải trạng thái theo biến môi trường:
+  // `listAiProviderStatuses` báo sẵn sàng cả khi không ai có khoá nào.
+  const hang = listAiProviderStatuses();
+  const khoaDung = khoaNguoiDung.find((k) => k.configured && k.status !== "error");
+  const coKhoa = khoaDung !== undefined;
+  const moHinh = khoaDung
+    ? { ma: khoaDung.provider, model: khoaDung.model ?? hang.find((h) => h.id === khoaDung.provider)?.model ?? "" }
+    : null;
+
+  const baiGanDay = gomBaiViet(recentJobs).slice(0, 5);
+  const dangChay = recentJobs.filter((j) => ["queued", "dispatching", "running"].includes(j.status));
+  // Chỉ nhắc việc hỏng còn mới VÀ chưa được chạy lại thành công. Không lọc thì
+  // một lỗi cũ đứng mãi ở đây dù người dùng đã xử lý xong từ hôm kia.
+  const bayGio = new Date();
+  const bicLoi = recentJobs.filter(
+    (j) =>
+      ["failed", "timed_out"].includes(j.status) &&
+      bayGio.getTime() - j.createdAt.getTime() < HAI_NGAY_MS &&
+      !recentJobs.some(
+        (k) =>
+          k.status === "succeeded" &&
+          k.moduleKey === j.moduleKey &&
+          k.projectId === j.projectId &&
+          k.createdAt > j.createdAt,
+      ),
   );
 
   // Website khách đã dựng: để người dùng thấy ngay cái nào CHƯA lên mạng —
@@ -97,293 +99,173 @@ export default async function TrangBatDau() {
     )
   ).filter((x): x is NonNullable<typeof x> => x !== null);
 
-  const theoNhom = THU_TU_NHOM.map((nhom) => ({
-    nhom,
-    viec: viecs.filter((v) => v.nhom === nhom),
-  })).filter((g) => g.viec.length > 0);
+  const thieuBuoc = !coKhoa || duAnHoatDong.length === 0;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 md:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-foreground md:text-3xl">
-            Hôm nay bạn muốn làm gì?
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Chọn một việc bên dưới. Mỗi việc có ghi rõ dùng khi nào.
-          </p>
-        </div>
-        <DoiCheDo cheDo={cheDo} />
-      </div>
+    <Trang>
+      <DauTrang ten="Hôm nay bạn muốn làm gì?" />
 
-      {/* ==================== 1. NGƯỜI MỚI ==================================
-          Còn thiếu website hoặc khoá AI thì làm luôn tại đây, trước khi bày ra
-          những việc mà bấm vào cũng chưa chạy được. */}
-      {!coKhoa || duAnHoatDong.length === 0 ? (
+      {thieuBuoc ? (
         <KhoiDongNhanh
           coKhoa={coKhoa}
           coDuAn={duAnHoatDong.length > 0}
-          hang={listAiProviderStatuses().map(({ id, label, model }) => ({ id, ten: label, model }))}
+          hang={hang.map(({ id, label, model }) => ({ id, ten: label, model }))}
         />
       ) : null}
 
       {duAnHoatDong.length === 0 ? null : (
-        <>
-          {/* ==================== 0. HÔM NAY ============================= */}
-          <HomNay
-            identity={identity}
-            duAn={duAnHoatDong.map((p) => ({ id: p.id, ten: p.name }))}
-            coKhoa={coKhoa}
-          />
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="flex min-w-0 flex-col gap-8">
+            {moHinh ? (
+              <TaoBaiNhanh
+                duAn={duAnHoatDong.map((p) => ({
+                  id: p.id,
+                  ten: p.name,
+                  // Các trường dưới KHÔNG để hiển thị: chúng là đầu vào bắt buộc
+                  // của module. Bỏ sót là luồng chết ngay bước đầu tiên.
+                  diaDiem: p.location,
+                  ngonNgu: p.language,
+                  giongVan: p.tone,
+                  nganh: p.industry,
+                  website: p.website,
+                }))}
+                moHinh={moHinh}
+              />
+            ) : null}
+            <HomNay
+              identity={identity}
+              duAn={duAnHoatDong.map((p) => ({ id: p.id, ten: p.name }))}
+              coKhoa={coKhoa}
+            />
+          </div>
 
-          {/* ==================== 2. TẠO BÀI NHANH ======================== */}
-          <TaoBaiNhanh
-            duAn={duAnHoatDong.map((p) => ({
-              id: p.id,
-              ten: p.name,
-              // Bốn trường này KHÔNG phải để hiển thị — chúng là đầu vào bắt
-              // buộc của module. Bỏ sót là luồng chết ngay bước đầu tiên.
-              diaDiem: p.location,
-              ngonNgu: p.language,
-              giongVan: p.tone,
-              nganh: p.industry,
-              website: p.website,
-            }))}
-            // Danh sách model để luồng nhanh gửi kèm trường `ai`. Thiếu nó thì
-            // máy chủ từ chối ngay ở bước đầu — xem ghi chú trong tao-bai-nhanh.
-            moHinh={listAiProviderStatuses().map(({ id, label, model }) => ({
-              ma: id,
-              ten: label,
-              model,
-              // ⚠️ KHOA CUA CHINH NGUOI DUNG, khong phai trang thai theo bien moi truong.
-              //
-              // listAiProviderStatuses tra ve available = true khi chay che do mock,
-              // ke ca khi khong ai co khoa nao. Duong chay that da chuyen sang BYOK —
-              // moi loi goi model dung khoa cua chinh nguoi dung — nen tin vao co do
-              // se bao "san sang" trong khi bam vao la hong.
-              daCoKhoa: khoaNguoiDung.some((k) => k.provider === id && k.configured),
-            }))}
-          />
-
-          {/* ============ 2b. DỰNG WEBSITE MỚI (cho khách) =============== */}
-          <section className="mt-10 rounded-xl border border-border bg-card p-5">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-              <Globe2 className="h-5 w-5 text-muted-foreground" aria-hidden /> Dựng một website mới
-            </h2>
-            <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
-              Kể bằng lời website để làm gì, cho ai — máy chọn trang, khối, màu chữ rồi viết nội dung.{" "}
-              <strong className="text-foreground">Bạn xem thử ngay tại chỗ</strong>, chưa ưng thì nói điều muốn đổi.
-              Ưng rồi mới tới bước đưa lên mạng (đẩy lên GitHub để Cloudflare tự dựng, không cần máy; hoặc tải mã
-              nguồn về). Dựng lần đầu mất khoảng 4 lượt gọi AI, sửa chữ thì 1.
-            </p>
-            {webKhach.length > 0 && (
-              <ul className="mt-4 flex flex-col gap-2 text-sm" data-testid="web-khach-da-dung">
-                {webKhach.map((w) => (
-                  <li key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2">
-                    <span>
-                      <strong className="text-foreground">{w.tenWebsite}</strong>{" "}
-                      <span className="text-muted-foreground">
-                        · {w.soTrang} trang ·{" "}
-                        {w.kho
-                          ? `đã đẩy lên GitHub ${new Date(w.kho.dayLuc).toLocaleDateString("vi-VN")}`
-                          : "chưa đưa lên mạng"}
-                      </span>
-                    </span>
-                    <Link href={`/projects/${w.id}#dung-web`} className="text-xs font-medium underline underline-offset-2">
-                      {w.kho ? "Đẩy bản mới" : "Xem thử · đưa lên mạng"} →
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {troChuyenDung ? (
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <Link
-                  href="/tro-chuyen"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                >
-                  Kể cho trợ lý, nó dựng luôn <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-                <Link
-                  href="/pipelines?luong=website_draft"
-                  className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                >
-                  hoặc tự điền từng ô
-                </Link>
-              </div>
-            ) : (
-              <>
-                <Link
-                  href="/pipelines?luong=website_draft"
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-                >
-                  Bắt đầu dựng website <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-                <p
-                  className="mt-3 max-w-[70ch] rounded-md border p-2.5 text-xs leading-relaxed"
-                  style={{
-                    borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)",
-                    background: "color-mix(in oklab, var(--warning) 10%, transparent)",
-                  }}
-                >
-                  <strong className="text-foreground">Còn một cách dễ hơn, chưa bật:</strong> kể cho trợ lý bằng lời
-                  trong màn Trò chuyện, nó dựng và cho xem thử ngay trong cuộc trò chuyện. Cách đó cần tạo hai bảng
-                  trong cơ sở dữ liệu — chạy một lệnh, một lần.{" "}
-                  <Link href="/tro-chuyen" className="font-medium underline underline-offset-2">
-                    Mở màn Trò chuyện để xem ba bước
-                  </Link>
-                  . Xong là mục này tự đổi.
-                </p>
-              </>
-            )}
-          </section>
-
-          {/* ==================== 3. VIỆC KHÁC =========================== */}
-          <section className="mt-10">
-            <h2 className="text-lg font-semibold text-foreground">
-              Hoặc chọn một việc cụ thể
-            </h2>
-
-            {theoNhom.map(({ nhom, viec }) => (
-              <div key={nhom} className="mt-6">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {nhom}
-                </h3>
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {viec.map((v) => (
-                    <li key={v.maModule}>
-                      <TheViec viec={v} />
+          <div className="flex min-w-0 flex-col gap-8">
+            {dangChay.length > 0 || bicLoi.length > 0 ? (
+              <section aria-labelledby="can-de-y">
+                <h2 id="can-de-y" className="text-base font-semibold text-foreground">
+                  Cần để ý
+                </h2>
+                <ul className="mt-2 flex flex-col">
+                  {dangChay.slice(0, 3).map((j) => (
+                    <li key={j.id} className="flex min-h-11 items-center gap-2.5 text-sm text-foreground">
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden />
+                      <span className="min-w-0 truncate">Đang chạy: {tenHienThi(j.moduleKey)}</span>
+                    </li>
+                  ))}
+                  {bicLoi.slice(0, 3).map((j) => (
+                    <li key={j.id}>
+                      <Link
+                        href={`/automations/run/${j.moduleKey}`}
+                        className="-mx-2 flex min-h-11 items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent"
+                      >
+                        <CircleAlert className="h-4 w-4 shrink-0 text-destructive" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate">Chưa xong: {tenHienThi(j.moduleKey)}</span>
+                          <span className="block truncate text-[13px] text-muted-foreground">Mở ra để chạy lại</span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                      </Link>
                     </li>
                   ))}
                 </ul>
+              </section>
+            ) : null}
+
+            <section aria-labelledby="bai-gan-day">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="bai-gan-day" className="text-base font-semibold text-foreground">
+                  Bài gần đây
+                </h2>
+                {baiGanDay.length > 0 ? (
+                  <Link href="/outputs" className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">
+                    Xem tất cả
+                  </Link>
+                ) : null}
               </div>
-            ))}
-          </section>
-        </>
-      )}
+              {baiGanDay.length === 0 ? (
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Chưa có bài nào. Bài viết xong sẽ nằm ở đây.
+                </p>
+              ) : (
+                <ul className="flex flex-col">
+                  {baiGanDay.map((b) => (
+                    <li key={b.id}>
+                      <Link
+                        href={`/outputs/${b.id}`}
+                        className="-mx-2 flex min-h-11 items-start gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-accent"
+                      >
+                        {b.dang ? (
+                          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-label="Đã gửi lên website" />
+                        ) : (
+                          <FileText className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                        )}
+                        <span className="min-w-0">
+                          <span className="line-clamp-2 text-sm text-foreground">{b.tieuDe}</span>
+                          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                            {tenDuAn.get(b.projectId) ?? "Website đã xoá"}, {dinhDangLuc(b.luc, bayGio)}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-      {/* ==================== 4. ĐANG CHẠY / LỖI ========================= */}
-      {dangChay.length > 0 || bicLoi.length > 0 ? (
-        <section className="mt-10 grid gap-3 sm:grid-cols-2">
-          {dangChay.length > 0 ? (
-            <div className="rounded-xl border border-border bg-card p-4">
-              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <Clock className="h-4 w-4 text-muted-foreground" aria-hidden />
-                Đang chạy ({dangChay.length})
+            <section className="rounded-[14px] border border-border bg-card p-5" aria-labelledby="dung-web-moi">
+              <h2 id="dung-web-moi" className="text-base font-semibold text-foreground">
+                Dựng một website mới
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                Kể website để làm gì, cho ai. Bạn xem thử ngay tại chỗ, ưng rồi mới đưa lên mạng.
               </p>
-              <ul className="mt-2 space-y-1">
-                {dangChay.slice(0, 3).map((j) => (
-                  <li key={j.id} className="text-sm text-muted-foreground">
-                    {tenHienThi(j.moduleKey)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {bicLoi.length > 0 ? (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <CircleAlert className="h-4 w-4 text-destructive" aria-hidden />
-                Có {bicLoi.length} việc chưa xong
-              </p>
-              {/* Nói LÀM GÌ TIẾP, không chỉ nói là hỏng. */}
-              <p className="mt-2 text-sm text-muted-foreground">
-                Thường là do hết lượt dùng AI hoặc mạng chập chờn. Mở việc đó ra
-                và bấm chạy lại là được.
-              </p>
-              <Link
-                href="/outputs"
-                className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-foreground underline underline-offset-4"
-              >
-                Xem chi tiết <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-
-      {/* ==================== 5. VỪA LÀM XONG ============================ */}
-      {daXong.length > 0 ? (
-        <section className="mt-10">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-lg font-semibold text-foreground">
-              Vừa làm xong
-            </h2>
-            <Link
-              href="/outputs"
-              className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-            >
-              Xem tất cả
-            </Link>
-          </div>
-          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-            {daXong.map((j) => (
-              <li key={j.id}>
+              {webKhach.length > 0 ? (
+                <ul className="mt-3 flex flex-col divide-y divide-border border-y border-border" data-testid="web-khach-da-dung">
+                  {webKhach.map((w) => (
+                    <li key={w.id}>
+                      <Link href={`/projects/${w.id}#dung-web`} className="group flex min-h-11 items-center gap-3 py-2.5">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-foreground group-hover:underline">{w.tenWebsite}</span>
+                          <span className="block text-[13px] text-muted-foreground">
+                            {w.soTrang} trang,{" "}
+                            {w.kho ? `đã đưa lên ${new Date(w.kho.dayLuc).toLocaleDateString("vi-VN")}` : "chưa đưa lên mạng"}
+                          </span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="mt-4 flex flex-col items-start gap-1">
+                {troChuyenDung ? (
+                  <Link href="/tro-chuyen" className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}>
+                    Kể cho trợ lý, nó dựng luôn
+                  </Link>
+                ) : null}
                 <Link
-                  href={`/automations/run/${j.moduleKey}`}
-                  className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-accent"
+                  href="/pipelines?luong=website_draft"
+                  className={
+                    troChuyenDung
+                      ? "inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                      : buttonVariants({ variant: "outline", size: "lg", className: "w-full" })
+                  }
                 >
-                  <CircleCheck
-                    className="h-4 w-4 shrink-0 text-success"
-                    aria-hidden
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-foreground">
-                      {tenHienThi(j.moduleKey)}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {tenDuAn.get(j.projectId) ?? "Dự án đã xoá"} ·{" "}
-                      {dinhDangLuc(j.updatedAt)}
-                    </span>
-                  </span>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
-                    aria-hidden
-                  />
+                  {troChuyenDung ? "hoặc tự điền từng ô" : "Bắt đầu dựng website"}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </div>
+                {troChuyenDung ? null : (
+                  <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+                    Kể bằng lời với trợ lý còn dễ hơn, nhưng màn đó chưa bật.{" "}
+                    <Link href="/tro-chuyen" className="underline underline-offset-2">
+                      Xem ba bước để bật
+                    </Link>
+                  </p>
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+    </Trang>
   );
-}
-
-/**
- * Một thẻ việc.
- *
- * Ghi rõ "cần làm gì trước" NGAY TRÊN THẺ. Ở bản cũ, thứ tự phụ thuộc chỉ tồn
- * tại trong đầu người viết code — người dùng bấm vào "Viết thân bài" rồi mới
- * gặp một ô bắt dán tiêu đề vào, mà không biết tiêu đề lấy ở đâu ra.
- */
-function TheViec({ viec }: { viec: ViecLam }) {
-  const truoc = viec.canTruoc.map((ma) => tenHienThi(ma));
-  return (
-    <Link
-      href={`/automations/run/${viec.maModule}`}
-      className="flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent"
-    >
-      <span className="text-sm font-medium text-foreground">{viec.ten}</span>
-      <span className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        {viec.dungKhiNao}
-      </span>
-      {truoc.length > 0 ? (
-        <span className="mt-3 text-xs text-muted-foreground">
-          Cần làm trước: <strong className="font-medium">{truoc.join(", ")}</strong>
-        </span>
-      ) : null}
-    </Link>
-  );
-}
-
-/** Thời điểm theo cách người Việt hay nói, không phải dấu thời gian máy. */
-function dinhDangLuc(luc: Date): string {
-  const phut = Math.round((Date.now() - luc.getTime()) / 60000);
-  if (phut < 1) return "vừa xong";
-  if (phut < 60) return `${phut} phút trước`;
-  const gio = Math.round(phut / 60);
-  if (gio < 24) return `${gio} giờ trước`;
-  return luc.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
 }

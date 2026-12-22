@@ -106,7 +106,7 @@ export function SitemapResult({
             <span className="text-foreground">Tạo Sitemap</span> — AI sẽ dựng cấu
             trúc website và vẽ thành sơ đồ cây tại đây.
           </p>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
+          <p className="mt-2 text-center text-[13px] text-muted-foreground">
             Kết quả xem được ở 3 dạng: danh sách trang sửa được, sơ đồ cây, và
             văn bản. Tải về được PNG, SVG, sitemap.xml.
           </p>
@@ -153,9 +153,9 @@ function RunningState({ status }: { status: string }) {
         <span className="absolute inset-0 animate-ping rounded-full bg-spectrum-2/20" />
         <span
           className="flex h-12 w-12 items-center justify-center rounded-full"
-          style={{ background: "linear-gradient(135deg,#35c4f0,#9b8cff)" }}
+          style={{ background: "var(--primary)" }}
         >
-          <Loader2 className="h-6 w-6 animate-spin text-[#0a0a12]" />
+          <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" />
         </span>
       </div>
       <div>
@@ -164,7 +164,7 @@ function RunningState({ status }: { status: string }) {
             ? "AI đang phân tích và dựng sitemap…"
             : "Đang chuẩn bị chạy…"}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Giữ tab mở — kết quả sẽ tự hiện khi xong (thường 20–60 giây).
         </p>
       </div>
@@ -250,7 +250,7 @@ function SucceededView({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="flex items-center gap-2 text-xs text-success">
+      <p className="flex items-center gap-2 text-[13px] text-success">
         <CheckCircle2 className="h-3.5 w-3.5" /> {site.reference}
       </p>
 
@@ -282,7 +282,7 @@ function SucceededView({
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Mỗi dòng một trang theo mẫu{" "}
             <span className="metric text-foreground">Tên trang | /duong-dan</span>.{" "}
             <span className="text-foreground">Thụt đầu dòng 2 dấu cách</span> ={" "}
@@ -297,12 +297,12 @@ function SucceededView({
             disabled={!canEdit}
             spellCheck={false}
             rows={16}
-            className="w-full rounded-md border border-border bg-input px-3 py-2 font-mono text-xs leading-relaxed"
+            className="w-full rounded-md border border-border bg-input px-3 py-2 font-mono text-[13px] leading-relaxed"
           />
         </div>
       )}
 
-      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-[13px] text-destructive">{error}</p>}
 
       {/* Hành động */}
       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
@@ -388,10 +388,10 @@ function SucceededView({
 
       {/* Bản nháp đầy đủ (tham khảo) */}
       <details className="mt-1">
-        <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+        <summary className="cursor-pointer text-[13px] text-muted-foreground hover:text-foreground">
           Xem bản nháp đầy đủ (tham khảo)
         </summary>
-        <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-background/60 p-3 text-xs leading-relaxed text-muted-foreground">
+        <pre className="mt-2 max-h-60 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-background/60 p-3 text-[13px] leading-relaxed text-muted-foreground">
           {site.draftSitemap}
         </pre>
       </details>
@@ -412,7 +412,7 @@ function ViewBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+      className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
         active
           ? "bg-accent text-foreground"
           : "text-muted-foreground hover:text-foreground"

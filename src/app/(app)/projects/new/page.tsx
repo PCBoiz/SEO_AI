@@ -13,9 +13,9 @@ export default async function NewProjectPage() {
           <CardContent className="flex min-h-52 flex-col items-center justify-center gap-3 text-center">
             <LockKeyhole className="h-6 w-6 text-muted-foreground" />
             <div>
-              <h1 className="text-sm font-medium">Workspace chỉ đọc</h1>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Tài khoản chỉ xem không thể tạo hoặc chỉnh sửa dự án.
+              <h1 className="text-sm font-medium">Tài khoản chỉ xem</h1>
+              <p className="mt-1 text-[13px] text-muted-foreground">
+                Nhờ chủ sở hữu hoặc biên tập viên thêm website giúp bạn.
               </p>
             </div>
           </CardContent>

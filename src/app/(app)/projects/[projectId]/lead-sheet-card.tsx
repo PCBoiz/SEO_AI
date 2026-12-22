@@ -150,19 +150,19 @@ export function LeadSheetCard({
           <Table2 className="h-4 w-4 text-seo" /> Khách liên hệ → Google Sheets
         </h2>
         {trangThai === null ? (
-          <span className="text-xs text-muted-foreground">đang kiểm…</span>
+          <span className="text-[13px] text-muted-foreground">đang kiểm…</span>
         ) : trangThai.daLap ? (
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-400">
+          <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-xs text-success">
             Đã lập
           </span>
         ) : (
-          <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[11px] text-warning">
+          <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-xs text-warning">
             Chưa lập
           </span>
         )}
       </div>
 
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Mỗi lượt khách để lại số trên website thành một dòng mới trong bảng của
         bạn — không phải mở tệp trên máy chủ để xem. Bảng do Antigravity tạo bằng
         tài khoản Google đã kết nối; website gửi tới đây bằng một token riêng.
@@ -170,7 +170,7 @@ export function LeadSheetCard({
 
       {trangThai?.daLap && !vuaLap && (
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-3 text-[13px]">
             <a
               href={trangThai.spreadsheetUrl}
               target="_blank"
@@ -187,7 +187,7 @@ export function LeadSheetCard({
             nhan="LEAD_WEBHOOK_URL"
             giaTri={`${typeof window === "undefined" ? "" : window.location.origin}${trangThai.webhookUrl}`}
           />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Token không hiện lại được (chỉ hiện một lần lúc lập). Mất token thì
             bấm &quot;Lập bảng mới&quot;.
           </p>
@@ -195,7 +195,7 @@ export function LeadSheetCard({
             const d = dichDauVet(trangThai);
             return (
               <p
-                className="rounded-md border p-2.5 text-xs leading-relaxed"
+                className="rounded-md border p-2.5 text-[13px] leading-relaxed"
                 style={{
                   borderColor: `color-mix(in oklab, ${d.mau} 40%, transparent)`,
                   background: `color-mix(in oklab, ${d.mau} 10%, transparent)`,
@@ -212,7 +212,7 @@ export function LeadSheetCard({
 
       {vuaLap && (
         <div className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4">
-          <p className="text-xs font-medium text-foreground">
+          <p className="text-[13px] font-medium text-foreground">
             Dán hai dòng này vào <code className="metric">.env</code> của website
             rồi deploy. Token <strong>chỉ hiện một lần</strong> — đóng trang là
             mất, muốn lấy lại phải lập bảng mới.
@@ -223,7 +223,7 @@ export function LeadSheetCard({
             href={vuaLap.spreadsheetUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-foreground underline decoration-dotted underline-offset-2"
+            className="inline-flex items-center gap-1 text-[13px] text-foreground underline decoration-dotted underline-offset-2"
           >
             Mở bảng vừa tạo <ExternalLink className="h-3 w-3" />
           </a>
@@ -231,7 +231,7 @@ export function LeadSheetCard({
       )}
 
       {loi && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-[13px] text-destructive">
           {loi}
         </p>
       )}
@@ -261,13 +261,13 @@ function DongChep({ nhan, giaTri }: { nhan: string; giaTri: string }) {
   }
   return (
     <div className="flex items-center gap-2">
-      <code className="metric min-w-0 flex-1 truncate rounded bg-accent/40 px-2 py-1 text-[11px] text-foreground">
+      <code className="metric min-w-0 flex-1 truncate rounded bg-accent/40 px-2 py-1 text-xs text-foreground">
         {nhan}={giaTri}
       </code>
       <button
         type="button"
         onClick={chep}
-        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
+        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground"
         aria-label={`Chép ${nhan}`}
       >
         {daChep ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -312,7 +312,7 @@ function GuiThu({ projectId }: { projectId: string }) {
         </Button>
       </div>
       {kq && (
-        <p role={kq.ok ? "status" : "alert"} className={`text-xs ${kq.ok ? "text-emerald-400" : "text-destructive"}`}>
+        <p role={kq.ok ? "status" : "alert"} className={`text-[13px] ${kq.ok ? "text-success" : "text-destructive"}`}>
           {kq.cau}
         </p>
       )}

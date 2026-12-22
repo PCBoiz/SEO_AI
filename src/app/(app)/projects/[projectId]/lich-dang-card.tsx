@@ -397,12 +397,12 @@ export function LichDangCard({
     // làm mọi thứ bên dưới nhảy xuống (CLS 0,11 đo bằng Lighthouse điện thoại).
     <section id="lich-dang" className={`glass flex flex-col gap-4 p-5 ${tt === null ? "min-h-[28rem]" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
           <CalendarClock className="h-4 w-4 text-geo" /> Lịch đăng bài tự động
         </h2>
         {tt?.daLap && (
           <span
-            className="rounded-full px-2 py-0.5 text-[11px]"
+            className="rounded-full px-2 py-0.5 text-xs"
             style={{
               background: `color-mix(in oklab, ${tt.cauHinh?.bat ? "var(--success)" : "var(--muted-foreground)"} 15%, transparent)`,
               color: "var(--foreground)",
@@ -413,14 +413,12 @@ export function LichDangCard({
         )}
       </div>
 
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        Mỗi ngày một bài: viết theo chủ đề trong danh sách (hết thì lấy từ khoá người ta đang tìm trên
-        Google), rồi đẩy sang website vào <strong>hàng chờ duyệt</strong> — bài chỉ lên trang khi bạn
-        duyệt. Chạy bằng khoá AI của người bấm Lưu.
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Mỗi ngày máy viết một bài theo danh sách chủ đề rồi gửi sang website. Bài <strong className="font-medium text-foreground">chờ bạn duyệt</strong> mới lên trang.
       </p>
 
       {tt === null || form === null ? (
-        <p className="text-xs text-muted-foreground">đang kiểm…</p>
+        <p className="text-[13px] text-muted-foreground">đang kiểm…</p>
       ) : (
         <>
           {/* MỘT CÂU cho người không rành kỹ thuật — hôm nay lịch đang ở đâu,
@@ -451,7 +449,7 @@ export function LichDangCard({
           {tinLuoi && (
             <p
               role="status"
-              className="rounded-md border p-2.5 text-xs leading-relaxed"
+              className="rounded-md border p-2.5 text-[13px] leading-relaxed"
               style={{
                 borderColor: "color-mix(in oklab, var(--spectrum-2) 40%, transparent)",
                 background: "color-mix(in oklab, var(--spectrum-2) 10%, transparent)",
@@ -464,7 +462,7 @@ export function LichDangCard({
           {tt.dangDo && <TienDo dangDo={tt.dangDo} />}
 
           {tt.daLap && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {tt.lanGoCuoi
                 ? `Máy chủ kiểm lần gần nhất ${gioVN(tt.lanGoCuoi)} (${tt.nguonGoCuoi ? TEN_NGUON[tt.nguonGoCuoi] : "?"}) — ${tt.ketQuaGoCuoi ?? ""}`
                 : tt.cronBat ? "Máy chủ chưa kiểm lần nào; mỗi ngày kiểm một lần vào khoảng 19:00–20:00." : "Máy chủ chưa kiểm lần nào. Việc kỹ thuật, làm một lần: dán lệnh (bên dưới) vào máy chủ rồi chờ tối đa 10 phút."}
@@ -472,7 +470,7 @@ export function LichDangCard({
           )}
 
           {tt.daLap && tt.baoToiNgay && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Bài hẹn ngày tay tới hạn ({tt.baoToiNgay.ngay}): {tt.baoToiNgay.ketQua} — lịch tự gõ website mỗi ngày một lần để báo Bing.
             </p>
           )}
@@ -481,7 +479,7 @@ export function LichDangCard({
               im 23 phút, không ai gõ, và thẻ chỉ ghi "nhịp gõ gần nhất 02:31"
               — đúng nhưng vô dụng. */}
           {tt.daLap && tt.cauHinh?.bat && !tt.lanGoVpsCuoi && !tt.cronBat && (
-            <p role="alert" className="rounded-md border p-2.5 text-xs leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)", background: "color-mix(in oklab, var(--warning) 10%, transparent)" }}>
+            <p role="alert" className="rounded-md border p-2.5 text-[13px] leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--warning) 40%, transparent)", background: "color-mix(in oklab, var(--warning) 10%, transparent)" }}>
               <strong>Máy chủ (VPS hay cron Vercel) chưa kiểm lần nào.</strong> Không có máy chủ kiểm định kỳ thì một bước bị ngắt giữa
               chừng là cả lượt đứng im, và ngày mai không có gì tự chạy. <strong>Việc kỹ thuật, làm một lần</strong> —
               người phụ trách: bấm <strong>Tạo mã mới</strong> → chép lệnh hiện ra → dán vào terminal VPS (đã ssh) →
@@ -489,7 +487,7 @@ export function LichDangCard({
             </p>
           )}
           {tt.dangDo && tt.lanGoCuoi && phutTruoc(tt.lanGoCuoi) >= PHUT_DUNG_IM && (
-            <p role="alert" className="rounded-md border p-2.5 text-xs leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--destructive) 40%, transparent)", background: "color-mix(in oklab, var(--destructive) 10%, transparent)" }}>
+            <p role="alert" className="rounded-md border p-2.5 text-[13px] leading-relaxed" style={{ borderColor: "color-mix(in oklab, var(--destructive) 40%, transparent)", background: "color-mix(in oklab, var(--destructive) 10%, transparent)" }}>
               <strong>Bài đang viết dở nhưng máy chủ không kiểm gì {phutTruoc(tt.lanGoCuoi)} phút.</strong> Bước đang chạy
               có thể đã bị ngắt. Bấm <strong>Gõ tiếp ngay</strong>: bước kẹt quá 15 phút sẽ được đánh dấu hết giờ và thử lại.
             </p>
@@ -497,13 +495,13 @@ export function LichDangCard({
 
           {maVuaCap && (
             <div className="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3">
-              <p className="text-xs font-medium text-foreground">
+              <p className="text-[13px] font-medium text-foreground">
                 Bước cuối, việc kỹ thuật làm MỘT LẦN (người phụ trách máy chủ): mã kích hoạt — chỉ hiện một lần. Dán
                 NGUYÊN lệnh này vào terminal VPS (đã <code className="metric">ssh</code> vào) rồi Enter — không cần mở
                 trình soạn thảo:
               </p>
               <DongChep giaTri={dongCrontab(maVuaCap)} />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Lệnh in ra <strong>1</strong> là xong. Đóng trang là mất mã; mất thì bấm &quot;Tạo mã mới&quot; và dán lại
                 (dán lại đè dòng cũ, không tạo dòng trùng).
               </p>
@@ -532,7 +530,7 @@ export function LichDangCard({
                   id={`ld-gio-${projectId}`}
                   value={form.gioChay}
                   onChange={(e) => dat("gioChay", e.target.value)}
-                  className="h-9 rounded-md border border-border bg-input px-2 text-sm"
+                  className="h-10 w-full rounded-lg border border-border bg-input px-3 text-sm"
                 >
                   {Array.from({ length: 24 }, (_, h) => (
                     <option key={h} value={h}>
@@ -541,6 +539,42 @@ export function LichDangCard({
                   ))}
                 </select>
               </FormField>
+              <FormField
+                label="Danh sách chủ đề — mỗi dòng một bài"
+                htmlFor={`ld-chude-${projectId}`}
+                className="sm:col-span-2"
+                description={`${tachDanhSachChuDe(form.chuDe).length} chủ đề. Viết xong thì bỏ qua; hỏng hai lần thì bỏ qua.`}
+              >
+                <Textarea
+                  id={`ld-chude-${projectId}`}
+                  rows={5}
+                  value={form.chuDe}
+                  onChange={(e) => dat("chuDe", e.target.value)}
+                  placeholder={"Giá biệt thự đảo Hạ Long Xanh 2026\nTiến độ phân khu Paradise Bay\nPháp lý sổ hồng dự án…"}
+                />
+                {coKhoa.length > 0 && (
+                  <AiVietHo
+                    projectId={projectId}
+                    truong="chuDe"
+                    nhan="Danh sách chủ đề bài viết"
+                    moTa="Mỗi dòng một bài; lịch viết mỗi ngày một chủ đề theo thứ tự"
+                    loai="danh-sach"
+                    giaTri={form.chuDe}
+                    onChange={(v) => dat("chuDe", v)}
+                    boiCanh={boiCanhVietHo}
+                    nhaCungCap={coKhoa.map((n) => ({ id: n.id, label: n.label, model: n.model! }))}
+                    macDinh={form.provider}
+                    gioiHanKyTu={160}
+                    gioiHanMuc={300}
+                  />
+                )}
+              </FormField>
+              {/* Các ô dưới đã điền sẵn từ thông tin website; mở ra khi muốn chỉnh. */}
+              <details className="sm:col-span-2" open={coKhoa.length === 0}>
+                <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-foreground">
+                  Tuỳ chỉnh thêm: AI, chuyên mục, giọng văn
+                </summary>
+                <div className="grid gap-4 pt-2 sm:grid-cols-2">
               <FormField
                 label="Nhà cung cấp AI"
                 htmlFor={`ld-ai-${projectId}`}
@@ -560,7 +594,7 @@ export function LichDangCard({
                   id={`ld-ai-${projectId}`}
                   value={form.provider}
                   onChange={(e) => dat("provider", e.target.value as AiProviderId)}
-                  className="h-9 rounded-md border border-border bg-input px-2 text-sm"
+                  className="h-10 w-full rounded-lg border border-border bg-input px-3 text-sm"
                 >
                   {nhaCungCap.map((n) => (
                     <option key={n.id} value={n.id} disabled={!n.model}>
@@ -575,7 +609,7 @@ export function LichDangCard({
                   id={`ld-muc-${projectId}`}
                   value={form.chuyenMuc}
                   onChange={(e) => dat("chuyenMuc", e.target.value as (typeof CHUYEN_MUC_LICH)[number])}
-                  className="h-9 rounded-md border border-border bg-input px-2 text-sm"
+                  className="h-10 w-full rounded-lg border border-border bg-input px-3 text-sm"
                 >
                   {CHUYEN_MUC_LICH.map((m) => (
                     <option key={m} value={m}>
@@ -617,36 +651,6 @@ export function LichDangCard({
                   />
                 )}
               </FormField>
-              <FormField
-                label="Danh sách chủ đề — mỗi dòng một bài"
-                htmlFor={`ld-chude-${projectId}`}
-                className="sm:col-span-2"
-                description={`${tachDanhSachChuDe(form.chuDe).length} chủ đề. Viết xong thì bỏ qua; hỏng hai lần thì bỏ qua.`}
-              >
-                <Textarea
-                  id={`ld-chude-${projectId}`}
-                  rows={5}
-                  value={form.chuDe}
-                  onChange={(e) => dat("chuDe", e.target.value)}
-                  placeholder={"Giá biệt thự đảo Hạ Long Xanh 2026\nTiến độ phân khu Paradise Bay\nPháp lý sổ hồng dự án…"}
-                />
-                {coKhoa.length > 0 && (
-                  <AiVietHo
-                    projectId={projectId}
-                    truong="chuDe"
-                    nhan="Danh sách chủ đề bài viết"
-                    moTa="Mỗi dòng một bài; lịch viết mỗi ngày một chủ đề theo thứ tự"
-                    loai="danh-sach"
-                    giaTri={form.chuDe}
-                    onChange={(v) => dat("chuDe", v)}
-                    boiCanh={boiCanhVietHo}
-                    nhaCungCap={coKhoa.map((n) => ({ id: n.id, label: n.label, model: n.model! }))}
-                    macDinh={form.provider}
-                    gioiHanKyTu={160}
-                    gioiHanMuc={300}
-                  />
-                )}
-              </FormField>
               <label className="flex items-center gap-2 text-sm text-foreground sm:col-span-2">
                 <input
                   type="checkbox"
@@ -655,31 +659,32 @@ export function LichDangCard({
                 />
                 Hết danh sách thì tự lấy từ khoá người ta đang tìm trên Google mà website mới ở trang 2 (Search Console, vị trí 11–30)
               </label>
-              <input type="hidden" value={form.language} readOnly />
+                </div>
+              </details>
             </div>
           )}
 
           {(loi || thongBao) && (
-            <p role={loi ? "alert" : "status"} className={`text-xs ${loi ? "text-destructive" : "text-muted-foreground"}`}>
+            <p role={loi ? "alert" : "status"} className={`text-[13px] ${loi ? "text-destructive" : "text-muted-foreground"}`}>
               {loi ?? thongBao}
             </p>
           )}
 
           <div className="flex flex-wrap gap-2">
             {canEdit && (
-              <Button type="button" size="sm" onClick={luu} disabled={dangLuu || coKhoa.length === 0}>
+              <Button type="button" onClick={luu} disabled={dangLuu || coKhoa.length === 0}>
                 {dangLuu ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                 {tt.daLap ? "Lưu thay đổi" : "Lưu lịch"}
               </Button>
             )}
             {canEdit && tt.daLap && (
-              <Button type="button" size="sm" variant="outline" onClick={tt.dangDo ? goTiep : chayNgay} disabled={dangChay}>
+              <Button type="button" variant="outline" onClick={tt.dangDo ? goTiep : chayNgay} disabled={dangChay}>
                 {dangChay ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
                 {tt.dangDo ? "Gõ tiếp ngay" : "Chạy thử một bài ngay"}
               </Button>
             )}
             {canRotate && tt.daLap && (
-              <Button type="button" size="sm" variant="ghost" onClick={taoMaMoi}>
+              <Button type="button" variant="ghost" onClick={taoMaMoi}>
                 <KeyRound className="h-3.5 w-3.5" /> Tạo mã mới
               </Button>
             )}
@@ -695,7 +700,7 @@ export function LichDangCard({
 function TienDo({ dangDo }: { dangDo: NonNullable<TrangThai["dangDo"]> }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-      <p className="text-xs text-foreground">
+      <p className="text-[13px] text-foreground">
         Đang viết: <strong>{dangDo.luot.chuDe}</strong>{" "}
         <span className="text-muted-foreground">
           · lượt {dangDo.luot.ngay}
@@ -706,7 +711,7 @@ function TienDo({ dangDo }: { dangDo: NonNullable<TrangThai["dangDo"]> }) {
         {dangDo.cacBuoc.map((b, i) => (
           <li
             key={b.moduleKey}
-            className="flex items-center gap-1.5 text-[11px]"
+            className="flex items-center gap-1.5 text-xs"
             title={[
               b.capNhatLuc ? `Cập nhật ${gioVN(b.capNhatLuc)} (${phutTruoc(b.capNhatLuc)} phút trước)` : "",
               b.loi ?? "",
@@ -737,7 +742,7 @@ function TienDo({ dangDo }: { dangDo: NonNullable<TrangThai["dangDo"]> }) {
           </li>
         ))}
       </ol>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {dangDo.cacBuoc.length} bước, mỗi bước một lượt chạy riêng. Tải lại trang để cập nhật.
       </p>
     </div>
@@ -747,10 +752,10 @@ function TienDo({ dangDo }: { dangDo: NonNullable<TrangThai["dangDo"]> }) {
 function SoLuot({ luot }: { luot: LuotLich[] }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-xs font-medium text-foreground">Lượt gần đây</p>
+      <p className="text-[13px] font-medium text-foreground">Lượt gần đây</p>
       <ul className="flex flex-col divide-y divide-border">
         {luot.map((l) => (
-          <li key={`${l.ngay}#${l.lan}`} className="flex flex-wrap items-baseline gap-x-2 py-1.5 text-[11px]">
+          <li key={`${l.ngay}#${l.lan}`} className="flex flex-wrap items-baseline gap-x-2 py-1.5 text-xs">
             <span className="metric text-muted-foreground">{l.ngay}</span>
             <span className="min-w-0 flex-1 truncate text-foreground" title={l.chuDe}>
               {l.chuDe}
@@ -774,7 +779,7 @@ function SoLuot({ luot }: { luot: LuotLich[] }) {
                 chờ duyệt — mở hàng chờ <ExternalLink className="h-3 w-3" />
               </a>
             ) : l.ketQua === "da-dang" ? (
-              <span style={{ color: "var(--success)" }}>{l.khongDang ? "xong, ở mục Bài đã viết" : "chờ duyệt"}</span>
+              <span style={{ color: "var(--success)" }}>{l.khongDang ? "xong, ở mục Bài viết" : "chờ duyệt"}</span>
             ) : l.ketQua ? (
               <span className="max-w-full truncate" style={{ color: "var(--destructive)" }} title={l.loi}>
                 {l.ketQua === "het-han" ? "hết hạn" : "dừng"}
@@ -803,11 +808,11 @@ function DongChep({ giaTri }: { giaTri: string }) {
   }
   return (
     <div className="flex items-start gap-2">
-      <code className="metric min-w-0 flex-1 break-all rounded bg-accent/40 px-2 py-1 text-[11px] text-foreground">{giaTri}</code>
+      <code className="metric min-w-0 flex-1 break-all rounded bg-accent/40 px-2 py-1 text-xs text-foreground">{giaTri}</code>
       <button
         type="button"
         onClick={chep}
-        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-[11px] text-muted-foreground hover:text-foreground"
+        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground hover:text-foreground"
         aria-label="Chép dòng crontab"
       >
         {daChep ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}

@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { DauTrang, Trang } from "@/components/layout/trang";
 import {
-  ChevronLeft,
   FolderOpen,
   History,
   Loader2,
   Play,
   TriangleAlert,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField, Input, Textarea } from "@/components/ui/input";
@@ -247,25 +245,12 @@ export function SitemapPilotForm({
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-        <div>
-          <Link
-            href="/automations"
-            className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" /> Quay lại thư viện tự động hóa
-          </Link>
-          <h1 className="text-xl font-semibold text-foreground">
-            Module 1 · Sitemap
-          </h1>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            Neon là nguồn dữ liệu chính. AI chạy trực tiếp trong ứng dụng bằng
-            API key của bạn (BYOK) — cấu hình key tại trang API Keys.
-          </p>
-        </div>
-        <Badge variant="success">AI chạy bằng khoá của bạn</Badge>
-      </div>
+    <Trang>
+      <DauTrang
+        veDau={{ href: "/automations", ten: "Tự động hóa" }}
+        ten="Module 1 · Sitemap"
+        moTa="Đề xuất website nên có những trang nào, chạy bằng khoá AI của bạn."
+      />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.85fr)]">
         <Card>
@@ -303,7 +288,7 @@ export function SitemapPilotForm({
                   value={projectId}
                   onChange={(event) => selectProject(event.target.value)}
                   disabled={!canRun || pending}
-                  className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+                  className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
                 >
                   {projects.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -348,7 +333,7 @@ export function SitemapPilotForm({
               <FormField
                 label="AI xử lý (khoá của bạn)"
                 htmlFor="sitemap-ai-provider"
-                description={`Model: ${selectedAi?.model ?? "chưa chọn"} — nếu bạn đã lưu model riêng ở trang API Keys thì model đó được ưu tiên.`}
+                description={`Model: ${selectedAi?.model ?? "chưa chọn"} — nếu bạn đã lưu model riêng ở trang Khoá AI thì model đó được ưu tiên.`}
                 required
               >
                 <select
@@ -358,7 +343,7 @@ export function SitemapPilotForm({
                     setAiProvider(event.target.value as AiProviderId)
                   }
                   disabled={!canRun || pending}
-                  className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+                  className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
                 >
                   {aiProviders.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -401,12 +386,12 @@ export function SitemapPilotForm({
                 </FormField>
               </div>
               {!canRun && (
-                <p className="sm:col-span-2 text-xs text-muted-foreground">
+                <p className="sm:col-span-2 text-[13px] text-muted-foreground">
                   Tài khoản chỉ xem không có quyền chạy automation.
                 </p>
               )}
               {projects.length === 0 && (
-                <p className="sm:col-span-2 text-xs text-destructive">
+                <p className="sm:col-span-2 text-[13px] text-destructive">
                   Hãy tạo ít nhất một dự án đang hoạt động trước khi chạy.
                 </p>
               )}
@@ -416,7 +401,7 @@ export function SitemapPilotForm({
                 </p>
               )}
               {!runtime.bridgeConfigured && (
-                <p className="sm:col-span-2 flex items-start gap-2 rounded-md border border-amber-500/25 bg-amber-500/5 p-3 text-xs text-amber-200">
+                <p className="sm:col-span-2 flex items-start gap-2 rounded-md border border-warning/25 bg-warning/5 p-3 text-[13px] text-warning">
                   <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   Module 1 chưa cấu hình trên server (thiếu BRIDGE_DATABASE_URL) —
                   hãy đặt biến này rồi thử lại.
@@ -473,7 +458,7 @@ export function SitemapPilotForm({
           }
         />
       </div>
-    </div>
+    </Trang>
   );
 }
 

@@ -29,16 +29,18 @@ test("owner updates workspace settings and restores the seeded values", async ({
   await signIn(page, "owner");
   await page.goto("/settings");
   await expect(page.getByText("Thành viên (3)")).toBeVisible();
-  await page.getByLabel("Tên workspace").fill("Antigravity Local QA");
-  await page.getByLabel("Slug workspace").fill("antigravity-local-qa");
-  await page.getByRole("button", { name: "Lưu workspace" }).click();
+  await page.getByLabel("Tên không gian").fill("Antigravity Local QA");
+  await page.getByText("Mã định danh").click();
+  await page.getByLabel("Mã không gian").fill("antigravity-local-qa");
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Đã lưu");
   await page.reload();
-  await expect(page.getByLabel("Tên workspace")).toHaveValue("Antigravity Local QA");
+  await expect(page.getByLabel("Tên không gian")).toHaveValue("Antigravity Local QA");
 
-  await page.getByLabel("Tên workspace").fill("Antigravity Local");
-  await page.getByLabel("Slug workspace").fill("antigravity-local");
-  await page.getByRole("button", { name: "Lưu workspace" }).click();
+  await page.getByLabel("Tên không gian").fill("Antigravity Local");
+  await page.getByText("Mã định danh").click();
+  await page.getByLabel("Mã không gian").fill("antigravity-local");
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Đã lưu");
 });
 
@@ -63,7 +65,7 @@ test("viewer sees persisted placeholders and cannot mutate the workspace", async
   await expect(page.getByText("Mẫu dàn ý nội dung")).toBeVisible();
 
   await page.goto("/settings");
-  await expect(page.getByLabel("Tên workspace")).toBeDisabled();
+  await expect(page.getByLabel("Tên không gian")).toBeDisabled();
   const response = await page.request.patch("/api/v1/workspace", {
     data: { name: "Denied", slug: "denied-workspace" },
   });

@@ -4,7 +4,7 @@ function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-card text-card-foreground",
+        "rounded-[14px] border border-border bg-card text-card-foreground",
         className
       )}
       {...props}
@@ -36,7 +36,7 @@ function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement> & { bac?: "h2" | "h3" | "h4" }) {
   return (
     <The
-      className={cn("text-sm font-medium text-foreground", className)}
+      className={cn("text-[15px] font-semibold text-foreground", className)}
       {...props}
     />
   );
@@ -48,7 +48,7 @@ function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-xs text-muted-foreground leading-relaxed", className)}
+      className={cn("text-sm text-muted-foreground leading-relaxed", className)}
       {...props}
     />
   );

@@ -76,10 +76,13 @@ const TRANG_NANG_CAO = [
   "/analytics",
   "/knowledge",
   "/settings",
+  "/settings/ket-noi",
+  "/cong-cu",
+  "/outputs?loai=khac",
   "/bat-dau",
 ];
 
-const TRANG_DON_GIAN = ["/bat-dau", "/tro-chuyen", "/outputs", "/projects", "/settings"];
+const TRANG_DON_GIAN = ["/bat-dau", "/tro-chuyen", "/outputs", "/cong-cu", "/projects", "/settings", "/settings/ket-noi", "/ai-keys"];
 
 test("bản Nâng cao: mọi trang trong thanh bên đều mở được", async ({ page }) => {
   await batNangCao(page);
@@ -95,7 +98,7 @@ test("bản Đơn giản: năm mục thanh bên và trang dự án đều mở �
   // trong Trò chuyện, xem thử tại chỗ. Cơ sở dữ liệu e2e đã có bảng trò
   // chuyện nên nhánh "chưa bật" không xuất hiện ở đây.
   await page.goto("/bat-dau");
-  const theWeb = page.locator("section").filter({ hasText: "Dựng một website mới" }).first();
+  const theWeb = page.getByRole("region", { name: "Dựng một website mới" });
   await expect(theWeb.getByRole("link", { name: /Kể cho trợ lý/ })).toHaveAttribute("href", "/tro-chuyen");
   await expect(theWeb.getByRole("link", { name: "hoặc tự điền từng ô" })).toBeVisible();
   await expect(theWeb).toContainText("xem thử ngay tại chỗ");
@@ -103,11 +106,12 @@ test("bản Đơn giản: năm mục thanh bên và trang dự án đều mở �
 
   // Trang chi tiết của dự án đầu tiên — nơi ba thẻ tự động hoá nằm.
   await page.goto("/projects");
-  const xem = page.getByRole("link", { name: "Xem chi tiết" }).first();
+  const xem = page.getByRole("link", { name: /^Mở / }).first();
   if (await xem.count()) {
     await xem.click();
     await expect(page).toHaveURL(/\/projects\/[^/]+$/);
     await expect(page.getByRole("heading", { name: "Lịch đăng bài tự động" })).toBeVisible();
+    await page.locator(`a[href="#dung-web"]`).click();
     await expect(page.getByRole("heading", { name: "Website dựng sẵn" })).toBeVisible();
   }
 });

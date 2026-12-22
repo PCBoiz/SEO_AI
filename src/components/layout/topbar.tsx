@@ -1,41 +1,28 @@
-import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { LogOut } from "lucide-react";
 import { logout } from "@/app/(app)/actions";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import type { AuthenticatedIdentity } from "@/lib/auth/dal";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ThuongHieu } from "@/components/layout/thuong-hieu";
 import type { CheDo } from "@/lib/che-do-don-gian";
 
-interface TopbarProps {
-  identity: AuthenticatedIdentity;
-  actions?: React.ReactNode;
-  cheDo: CheDo;
-}
-
-export function Topbar({ identity, actions, cheDo }: TopbarProps) {
+/**
+ * Thanh trên — CHỈ trên điện thoại. Ở máy bàn, thanh bên đã có tên không gian,
+ * đổi sáng/tối và đăng xuất; giữ thêm một dải 56px chỉ để lặp lại tên trang là
+ * lấy mất chỗ của nội dung.
+ */
+export function Topbar({ cheDo }: { cheDo: CheDo }) {
   return (
-    <header
-      // `sticky top-0` CHỈ có ý nghĩa sau khi khung ứng dụng cho trang tự
-      // cuộn trên điện thoại. Thiếu nó thì nút mở điều hướng — thứ duy nhất
-      // dẫn sang màn hình khác — trôi mất khi cuộn xuống, và muốn đi đâu
-      // cũng phải cuộn ngược lên đầu trang.
-      className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border px-3 backdrop-blur-xl sm:px-6 md:relative"
-      style={{ background: "var(--glass-bg-strong)" }}
-    >
-      <div className="flex min-w-0 items-center gap-2">
+    <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-3 md:hidden">
+      <div className="flex min-w-0 items-center gap-1">
         <MobileNavigation cheDo={cheDo} />
-        <Breadcrumb />
+        <ThuongHieu />
       </div>
-      <div className="flex items-center gap-1.5">
-        <span className="hidden text-xs text-muted-foreground sm:inline">
-          {identity.displayName}
-        </span>
-        {actions}
+      <div className="flex items-center">
         <ThemeToggle />
         <form action={logout}>
           <Button type="submit" variant="ghost" size="icon" title="Đăng xuất">
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-4 w-4" aria-hidden />
             <span className="sr-only">Đăng xuất</span>
           </Button>
         </form>

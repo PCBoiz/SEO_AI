@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 // (useEffect dùng để đồng bộ sơ đồ khi bật/tắt bước đăng WordPress)
+import { DauTrang, Trang } from "@/components/layout/trang";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -188,7 +189,6 @@ export function PipelineRunner({
   publishModules = [],
   projects,
   canRun,
-  persistence,
   aiProviders,
 }: {
   /** Id luồng chọn sẵn (từ `?luong=` trên địa chỉ). */
@@ -200,7 +200,6 @@ export function PipelineRunner({
   publishModules?: Array<PipelineModule & { integrationType: string }>;
   projects: ProjectOption[];
   canRun: boolean;
-  persistence: "sqlite" | "neon";
   aiProviders: Array<{ id: AiProviderId; label: string; model: string; daCoKhoa?: boolean }>;
 }) {
   const [projectId, setProjectId] = useState(
@@ -656,27 +655,71 @@ export function PipelineRunner({
     [project?.industry, pool.audienceBrief, pool.siteName],
   );
 
+  // Ô điền sẵn từ thông tin website hoặc không bắt buộc: gấp lại cho đỡ rối.
+  const oPhu = (f: (typeof oHienThi)[number]) => ["location", "language", "tone"].includes(f.key) || !f.required;
+  const oNhap = (field: (typeof oHienThi)[number]) => (
+    <div
+      key={field.key}
+      className={field.type === "textarea" ? "sm:col-span-2" : undefined}
+    >
+      <FormField
+        label={field.label}
+        htmlFor={`pl-${field.key}`}
+        description={field.description}
+        required={field.required}
+      >
+        {field.type === "textarea" ? (
+          <Textarea
+            id={`pl-${field.key}`}
+            value={pool[field.key] ?? ""}
+            onChange={(event) =>
+              setPool((current) => ({
+                ...current,
+                [field.key]: event.target.value,
+              }))
+            }
+            disabled={!canRun || running}
+            placeholder={field.placeholder}
+            rows={4}
+          />
+        ) : (
+          <Input
+            id={`pl-${field.key}`}
+            value={pool[field.key] ?? ""}
+            onChange={(event) =>
+              setPool((current) => ({
+                ...current,
+                [field.key]: event.target.value,
+              }))
+            }
+            placeholder={field.placeholder}
+            disabled={!canRun || running}
+          />
+        )}
+      </FormField>
+      {canRun && projectId && !["location", "language", "tone"].includes(field.key) && (
+        <AiVietHo
+          projectId={projectId}
+          truong={field.key}
+          nhan={field.label}
+          moTa={[field.description, field.placeholder].filter(Boolean).join(" · ")}
+          giaTri={pool[field.key] ?? ""}
+          onChange={(v) => setPool((current) => ({ ...current, [field.key]: v }))}
+          boiCanh={pool}
+          nhaCungCap={aiProviders}
+          macDinh={aiProvider}
+          disabled={running}
+        />
+      )}
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-            <GitBranch className="h-5 w-5" /> Quy trình · Chạy cả luồng
-          </h1>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            Nhập 1 chủ đề → chạy liên tiếp{" "}
-            {pipelineModules.map((m) => `#${m.moduleNumber}`).join(" → ")}. Đầu ra
-            mỗi bước tự vào bước sau; kết quả lưu vào{" "}
-            {persistence === "neon" ? "Neon" : "SQLite local"}. Muốn chạy từng
-            bước riêng lẻ, dùng trang{" "}
-            <Link href="/automations" className="text-foreground underline">
-              Tự động hóa
-            </Link>
-            .
-          </p>
-        </div>
-        <Badge variant="success">AI chạy bằng khoá của bạn</Badge>
-      </div>
+    <Trang>
+      <DauTrang
+        ten="Quy trình · Chạy cả luồng"
+        moTa="Điền một lần, máy chạy hết các bước, bước sau tự dùng kết quả bước trước."
+      />
 
       <div className="glass flex flex-wrap items-center gap-x-3 gap-y-2 p-4">
         <label htmlFor="pl-preset" className="text-sm font-medium text-foreground">
@@ -690,7 +733,7 @@ export function PipelineRunner({
           // `max-w-full`: ô chọn rộng theo tên luồng dài nhất (450 px), trên
           // điện thoại 412 px nó chọc thủng thẻ và cả trang cuộn ngang được
           // (đo 13/09/2026). Giới hạn theo thẻ chứa; chữ trong ô tự cắt.
-          className="h-9 max-w-full rounded-md border border-border bg-input px-3 text-sm"
+          className="h-10 max-w-full rounded-md border border-border bg-input px-3 text-sm"
         >
           {presets.map((preset) => (
             <option key={preset.id} value={preset.id}>
@@ -698,7 +741,7 @@ export function PipelineRunner({
             </option>
           ))}
         </select>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-[13px] text-muted-foreground">
           {selectedPreset?.description}
         </span>
       </div>
@@ -733,7 +776,7 @@ export function PipelineRunner({
                   value={projectId}
                   onChange={(event) => selectProject(event.target.value)}
                   disabled={!canRun || running}
-                  className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+                  className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
                 >
                   {projects.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -755,7 +798,7 @@ export function PipelineRunner({
                     setAiProvider(event.target.value as AiProviderId)
                   }
                   disabled={!canRun || running}
-                  className="flex h-8 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
+                  className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-1.5 text-sm"
                 >
                   {aiProviders.map((item) => (
                     <option key={item.id} value={item.id} disabled={item.daCoKhoa === false}>
@@ -781,64 +824,17 @@ export function PipelineRunner({
                   rồi quay lại đây — chỉ cần làm một lần.
                 </p>
               )}
-              {oHienThi.map((field) => (
-                <div
-                  key={field.key}
-                  className={field.type === "textarea" ? "sm:col-span-2" : undefined}
-                >
-                  <FormField
-                    label={field.label}
-                    htmlFor={`pl-${field.key}`}
-                    description={field.description}
-                    required={field.required}
-                  >
-                    {field.type === "textarea" ? (
-                      <Textarea
-                        id={`pl-${field.key}`}
-                        value={pool[field.key] ?? ""}
-                        onChange={(event) =>
-                          setPool((current) => ({
-                            ...current,
-                            [field.key]: event.target.value,
-                          }))
-                        }
-                        disabled={!canRun || running}
-                        placeholder={field.placeholder}
-                        rows={4}
-                      />
-                    ) : (
-                      <Input
-                        id={`pl-${field.key}`}
-                        value={pool[field.key] ?? ""}
-                        onChange={(event) =>
-                          setPool((current) => ({
-                            ...current,
-                            [field.key]: event.target.value,
-                          }))
-                        }
-                        placeholder={field.placeholder}
-                        disabled={!canRun || running}
-                      />
-                    )}
-                  </FormField>
-                  {canRun && projectId && (
-                    <AiVietHo
-                      projectId={projectId}
-                      truong={field.key}
-                      nhan={field.label}
-                      moTa={[field.description, field.placeholder].filter(Boolean).join(" · ")}
-                      giaTri={pool[field.key] ?? ""}
-                      onChange={(v) => setPool((current) => ({ ...current, [field.key]: v }))}
-                      boiCanh={pool}
-                      nhaCungCap={aiProviders}
-                      macDinh={aiProvider}
-                      disabled={running}
-                    />
-                  )}
-                </div>
-              ))}
+              {oHienThi.filter((f) => !oPhu(f)).map(oNhap)}
+              {oHienThi.some(oPhu) ? (
+                <details className="sm:col-span-2" open={oHienThi.some((f) => oPhu(f) && f.required && !pool[f.key]?.trim())}>
+                  <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-foreground">
+                    Tuỳ chỉnh thêm
+                  </summary>
+                  <div className="grid gap-4 pt-2 sm:grid-cols-2">{oHienThi.filter(oPhu).map(oNhap)}</div>
+                </details>
+              ) : null}
               {publishModules.length > 0 && coBuocVietBai && (
-                <div className="sm:col-span-2 rounded-md border border-emerald-500/25 bg-emerald-500/5 p-3 text-xs">
+                <div className="sm:col-span-2 rounded-md border border-success/25 bg-success/5 p-3 text-[13px]">
                   <label
                     htmlFor="buoc-dang"
                     className="block font-medium text-foreground"
@@ -850,7 +846,7 @@ export function PipelineRunner({
                     value={publishKey}
                     onChange={(event) => setPublishKey(event.target.value)}
                     disabled={!canRun || running}
-                    className="mt-2 w-full rounded-md border bg-background px-2 py-1.5 text-xs"
+                    className="mt-2 w-full rounded-md border bg-background px-2 py-1.5 text-[13px]"
                   >
                     <option value="">
                       Không đăng — chỉ chạy nội dung
@@ -892,7 +888,7 @@ export function PipelineRunner({
                 </div>
               )}
               {projects.length === 0 && (
-                <p className="sm:col-span-2 text-xs text-destructive">
+                <p className="sm:col-span-2 text-[13px] text-destructive">
                   Hãy tạo ít nhất một dự án đang hoạt động trước khi chạy.
                 </p>
               )}
@@ -902,7 +898,7 @@ export function PipelineRunner({
                 </p>
               )}
               {!running && buocHong > 0 && (
-                <div className="sm:col-span-2 flex flex-wrap items-center gap-3 rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs">
+                <div className="sm:col-span-2 flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-[13px]">
                   <span>
                     {displaySteps[buocHong]?.status === "failed"
                       ? `${buocHong} bước trước đã xong, không cần chạy lại. Sửa ô nào cần sửa rồi bấm:`
@@ -915,13 +911,13 @@ export function PipelineRunner({
                 </div>
               )}
               <div className="sm:col-span-2 flex flex-col gap-2">
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Chạy cả luồng tốn {luotToiThieu ? "ít nhất " : "khoảng "}
                   <strong className="text-foreground">{soLuotAi} lượt gọi AI</strong> bằng khoá của bạn
                   {luotToiThieu ? " (bước viết chữ gọi một lượt cho mỗi trang)" : ""}.
                 </p>
                 {luongDungWeb && (
-                  <p className="text-[11px] text-muted-foreground" data-testid="bo-khoi">
+                  <p className="text-xs text-muted-foreground" data-testid="bo-khoi">
                     Bộ khối cho bước Kiến trúc: <strong className="text-foreground">{tenBoKhoi(boKhoi)}</strong> — suy từ
                     ngành nghề của dự án và câu mô tả. Muốn đổi thì chạy riêng bước “Chọn trang và khối” ở Tự động hóa.
                   </p>
@@ -967,7 +963,7 @@ export function PipelineRunner({
                 </div>
               ))}
               {displaySteps.some((step) => step.error) && (
-                <p role="alert" className="text-xs text-destructive">
+                <p role="alert" className="text-[13px] text-destructive">
                   {displaySteps.find((step) => step.error)?.error}
                 </p>
               )}
@@ -975,10 +971,10 @@ export function PipelineRunner({
           </Card>
 
           {allDone && luongDungWeb && (
-            <Card className="h-fit border-emerald-500/40 bg-emerald-500/5" data-testid="dung-web-xong">
+            <Card className="h-fit border-success/40 bg-success/5" data-testid="dung-web-xong">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" /> Website đã dựng xong bản nháp
+                  <CheckCircle2 className="h-4 w-4 text-success" /> Website đã dựng xong bản nháp
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3 text-sm text-muted-foreground">
@@ -1002,7 +998,7 @@ export function PipelineRunner({
               <CardHeader>
                 <CardTitle className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" /> Gói nội
+                    <CheckCircle2 className="h-4 w-4 text-success" /> Gói nội
                     dung
                   </span>
                   <span className="flex gap-2">
@@ -1032,7 +1028,7 @@ export function PipelineRunner({
           )}
         </div>
       </div>
-    </div>
+    </Trang>
   );
 }
 
@@ -1063,11 +1059,11 @@ function PipelineGraph({
               className="block h-full origin-left rounded-full transition-transform duration-250 ease-out"
               style={{
                 transform: `scaleX(${steps.length > 0 ? done / steps.length : 0})`,
-                background: "linear-gradient(90deg,var(--spectrum-1),var(--spectrum-3))",
+                background: "var(--primary)",
               }}
             />
           </span>
-          <span className="metric text-xs text-muted-foreground">
+          <span className="metric text-[13px] text-muted-foreground">
             {done}/{steps.length} bước xong
           </span>
         </span>
@@ -1134,7 +1130,7 @@ function PipelineNode({
       : step.status === "failed"
         ? { background: "color-mix(in oklab, var(--destructive) 22%, transparent)", color: "var(--destructive)" }
         : step.status === "running"
-          ? { background: "linear-gradient(135deg,#35c4f0,#9b8cff)", color: "#0a0a12" }
+          ? { background: "var(--primary)", color: "var(--primary-foreground)" }
           : { background: "var(--accent)", color: "var(--muted-foreground)" };
   return (
     <div
@@ -1143,7 +1139,7 @@ function PipelineNode({
     >
       <div className="flex items-center justify-between">
         <span
-          className="metric flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold"
+          className="metric flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold"
           style={badgeStyle}
         >
           {step.moduleNumber}
@@ -1162,7 +1158,7 @@ function PipelineNode({
       <p className="text-sm font-medium leading-snug text-foreground">
         {step.title}
       </p>
-      <p className="metric text-[10px] text-muted-foreground">
+      <p className="metric text-xs text-muted-foreground">
         {step.status === "succeeded"
           ? "Đã xong · dữ liệu chuyển sang bước sau"
           : step.status === "running"
@@ -1181,7 +1177,7 @@ function Connector({ active, flowing }: { active: boolean; flowing: boolean }) {
       className="relative mx-2 h-1 w-12 shrink-0 overflow-hidden rounded-full"
       style={{
         background: active
-          ? "linear-gradient(90deg,var(--spectrum-1),var(--spectrum-3))"
+          ? "var(--primary)"
           : "var(--border)",
       }}
     >
@@ -1230,11 +1226,11 @@ function PipelinePackage({
           >
             <summary className="flex cursor-pointer list-none items-center gap-2 p-3 text-sm font-medium text-foreground">
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
-              <span className="metric flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold">
+              <span className="metric flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold">
                 {mod.moduleNumber}
               </span>
               {mod.title}
-              <span className="ml-auto text-[11px] text-muted-foreground">
+              <span className="ml-auto text-xs text-muted-foreground">
                 {blocks.length} khối
               </span>
             </summary>

@@ -14,7 +14,7 @@ const ROW = 46; // khoảng cách hàng (lá)
 const NODE_W = 244;
 const NODE_H = 38;
 const PAD = 32;
-const SPECTRUM = ["#4fe3c1", "#35c4f0", "#9b8cff", "#e07ad6"];
+const SPECTRUM = ["var(--spectrum-1)", "var(--spectrum-2)", "var(--spectrum-3)", "var(--spectrum-4)"];
 
 interface Placed {
   id: string;
@@ -88,7 +88,7 @@ function layoutTree(root: SitemapNode, collapsed: Set<string>): Layout {
     return y;
   }
 
-  walk(root, 0, "root", undefined, "#9b8cff");
+  walk(root, 0, "root", undefined, "var(--spectrum-3)");
   return {
     nodes,
     width: PAD + maxDepth * COL + NODE_W + PAD,
@@ -220,7 +220,7 @@ export function TreeSitemap({ root }: { root: SitemapNode }) {
           <RotateCcw className="h-3.5 w-3.5" />
         </IconBtn>
       </div>
-      <div className="pointer-events-none absolute bottom-2 left-3 z-10 text-[11px] text-muted-foreground">
+      <div className="pointer-events-none absolute bottom-2 left-3 z-10 text-xs text-muted-foreground">
         Kéo để di chuyển · lăn chuột để zoom · bấm mục có nhánh để xổ/gập
       </div>
 
@@ -268,9 +268,9 @@ export function TreeSitemap({ root }: { root: SitemapNode }) {
       >
         <defs>
           <linearGradient id="tree-core" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#4fe3c1" />
-            <stop offset="50%" stopColor="#35c4f0" />
-            <stop offset="100%" stopColor="#9b8cff" />
+            <stop offset="0%" stopColor="var(--spectrum-1)" />
+            <stop offset="50%" stopColor="var(--spectrum-2)" />
+            <stop offset="100%" stopColor="var(--spectrum-3)" />
           </linearGradient>
         </defs>
 
@@ -335,7 +335,7 @@ export function TreeSitemap({ root }: { root: SitemapNode }) {
                   cx={14}
                   cy={NODE_H / 2}
                   r={4}
-                  fill={isRoot ? "#0a0a12" : node.color}
+                  fill={isRoot ? "var(--card)" : node.color}
                 />
                 <text
                   x={26}
@@ -343,7 +343,7 @@ export function TreeSitemap({ root }: { root: SitemapNode }) {
                   dominantBaseline={showSlug ? "auto" : "middle"}
                   fontSize={15}
                   fontWeight={isRoot ? 700 : lit ? 650 : 550}
-                  fill={isRoot ? "#0a0a12" : "currentColor"}
+                  fill={isRoot ? "var(--card)" : "currentColor"}
                   className="font-sans"
                 >
                   {truncate(node.label, 24)}
@@ -379,7 +379,7 @@ export function TreeSitemap({ root }: { root: SitemapNode }) {
                       textAnchor="middle"
                       fontSize={13}
                       fontWeight={700}
-                      fill={isRoot ? "#0a0a12" : node.color}
+                      fill={isRoot ? "var(--card)" : node.color}
                     >
                       {node.collapsed ? "+" : "–"}
                     </text>

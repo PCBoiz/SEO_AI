@@ -1,8 +1,9 @@
 "use client";
 
+import { DauTrang, Trang } from "@/components/layout/trang";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { KeyRound, Loader2, MessagesSquare, Plus, RotateCw, Send, Trash2 } from "lucide-react";
+import { KeyRound, Loader2, Plus, RotateCw, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GIOI_HAN_TRO_CHUYEN } from "@/domain/tro-chuyen/tro-chuyen";
 import { cauTongDungLuong, dongDungLuong } from "@/domain/tro-chuyen/dung-luong";
@@ -268,7 +269,7 @@ export function TroChuyenClient({
   const danhSach = (
     <nav aria-label="Các cuộc trò chuyện" className="flex min-h-0 flex-col gap-1 overflow-y-auto">
       {cuoc.length === 0 ? (
-        <p className="px-2 py-3 text-xs text-muted-foreground">Chưa có cuộc trò chuyện nào.</p>
+        <p className="px-2 py-3 text-[13px] text-muted-foreground">Chưa có cuộc trò chuyện nào.</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {cuoc.map((c) => (
@@ -283,7 +284,7 @@ export function TroChuyenClient({
               >
                 <span className="block truncate">{c.tieuDe}</span>
                 {tenDuAn(c.projectId) ? (
-                  <span className="block truncate text-[11px] text-muted-foreground">{tenDuAn(c.projectId)}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{tenDuAn(c.projectId)}</span>
                 ) : null}
               </button>
               {coTheGui && (
@@ -306,7 +307,7 @@ export function TroChuyenClient({
   const taoCuocMoi = coTheGui && !khongCoKhoa && (
     <div className="flex flex-col gap-2">
       {duAn.length > 0 && (
-        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+        <label className="flex flex-col gap-1 text-[13px] text-muted-foreground">
           Cuộc mới gắn dự án (không bắt buộc)
           <select
             value={duAnMoi}
@@ -329,17 +330,11 @@ export function TroChuyenClient({
   );
 
   return (
-    <div className="flex flex-col gap-4 p-4 sm:p-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-          <MessagesSquare className="h-5 w-5 text-primary" /> Trò chuyện
-        </h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Hỏi AI lên ý tưởng website, viết nội dung, góp ý SEO — hoặc bảo nó <strong className="text-foreground">dựng
-          website luôn</strong>: bản xem thử hiện ngay trong cuộc trò chuyện, ưng rồi mới đưa lên mạng. Chạy bằng
-          khoá AI bạn đã lưu — mỗi tin là một lượt gọi AI tính vào tài khoản của bạn.
-        </p>
-      </div>
+    <Trang className="md:py-6">
+      <DauTrang
+        ten="Trò chuyện"
+        moTa="Hỏi ý tưởng, nhờ viết, hoặc bảo trợ lý dựng website luôn và xem thử ngay trong cuộc trò chuyện."
+      />
 
       {khongCoKhoa && (
         <div className="glass flex flex-wrap items-center gap-3 p-4 text-sm text-foreground">
@@ -358,7 +353,7 @@ export function TroChuyenClient({
         </aside>
 
         <details className="glass p-3 lg:hidden">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-foreground">
+          <summary className="mo-them flex min-h-11 cursor-pointer items-center text-sm font-medium text-foreground">
             Các cuộc trò chuyện ({cuoc.length})
           </summary>
           <div className="mt-2 flex flex-col gap-3">
@@ -373,12 +368,12 @@ export function TroChuyenClient({
               {cuocDangMo ? cuocDangMo.tieuDe : "Cuộc trò chuyện mới"}
             </h2>
             {tenDuAn(cuocDangMo ? cuocDangMo.projectId : duAnMoi || null) ? (
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="truncate text-[13px] text-muted-foreground">
                 Dự án: {tenDuAn(cuocDangMo ? cuocDangMo.projectId : duAnMoi || null)}
               </p>
             ) : null}
             {cauTongDungLuong(tin) ? (
-              <p className="text-xs text-muted-foreground">{cauTongDungLuong(tin)}</p>
+              <p className="text-[13px] text-muted-foreground">{cauTongDungLuong(tin)}</p>
             ) : null}
           </div>
 
@@ -424,12 +419,12 @@ export function TroChuyenClient({
                             (xem `domain/tro-chuyen/dung-luong.ts`). */}
                         {t.vai === "tro-ly" &&
                         dongDungLuong(t, TEN_NHA_CUNG_CAP[t.provider ?? ""]) !== "" ? (
-                          <span className="mt-1.5 block text-[11px] text-muted-foreground">
+                          <span className="mt-1.5 block text-xs text-muted-foreground">
                             {dongDungLuong(t, TEN_NHA_CUNG_CAP[t.provider ?? ""])}
                           </span>
                         ) : null}
                       </div>
-                      {bo?.loi ? <p className="mt-1 text-[11px] text-destructive">{bo.loi}</p> : null}
+                      {bo?.loi ? <p className="mt-1 text-xs text-destructive">{bo.loi}</p> : null}
                       {bo?.hanhDong && dangMo ? (
                         <DungWebTrongChat
                           key={`${t.id}-${cuocDangMo?.projectId ?? ""}`}
@@ -502,7 +497,7 @@ export function TroChuyenClient({
               />
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {khoa.length > 1 && (
-                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
                     AI
                     <select
                       value={provider}
@@ -519,12 +514,12 @@ export function TroChuyenClient({
                   </label>
                 )}
                 {khoa.length === 1 && (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-[13px] text-muted-foreground">
                     AI: {TEN_NHA_CUNG_CAP[khoa[0]!.provider] ?? khoa[0]!.provider} · {khoa[0]!.model}
                   </span>
                 )}
                 {noiDung.length > GIOI_HAN_TRO_CHUYEN.kyTuMoiTin - 500 && (
-                  <span className="metric text-xs text-muted-foreground">
+                  <span className="metric text-[13px] text-muted-foreground">
                     {noiDung.length}/{GIOI_HAN_TRO_CHUYEN.kyTuMoiTin}
                   </span>
                 )}
@@ -540,6 +535,6 @@ export function TroChuyenClient({
           )}
         </section>
       </div>
-    </div>
+    </Trang>
   );
 }

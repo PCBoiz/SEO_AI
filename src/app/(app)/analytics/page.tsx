@@ -1,3 +1,4 @@
+import { DauTrang, Trang } from "@/components/layout/trang";
 import { Suspense } from "react";
 import {
   Activity,
@@ -84,17 +85,8 @@ export default async function AnalyticsPage({
   }));
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      <header className="flex flex-col gap-1">
-        <span className="eyebrow">Theo dõi · SEO + GEO</span>
-        <h1 className="display-balance text-2xl font-semibold tracking-tight text-foreground">
-          Phân tích hiệu quả
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Hoạt động tự động hóa trong app + xếp hạng thực tế từ Google Search
-          Console (khi kết nối).
-        </p>
-      </header>
+    <Trang>
+      <DauTrang ten="Phân tích hiệu quả" moTa="Máy đã chạy bao nhiêu, và Google đang xếp website của bạn ở đâu." />
 
       {/* Hoạt động nội bộ — dữ liệu thật */}
       <section className="flex flex-col gap-4">
@@ -125,7 +117,7 @@ export default async function AnalyticsPage({
             <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
               <TrendingUp className="h-4 w-4 text-seo" /> Hoạt động {DAYS} ngày
             </h2>
-            <span className="metric text-xs text-muted-foreground">
+            <span className="metric text-[13px] text-muted-foreground">
               lần chạy / thành công theo ngày
             </span>
           </div>
@@ -133,8 +125,8 @@ export default async function AnalyticsPage({
             <AreaChart
               labels={buckets.map((b) => b.label)}
               series={[
-                { label: "Lần chạy", color: "#9b8cff", points: buckets.map((b) => b.total) },
-                { label: "Thành công", color: "#4fe3c1", points: buckets.map((b) => b.ok) },
+                { label: "Lần chạy", color: "var(--spectrum-3)", points: buckets.map((b) => b.total) },
+                { label: "Thành công", color: "var(--spectrum-1)", points: buckets.map((b) => b.ok) },
               ]}
             />
           </div>
@@ -177,7 +169,7 @@ export default async function AnalyticsPage({
           }
         />
       </Suspense>
-    </div>
+    </Trang>
   );
 }
 

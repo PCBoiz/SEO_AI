@@ -9,9 +9,8 @@ import "@/domain/modules/registry";
 import { requirePageIdentity } from "@/lib/auth/dal";
 import { getProjectService } from "@/lib/projects/project-service.server";
 import { listAiProviderStatuses } from "@/lib/ai/ai-provider-registry.server";
-import { databaseAdapter } from "@/lib/db";
 import { layCheDo } from "@/lib/che-do-don-gian.server";
-import { tenHienThi } from "@/domain/modules/ngon-ngu-nguoi-dung";
+import { tenHienThi, timViec } from "@/domain/modules/ngon-ngu-nguoi-dung";
 import { ModuleRunnerForm } from "@/app/(app)/automations/run/[moduleKey]/module-runner-form";
 
 interface PageProps {
@@ -47,6 +46,7 @@ export default async function ModuleRunnerPage({ params }: PageProps) {
       projects={projects.map((project) => ({
         id: project.id,
         name: project.name,
+        industry: project.industry,
         location: project.location,
         language: project.language,
         tone: project.tone,
@@ -54,8 +54,8 @@ export default async function ModuleRunnerPage({ params }: PageProps) {
       }))}
       canRun={roleHasPermission(identity.role, "pipeline.run")}
       tenViec={tenHienThi(moduleKey)}
+      khiNao={timViec(moduleKey)?.dungKhiNao ?? moduleView.description}
       cheDo={cheDo}
-      persistence={databaseAdapter.kind}
       aiProviders={listAiProviderStatuses().map(({ id, label, model }) => ({
         id,
         label,

@@ -33,7 +33,7 @@ function NhomAnh({ ten, anh, projectId }: { ten: string; anh: AnhDrive[]; projec
   const hien = moHet ? anh : anh.slice(0, SO_O_TRUOC);
   return (
     <div className="flex flex-col gap-2">
-      <p className="flex items-center gap-1.5 text-xs text-foreground">
+      <p className="flex items-center gap-1.5 text-[13px] text-foreground">
         <FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />
         {ten || "Thư mục chính"}
         <span className="text-muted-foreground">· {anh.length} ảnh</span>
@@ -57,12 +57,12 @@ function NhomAnh({ ten, anh, projectId }: { ten: string; anh: AnhDrive[]; projec
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <span className="flex h-full items-center justify-center text-[10px] text-muted-foreground">
+                <span className="flex h-full items-center justify-center text-xs text-muted-foreground">
                   chưa có ảnh thu nhỏ
                 </span>
               )}
             </a>
-            <span className="truncate text-[10px] text-muted-foreground" title={a.ten}>
+            <span className="truncate text-xs text-muted-foreground" title={a.ten}>
               {a.rong && a.cao ? `${a.rong}×${a.cao}` : a.ten}
             </span>
           </li>
@@ -72,7 +72,7 @@ function NhomAnh({ ten, anh, projectId }: { ten: string; anh: AnhDrive[]; projec
         <button
           type="button"
           onClick={() => setMoHet((x) => !x)}
-          className="w-fit text-xs text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
+          className="w-fit text-[13px] text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground"
         >
           {moHet ? "Thu gọn" : `Xem tất cả ${anh.length} ảnh`}
         </button>
@@ -175,44 +175,44 @@ export function DriveFolderCard({
             type="button"
             onClick={() => void tai()}
             disabled={dangTai}
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+            className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"
           >
             <RefreshCw className={`h-3 w-3 ${dangTai ? "animate-spin" : ""}`} /> Tải lại
           </button>
         )}
       </div>
 
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Tải ảnh lên một thư mục Drive (bằng app Drive trên điện thoại cũng được),
         dán link thư mục vào đây một lần. Antigravity chỉ <strong>đọc</strong> —
         không sửa, không xoá gì trên Drive.
       </p>
 
       {duLieu === null ? (
-        <p className="text-xs text-muted-foreground">đang kiểm…</p>
+        <p className="text-[13px] text-muted-foreground">đang kiểm…</p>
       ) : duLieu.daNoi ? (
         <>
           <a
             href={duLieu.thuMuc.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-fit items-center gap-1.5 text-xs text-foreground underline decoration-dotted underline-offset-2"
+            className="inline-flex w-fit items-center gap-1.5 text-[13px] text-foreground underline decoration-dotted underline-offset-2"
           >
             <FolderOpen className="h-3.5 w-3.5" /> {duLieu.thuMuc.ten}
             <ExternalLink className="h-3 w-3" />
           </a>
 
           {duLieu.loi ? (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-[13px] text-destructive">
               {duLieu.loi}
             </p>
           ) : anh.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-border p-3 text-center text-xs text-muted-foreground">
+            <p className="rounded-lg border border-dashed border-border p-3 text-center text-[13px] text-muted-foreground">
               Thư mục chưa có ảnh nào.
             </p>
           ) : (
             <>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 {anh.length} ảnh{" "}
                 {nhomAnh(anh).length > 1 && `trong ${nhomAnh(anh).length} thư mục (gồm cả thư mục con)`}
               </p>
@@ -222,7 +222,7 @@ export function DriveFolderCard({
             </>
           )}
 
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Bài đăng tự động (lịch đăng, luồng &quot;đẩy thẳng sang site&quot;) sẽ <strong>tự chọn tối đa 2 ảnh
             hợp bài</strong> từ thư mục này làm ảnh bìa và ảnh trong bài — AI chỉ chọn trong danh sách, không sinh
             ảnh. Muốn mô tả ảnh chính xác: giữ tệp <code className="metric">danh-sach-anh.csv</code> (cột &quot;Tên
@@ -233,7 +233,7 @@ export function DriveFolderCard({
 
       {canEdit && (
         <div className="flex flex-col gap-2">
-          <label htmlFor={`drive-${projectId}`} className="text-xs text-muted-foreground">
+          <label htmlFor={`drive-${projectId}`} className="text-[13px] text-muted-foreground">
             {duLieu?.daNoi ? "Đổi thư mục" : "Link thư mục Google Drive"}
           </label>
           <div className="flex flex-wrap gap-2">
@@ -242,7 +242,7 @@ export function DriveFolderCard({
               value={link}
               onChange={(e) => setLink(e.target.value)}
               placeholder="https://drive.google.com/drive/folders/…"
-              className="h-8 min-w-0 flex-1 rounded-md border border-border bg-input px-2 text-xs"
+              className="h-8 min-w-0 flex-1 rounded-md border border-border bg-input px-2 text-[13px]"
             />
             <Button type="button" size="sm" onClick={luu} disabled={dangLuu || !link.trim()}>
               {dangLuu ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FolderOpen className="h-3.5 w-3.5" />}
@@ -250,7 +250,7 @@ export function DriveFolderCard({
             </Button>
           </div>
           {loi && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-[13px] text-destructive">
               {loi}
             </p>
           )}

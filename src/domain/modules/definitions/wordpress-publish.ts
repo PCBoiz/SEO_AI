@@ -1,5 +1,6 @@
 import { docCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { z } from "zod";
+import { firstHeadline, stripBlockLabels } from "@/domain/bai-viet/van-ban-bai";
 import type { ModuleDefinition } from "@/domain/modules/module-definition";
 import { moduleJobBaseShape } from "@/domain/modules/module-job";
 
@@ -272,28 +273,6 @@ function safeHost(location: string): string {
   } catch {
     return "";
   }
-}
-
-// Lấy tiêu đề đầu tiên khả dĩ từ đầu ra Module 7 (bỏ đánh số/quote/nhãn khối).
-function firstHeadline(headlines: string | undefined): string | null {
-  if (!headlines) return null;
-  for (const raw of stripBlockLabels(headlines).split("\n")) {
-    const line = raw
-      .replace(/^[\s>*-]*\d+[.)]\s*/, "")
-      .replace(/^[#>*\s-]+/, "")
-      .replace(/^["“]|["”]\s*$/g, "")
-      .trim();
-    if (line.length >= 15 && line.length <= 120) return line;
-  }
-  return null;
-}
-
-// Bỏ dòng nhãn "## ..." do flattenModuleOutput chèn (nhãn khối, không phải nội dung).
-function stripBlockLabels(value: string): string {
-  return value
-    .split("\n")
-    .filter((line, index) => !(index === 0 && line.startsWith("## ")))
-    .join("\n");
 }
 
 // Cắt phần nội dung theo nhãn khối trong text upstream đã flatten.

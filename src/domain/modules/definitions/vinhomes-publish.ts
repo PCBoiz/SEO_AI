@@ -1,5 +1,6 @@
 import { kiemDiaChiCongKhai } from "@/infrastructure/http/fetch-cong-khai";
 import { z } from "zod";
+import { firstHeadline, stripBlockLabels } from "@/domain/bai-viet/van-ban-bai";
 import type { ModuleDefinition } from "@/domain/modules/module-definition";
 import { moduleJobBaseShape } from "@/domain/modules/module-job";
 import { layCauHinhTrang } from "@/infrastructure/config/vinhomes-site-environment";
@@ -383,26 +384,6 @@ function khoiDanhSachAnh(text: string | undefined): string {
   if (!text) return "";
   const m = /## Ảnh đã chọn\n([\s\S]*?)(?:\n\n## |$)/.exec(text);
   return m ? m[1]! : "";
-}
-
-function firstHeadline(headlines: string | undefined): string | null {
-  if (!headlines) return null;
-  for (const raw of stripBlockLabels(headlines).split("\n")) {
-    const line = raw
-      .replace(/^[\s>*-]*\d+[.)]\s*/, "")
-      .replace(/^[#>*\s-]+/, "")
-      .replace(/^["“]|["”]\s*$/g, "")
-      .trim();
-    if (line.length >= 15 && line.length <= 120) return line;
-  }
-  return null;
-}
-
-function stripBlockLabels(value: string): string {
-  return value
-    .split("\n")
-    .filter((line, index) => !(index === 0 && line.startsWith("## ")))
-    .join("\n");
 }
 
 function extractSection(value: string, labelPrefix: string): string | null {

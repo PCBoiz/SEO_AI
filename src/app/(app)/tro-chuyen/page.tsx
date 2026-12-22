@@ -1,4 +1,4 @@
-import { MessagesSquare } from "lucide-react";
+import { DauTrang, Trang } from "@/components/layout/trang";
 import { requirePageIdentity } from "@/lib/auth/dal";
 import { getProjectService } from "@/lib/projects/project-service.server";
 import {
@@ -34,10 +34,8 @@ export default async function TrangTroChuyen({
   } catch (loi) {
     if (!thieuBangTroChuyen(loi)) throw loi;
     return (
-      <div className="flex flex-col gap-4 p-4 sm:p-6">
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-          <MessagesSquare className="h-5 w-5 text-primary" /> Trò chuyện
-        </h1>
+      <Trang hep>
+        <DauTrang ten="Trò chuyện" />
         {/*
           HƯỚNG DẪN ĐẦY ĐỦ NẰM NGAY ĐÂY, KHÔNG PHẢI "xem tệp A8".
 
@@ -67,7 +65,7 @@ export default async function TrangTroChuyen({
             </li>
             <li>
               Mở <strong className="text-foreground">PowerShell</strong> trong thư mục dự án, chạy hai dòng:
-              <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-background/60 p-3 text-xs leading-relaxed text-foreground">
+              <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-background/60 p-3 text-[13px] leading-relaxed text-foreground">
 {`$env:DATABASE_URL = "dán địa chỉ Neon vào giữa hai dấu ngoặc kép"
 npm run db:neon:migrate`}
               </pre>
@@ -83,7 +81,7 @@ npm run db:neon:migrate`}
             trang này.
           </p>
         </div>
-      </div>
+      </Trang>
     );
   }
 

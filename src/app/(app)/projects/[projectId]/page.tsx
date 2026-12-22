@@ -14,7 +14,8 @@ import { trangThaiBangKhach } from "@/lib/integrations/lead-sheet.server";
 import { trangThaiLich } from "@/lib/lich-dang/lich-dang.server";
 import { getAiKeyService } from "@/lib/ai/ai-key-service.server";
 import { listAiProviderStatuses } from "@/lib/ai/ai-provider-registry.server";
-import { layCheDo } from "@/lib/che-do-don-gian.server";
+import { DauTrang, Trang } from "@/components/layout/trang";
+import { TheDuAn } from "@/app/(app)/projects/[projectId]/the-du-an";
 
 interface ProjectPageProps {
   params: Promise<{ projectId: string }>;
@@ -51,10 +52,6 @@ export default async function ProjectPage({
     const k = khoaCuaToi.find((x) => x.provider === n.id && x.configured);
     return { id: n.id, label: n.label, model: k ? (k.model ?? n.model) : null };
   });
-  // Chế độ Đơn giản: thẻ tự động hoá lên trước, biểu mẫu cấu hình xuống dưới —
-  // người vận hành mở trang này để xem "hôm nay có bài chưa", không phải để
-  // sửa giọng văn. Nâng cao giữ thứ tự cũ (cấu hình trước).
-  const donGian = (await layCheDo()) === "don-gian";
   // Đọc trạng thái lịch ở máy chủ để thẻ vẽ đúng ngay từ HTML đầu — không nở
   // ra sau khi tải làm mọi thứ bên dưới nhảy xuống.
   const lichBanDau = await trangThaiLich(identity, project.id).catch(() => undefined);
@@ -91,58 +88,73 @@ export default async function ProjectPage({
   );
 
   return (
-    <div className="flex flex-col">
-    {donGian ? (
-      <header className="flex flex-col gap-1 px-4 pt-6 sm:px-6">
-        <h1 className="text-lg font-semibold text-foreground">{project.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          Những việc máy tự làm cho website này. Thông tin website và giọng văn nằm ở cuối trang.
-        </p>
-      </header>
-    ) : bieuMau}
-    {/* Bảng khách liên hệ — tách khỏi form vì nó không phải một trường để
-        lưu, mà là một việc làm một lần (lập bảng) và một cặp giá trị để dán
-        sang website. */}
-    <div className="flex max-w-3xl flex-col gap-6 px-4 pb-6 sm:px-6">
-      <LichDangCard
-        projectId={project.id}
-        tenDuAn={project.name}
-        website={project.website}
-        canEdit={canEdit && roleHasPermission(identity.role, "pipeline.run")}
-        canRotate={roleHasPermission(identity.role, "workspace.secrets.manage")}
-        macDinh={{
-          location: project.location ?? "Việt Nam",
-          language: project.language,
-          tone: project.tone,
-        }}
-        nhaCungCap={nhaCungCap}
-        banDau={lichBanDau}
+    <Trang hep>
+      <DauTrang
+        veDau={{ href: "/projects", ten: "Website" }}
+        ten={project.name}
+        moTa={project.status === "archived" ? `${tenMien(project.website)}, đã lưu trữ` : tenMien(project.website)}
       />
-      <DriveFolderCard projectId={project.id} canEdit={canEdit} />
-      {/* Lập bảng khách: chỉ chủ workspace — xem chú thích trong route. */}
-      <LeadSheetCard
-        projectId={project.id}
-        canEdit={
-          canEdit && roleHasPermission(identity.role, "workspace.secrets.manage")
-        }
+      <TheDuAn
+        // Vừa nối WordPress.com xong thì mở đúng thẻ có câu báo kết quả.
+        macDinh={wpcom ? "thong-tin" : undefined}
+        phan={[
+          {
+            neo: "lich-dang",
+            ten: "Tự viết bài",
+            noiDung: (
+              <LichDangCard
+                projectId={project.id}
+                tenDuAn={project.name}
+                website={project.website}
+                canEdit={canEdit && roleHasPermission(identity.role, "pipeline.run")}
+                canRotate={roleHasPermission(identity.role, "workspace.secrets.manage")}
+                macDinh={{
+                  location: project.location ?? "Việt Nam",
+                  language: project.language,
+                  tone: project.tone,
+                }}
+                nhaCungCap={nhaCungCap}
+                banDau={lichBanDau}
+              />
+            ),
+          },
+          { neo: "dung-web", ten: "Dựng web", noiDung: <DungWebCard projectId={project.id} /> },
+          {
+            neo: "anh-khach",
+            ten: "Ảnh và khách",
+            noiDung: (
+              <>
+                <DriveFolderCard projectId={project.id} canEdit={canEdit} />
+                {/* Lập bảng khách: chỉ chủ workspace, xem chú thích trong route. */}
+                <LeadSheetCard
+                  projectId={project.id}
+                  canEdit={canEdit && roleHasPermission(identity.role, "workspace.secrets.manage")}
+                />
+              </>
+            ),
+          },
+          {
+            neo: "thong-tin",
+            ten: "Thông tin",
+            noiDung: (
+              <>
+                {bieuMau}
+                {canDelete ? (
+                  <XoaDuAnCard projectId={project.id} tenDuAn={project.name} coBangKhach={bangKhach.daLap} />
+                ) : null}
+              </>
+            ),
+          },
+        ]}
       />
-      <DungWebCard projectId={project.id} />
-      {canDelete && (
-        <XoaDuAnCard
-          projectId={project.id}
-          tenDuAn={project.name}
-          coBangKhach={bangKhach.daLap}
-        />
-      )}
-    </div>
-    {donGian ? (
-      <details className="px-4 pb-8 sm:px-6">
-        <summary className="cursor-pointer text-sm font-medium text-foreground">
-          Thông tin website, giọng văn, đối thủ (ít khi cần sửa)
-        </summary>
-        {bieuMau}
-      </details>
-    ) : null}
-    </div>
+    </Trang>
   );
+}
+
+function tenMien(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
 }

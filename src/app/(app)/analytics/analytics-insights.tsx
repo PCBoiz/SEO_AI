@@ -74,7 +74,7 @@ export function AnalyticsInsights({
             value={provider}
             onChange={(event) => setProvider(event.target.value as AiProviderId)}
             disabled={pending || aiProviders.length === 0}
-            className="h-8 rounded-md border border-border bg-input px-2 text-xs"
+            className="h-10 rounded-md border border-border bg-input px-2 text-[13px]"
           >
             {aiProviders.map((p) => (
               <option key={p.id} value={p.id}>
@@ -104,13 +104,13 @@ export function AnalyticsInsights({
           Đừng viết lại thành thì tương lai. Một dòng chữ hứa hẹn nằm mãi trên
           giao diện là cách chắc chắn nhất để không ai nhận ra lúc nó đã thành
           sự thật — hoặc lúc nó không bao giờ thành. */}
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Đọc hoạt động nội bộ (module_jobs) <strong>và số liệu Search Console</strong>{" "}
         — truy vấn, trang, vị trí — rồi dùng API key của bạn (BYOK) để đưa khuyến
         nghị. Chưa kết nối GSC thì nó nói rõ là không có số thứ hạng, thay vì đoán.
       </p>
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-[13px] text-destructive">
           {error}
         </p>
       )}
@@ -118,7 +118,7 @@ export function AnalyticsInsights({
         <OutputBlockView label="Khuyến nghị" value={insights} />
       ) : (
         !error && (
-          <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-border text-center text-xs text-muted-foreground">
+          <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-border text-center text-[13px] text-muted-foreground">
             Bấm &quot;Tạo nhận định AI&quot; để nhận khuyến nghị từ số liệu của bạn.
           </div>
         )
