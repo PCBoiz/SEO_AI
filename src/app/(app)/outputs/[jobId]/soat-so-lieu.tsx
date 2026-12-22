@@ -153,7 +153,7 @@ export function HopSoat({ soat, tieuDe }: { soat: SoatSoLieu; tieuDe: string }) 
           <span aria-live="polite">Còn {soat.conLai} chỗ cần soát</span>
         </h2>
         <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-          Giá, ngày, con số do AI viết có thể sai. Đúng thì bấm vào chỗ tô vàng, sai thì bấm Sửa bài.
+          Giá, ngày, con số do AI viết có thể sai. Đúng thì bấm vào chỗ tô màu, sai thì bấm Sửa bài.
         </p>
       </div>
       {trongTieuDe ? <p className="text-sm text-foreground">Tiêu đề: {veChoSoat(tieuDe, soat)}</p> : null}
