@@ -1,7 +1,8 @@
 "use client";
 
+import { NoiWordpress } from "@/components/modules/noi-wordpress";
+import { CauLoi } from "@/components/ui/cau-loi";
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, CircleCheck, Copy, Download, ExternalLink, Loader2, PenLine } from "lucide-react";
 import { DocBai } from "@/components/bai-viet/doc-bai";
@@ -46,11 +47,15 @@ export function BaiChiTiet({
   bai,
   ai,
   kenh,
+  website,
+  duocNoi,
   duocSua,
 }: {
   bai: BaiXem;
   ai: { provider: string; model: string };
   kenh: Kenh[];
+  website: string;
+  duocNoi: boolean;
   duocSua: boolean;
 }) {
   const [dangSua, setDangSua] = useState(false);
@@ -89,7 +94,7 @@ export function BaiChiTiet({
       )}
 
       <aside className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-6">
-        <KhoiDang bai={bai} ai={ai} kenh={kenh} khoa={dangSua} duocSua={duocSua} />
+        <KhoiDang bai={bai} ai={ai} kenh={kenh} website={website} duocNoi={duocNoi} khoa={dangSua} duocSua={duocSua} />
         {dangSua ? null : <ViecVoiBai bai={bai} duocSua={duocSua} sua={() => setDangSua(true)} />}
         {duocSua && !dangSua && bai.maTieuDe && bai.cacTieuDe.length > 1 ? <ChonTieuDe bai={bai} maTieuDe={bai.maTieuDe} /> : null}
       </aside>
@@ -265,12 +270,16 @@ function KhoiDang({
   bai,
   ai,
   kenh,
+  website,
+  duocNoi,
   khoa,
   duocSua,
 }: {
   bai: BaiXem;
   ai: { provider: string; model: string };
   kenh: Kenh[];
+  website: string;
+  duocNoi: boolean;
   khoa: boolean;
   duocSua: boolean;
 }) {
@@ -343,12 +352,10 @@ function KhoiDang({
     return (
       <section className="rounded-[14px] border border-border bg-card p-5" aria-label="Đăng bài">
         <h2 className="text-base font-semibold text-foreground">Đăng lên website</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          Website này chưa nối nơi nhận bài. Nối một lần, lần sau đăng ngay tại đây. Chưa muốn nối thì chép cả bài rồi dán vào website.
+        <p className="mb-4 mt-1.5 text-sm leading-relaxed text-muted-foreground">
+          Website dùng WordPress thì nối một lần là đăng được từ đây. Không thì bấm Chép cả bài rồi dán vào website.
         </p>
-        <Link href={`/projects/${bai.projectId}#thong-tin`} className={buttonVariants({ size: "lg", className: "mt-4 w-full" })}>
-          Nối website
-        </Link>
+        {duocNoi ? <NoiWordpress projectId={bai.projectId} website={website} ve={`/outputs/${bai.id}`} /> : null}
       </section>
     );
   }
@@ -389,7 +396,7 @@ function KhoiDang({
           {dangGui ? "Đang gửi" : chon === "RIS_WP_PUBLISH" && cachDang === "draft" ? "Gửi bản nháp" : "Đăng bài"}
         </Button>
         {khoa ? <p className="text-[13px] text-muted-foreground">Lưu bài trước rồi đăng.</p> : null}
-        {loi ? <p role="alert" className="whitespace-pre-line break-words text-sm leading-relaxed text-destructive">{loi}</p> : null}
+        {loi ? <CauLoi loi={loi} /> : null}
       </div>
     </section>
   );

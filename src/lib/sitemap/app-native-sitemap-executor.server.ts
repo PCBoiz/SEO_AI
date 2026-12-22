@@ -44,7 +44,7 @@ export async function runSitemapJobAppNative(
     if (!usable) {
       await repository.setStatus(workspaceId, jobId, "failed", new Date(), {
         errorCode: "AI_USER_KEY_MISSING",
-        errorMessage: `Chưa có API key ${provider} — vào trang "API Keys" để thêm và verify trước khi chạy.`,
+        errorMessage: "Bạn chưa có khoá AI. Vào Cài đặt, mục Khoá AI để lấy một khoá miễn phí.",
       });
       return;
     }

@@ -1,3 +1,4 @@
+import { webThat } from "@/domain/projects/chua-co-website";
 import { errorResponse } from "@/lib/api-response";
 import { requirePermission } from "@/lib/auth/dal";
 import { getProjectService } from "@/lib/projects/project-service.server";
@@ -53,7 +54,7 @@ export async function POST(request: Request, { params }: Ctx): Promise<Response>
     const kq = await dayWebLenGitHub(identity, projectId, {
       dienThoai,
       zalo: String(than.zalo ?? "").trim() || undefined,
-      diaChi: duAn.website,
+      diaChi: webThat(duAn.website),
       webhookKhach: bangKhach.daLap ? `${url.origin}${bangKhach.webhookUrl}` : undefined,
     }, anhMoDau);
     if (kq.trangThai === "ok") await ghiThongTinWeb(projectId, { dienThoai, zalo: String(than.zalo ?? ""), anhMoDau }).catch(() => undefined);

@@ -1,5 +1,7 @@
 "use client";
 
+import { CauLoi } from "@/components/ui/cau-loi";
+import { webThat } from "@/domain/projects/chua-co-website";
 import { useEffect, useMemo, useState } from "react";
 import { DauTrang, Trang } from "@/components/layout/trang";
 import { moTaDoanhNghiep } from "@/domain/projects/mo-ta-doanh-nghiep";
@@ -15,7 +17,6 @@ import {
   Pencil,
   Play,
   Save,
-  TriangleAlert,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ function projectValue(
   if (source === "location") return project.location ?? "";
   if (source === "language") return project.language;
   if (source === "tone") return project.tone;
-  if (source === "website") return project.website;
+  if (source === "website") return webThat(project.website);
   return project.name;
 }
 
@@ -387,7 +388,7 @@ export function ModuleRunnerForm({
               // Ô khác trên form + dự án: AI viết ô này đúng ngữ cảnh.
               boiCanh: {
                 siteName: project?.name ?? "",
-                websiteUrl: project?.website ?? "",
+                websiteUrl: webThat(project?.website),
                 ...values,
               },
             }
@@ -710,10 +711,7 @@ function JobResult({
         )}
         {job && running && <RunnerRunningState status={job.status} />}
         {job && (job.status === "failed" || job.status === "timed_out") && (
-          <p role="alert" className="flex gap-2 py-4 text-sm text-destructive">
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            {job.errorMessage ?? "Job không hoàn thành."}
-          </p>
+          <CauLoi loi={job.errorMessage ?? "Lần chạy này không hoàn thành. Bấm chạy lại."} className="py-4" />
         )}
         {job && job.status === "succeeded" && job.output && (
           <SucceededOutput

@@ -1,5 +1,6 @@
 "use client";
 
+import { CauLoi } from "@/components/ui/cau-loi";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, CircleCheck, Loader2, RotateCcw } from "lucide-react";
@@ -234,9 +235,7 @@ export function TaoBaiNhanh({
 
           {luot.loi ? (
             <div className="mt-4 flex flex-col items-start gap-3">
-              <p role="alert" className="whitespace-pre-line text-sm leading-relaxed text-foreground">
-                {luot.loi}
-              </p>
+              <CauLoi loi={luot.loi} className="text-foreground" />
               <Button type="button" variant="outline" size="lg" onClick={() => void chay(luot)}>
                 <RotateCcw className="h-4 w-4" aria-hidden />
                 {luot.daXong.length > 0 ? `Viết tiếp từ bước ${luot.daXong.length + 1}` : "Thử lại"}

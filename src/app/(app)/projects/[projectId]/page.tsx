@@ -1,3 +1,5 @@
+import { BaoKetQuaNoi, NoiWordpress } from "@/components/modules/noi-wordpress";
+import { chuaCoWebsite, tenMienHien } from "@/domain/projects/chua-co-website";
 import { notFound } from "next/navigation";
 import { NotFoundError } from "@/domain/shared/app-error";
 import { roleHasPermission } from "@/domain/auth/permissions";
@@ -19,7 +21,7 @@ import { TheDuAn } from "@/app/(app)/projects/[projectId]/the-du-an";
 
 interface ProjectPageProps {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ wpcom?: string }>;
+  searchParams: Promise<{ wpcom?: string; noi?: string }>;
 }
 
 export default async function ProjectPage({
@@ -28,7 +30,7 @@ export default async function ProjectPage({
 }: ProjectPageProps) {
   const identity = await requirePageIdentity();
   const { projectId } = await params;
-  const { wpcom } = await searchParams;
+  const { wpcom, noi } = await searchParams;
   let project;
   try {
     project = await getProjectService().get(identity, projectId);
@@ -39,6 +41,7 @@ export default async function ProjectPage({
     throw error;
   }
 
+  const noiWp = project.integrations.wordpress;
   const canEdit =
     project.status === "active" && roleHasPermission(identity.role, "project.update");
   // Xoá hẳn: chỉ chủ workspace, và được cả với dự án đã lưu trữ — dọn dự án thử
@@ -92,11 +95,11 @@ export default async function ProjectPage({
       <DauTrang
         veDau={{ href: "/projects", ten: "Website" }}
         ten={project.name}
-        moTa={project.status === "archived" ? `${tenMien(project.website)}, đã lưu trữ` : tenMien(project.website)}
+        moTa={project.status === "archived" ? `${tenMienHien(project.website)}, đã lưu trữ` : tenMienHien(project.website)}
       />
       <TheDuAn
-        // Vừa nối WordPress.com xong thì mở đúng thẻ có câu báo kết quả.
-        macDinh={wpcom ? "thong-tin" : undefined}
+        // Vừa nối WordPress xong thì mở đúng thẻ có câu báo kết quả.
+        macDinh={wpcom || noi ? "thong-tin" : undefined}
         phan={[
           {
             neo: "lich-dang",
@@ -138,6 +141,32 @@ export default async function ProjectPage({
             ten: "Thông tin",
             noiDung: (
               <>
+                <BaoKetQuaNoi ma={noi} />
+                {canEdit ? (
+                  <section className="rounded-[14px] border border-border bg-card p-5" aria-labelledby="noi-website">
+                    <h2 id="noi-website" className="text-base font-semibold text-foreground">Nối website để đăng bài</h2>
+                    {noiWp.status === "configured" && noiWp.url ? (
+                      <>
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                          Đã nối <strong className="font-medium text-foreground">{tenMienHien(noiWp.url)}</strong>. Mở một bài viết là đăng được.
+                        </p>
+                        <details className="mt-1">
+                          <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-sm text-muted-foreground hover:text-foreground">
+                            Nối lại, hoặc đổi website
+                          </summary>
+                          <div className="pt-2"><NoiWordpress projectId={project.id} website={tenMienHien(noiWp.url)} /></div>
+                        </details>
+                      </>
+                    ) : (
+                      <>
+                        <p className="mb-4 mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                          Dành cho website dùng WordPress. Không dùng WordPress thì bỏ qua: ở mỗi bài viết có nút chép cả bài để bạn dán vào website.
+                        </p>
+                        <NoiWordpress projectId={project.id} website={chuaCoWebsite(project.website) ? "" : tenMienHien(project.website)} />
+                      </>
+                    )}
+                  </section>
+                ) : null}
                 {bieuMau}
                 {canDelete ? (
                   <XoaDuAnCard projectId={project.id} tenDuAn={project.name} coBangKhach={bangKhach.daLap} />
@@ -149,12 +178,4 @@ export default async function ProjectPage({
       />
     </Trang>
   );
-}
-
-function tenMien(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
 }

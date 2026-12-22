@@ -1,4 +1,5 @@
 import "server-only";
+import { webThat } from "@/domain/projects/chua-co-website";
 
 import { randomUUID } from "node:crypto";
 import { TroChuyenService, type KhoaCoTheDung } from "@/application/tro-chuyen/tro-chuyen-service";
@@ -78,7 +79,7 @@ export function getTroChuyenService(identity: AuthenticatedIdentity): TroChuyenS
         const hopDong = await docHopDongWeb(identity, projectId).catch(() => null);
         return {
           ten: duAn.name,
-          website: duAn.website,
+          website: webThat(duAn.website),
           ngonNgu: duAn.language,
           giongVan: duAn.tone,
           webDaDung: hopDong

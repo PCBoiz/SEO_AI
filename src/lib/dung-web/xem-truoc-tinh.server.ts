@@ -1,4 +1,5 @@
 import "server-only";
+import { webThat } from "@/domain/projects/chua-co-website";
 
 import type { AuthenticatedIdentity } from "@/lib/auth/dal";
 import { getProjectService } from "@/lib/projects/project-service.server";
@@ -54,7 +55,7 @@ export async function banXemTruoc(
     const kq = dungCayTep(
       hopDong.kienTruc,
       hopDong.thietKe,
-      { dienThoai: daLuu?.dienThoai || SO_GIU_CHO, zalo: daLuu?.zalo ?? "", diaChi: duAn.website },
+      { dienThoai: daLuu?.dienThoai || SO_GIU_CHO, zalo: daLuu?.zalo ?? "", diaChi: webThat(duAn.website) },
       hopDong.chu,
       anh,
       null,

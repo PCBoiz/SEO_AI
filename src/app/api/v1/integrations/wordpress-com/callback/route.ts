@@ -8,6 +8,7 @@ import {
   exchangeWordpressComCode,
   parseStateCookie,
 } from "@/lib/integrations/wordpress-com-oauth";
+import { luuWordpress } from "@/lib/integrations/luu-wordpress.server";
 import { logger } from "@/infrastructure/observability/logger";
 
 export const dynamic = "force-dynamic";
@@ -68,26 +69,12 @@ export async function GET(request: Request): Promise<Response> {
       current.integrations.wordpress.url ||
       current.website;
 
-    await getProjectService().update(identity, state.projectId, {
-      name: current.name,
-      website: current.website,
-      location: current.location ?? undefined,
-      industry: current.industry ?? undefined,
-      language: current.language,
-      tone: current.tone,
-      competitors: current.competitors.map((competitor) => ({
-        domain: competitor.domain,
-        title: competitor.title ?? undefined,
-        notes: competitor.notes ?? undefined,
-        priority: competitor.priority,
-      })),
-      wordpress: {
-        url: siteUrl,
-        // Site WordPress.com xác thực bằng token, không dùng username — giữ giá
-        // trị cũ để hiển thị, mặc định là nhãn cho dễ nhận biết.
-        username: current.integrations.wordpress.username || "wordpress.com",
-        password: token.access_token,
-      },
+    await luuWordpress(identity, state.projectId, {
+      url: siteUrl,
+      // Site WordPress.com xác thực bằng token, không dùng username — giữ giá
+      // trị cũ để hiển thị, mặc định là nhãn cho dễ nhận biết.
+      username: current.integrations.wordpress.username || "wordpress.com",
+      password: token.access_token,
     });
 
     return back({ wpcom: "connected" });

@@ -1,3 +1,4 @@
+import { tenMienHien } from "@/domain/projects/chua-co-website";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -111,7 +112,7 @@ export async function KhoiSearchConsole({
           >
             {duAnHoatDong.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} — {hostname(p.website)}
+                {p.name} — {tenMienHien(p.website)}
               </option>
             ))}
           </select>
@@ -473,14 +474,6 @@ function laDiaChiXemThu(website: string): boolean {
     );
   } catch {
     return false;
-  }
-}
-
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
   }
 }
 

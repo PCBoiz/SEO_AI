@@ -19,6 +19,29 @@ Kho anh em: `D:\vinhomes_ha_long_xanh` (halongxanh360.vn) — nơi bài được
 chi tiết những gì đã làm.** ĐÃ DỪNG sau vòng 80 (báo cáo gửi trong hội thoại
 13/09). Phiên sau chỉ chạy tiếp khi chị nói.
 
+## 22/12/2026 (vòng 103) — Người không biết kỹ thuật vẫn làm được
+
+**Khoá AI.** Gợi ý mặc định đổi từ DeepSeek (phải nạp tiền) sang Google Gemini
+(miễn phí, không cần thẻ), kèm chỉ dẫn từng nút và nút Dán (`lay-khoa-google.tsx`).
+Khoá Gemini mới luôn đi với `gemini-3.5-flash-lite`: bản Flash đầy đủ chỉ được
+khoảng 20 lượt/ngày ở mức miễn phí, bản Lite khoảng 500 (số người dùng đọc được,
+Google không công bố). Đừng đổi về bản đầy đủ nếu chưa đo lại.
+
+**Chưa có website.** Cột `website` vẫn bắt buộc, nên ghi địa chỉ giữ chỗ
+(`chua-co-website.ts`). Chỗ nào ĐỌC địa chỉ để hiện hoặc đưa cho AI phải qua
+`webThat`/`tenMienHien`.
+
+**Nối WordPress một nút** (`wordpress-mot-cham.ts`): đưa sang màn chấp thuận có
+sẵn của WordPress rồi quay lại đúng bài đang mở. Mật khẩu ứng dụng về trên địa
+chỉ (WordPress quy định), nên callback đọc xong chuyển hướng ngay. CHƯA thử với
+một website WordPress thật.
+
+**Báo lỗi AI**: câu dễ hiểu ở ngoài, mã lỗi gấp trong "Chi tiết kỹ thuật"
+(`loi-ai-de-hieu.ts`, `CauLoi`).
+
+**Còn khó cho người thường:** đưa website tự dựng lên mạng vẫn cần GitHub và
+Cloudflare. Lịch tự viết chưa tự đăng sang WordPress, bài nằm chờ ở Bài viết.
+
 ## 22/12/2026 (vòng 102) — Thiết kế lại giao diện: xoay quanh BÀI VIẾT, không quanh module
 
 **Vấn đề gốc.** Một bài viết xong nằm rải ở tám kết quả rời; đọc, sửa, đăng phải

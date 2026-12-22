@@ -1,5 +1,6 @@
 "use client";
 
+import { webThat } from "@/domain/projects/chua-co-website";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Check, Copy, ExternalLink, KeyRound, Loader2, Play, Save } from "lucide-react";
@@ -373,7 +374,7 @@ export function LichDangCard({
   const boiCanhVietHo: Record<string, string> = form
     ? {
         siteName: tenDuAn,
-        websiteUrl: website,
+        websiteUrl: webThat(website),
         location: form.location,
         language: form.language,
         tone: form.tone,

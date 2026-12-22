@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheck, ExternalLink, Loader2 } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { CircleCheck, ClipboardPaste, ExternalLink, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { AiProviderId } from "@/domain/ai/ai-model-provider";
-import { doanNhaCungCap, NOI_LAY_KHOA, themHttps } from "@/domain/ai/doan-nha-cung-cap";
+import { LayKhoaGoogle } from "@/components/ai/lay-khoa-google";
+import { CauLoi } from "@/components/ui/cau-loi";
+import { doanNhaCungCap, MODEL_GOOGLE_MIEN_PHI, NOI_LAY_KHOA, themHttps } from "@/domain/ai/doan-nha-cung-cap";
+import { CHUA_CO_WEBSITE } from "@/domain/projects/chua-co-website";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,9 +20,6 @@ import { cn } from "@/lib/utils";
  */
 const O =
   "mt-1.5 h-11 w-full rounded-lg border border-border bg-input px-3 text-sm font-normal text-foreground placeholder:text-muted-foreground disabled:opacity-60";
-
-/** Hãng gợi ý cho người chưa có khoá: rẻ nhất trong danh mục đang hỗ trợ. */
-const HANG_GOI_Y: AiProviderId = "deepseek";
 
 async function gui(url: string, than: unknown): Promise<Record<string, unknown>> {
   const r = await fetch(url, {
@@ -51,10 +51,10 @@ export function KhoiDongNhanh({
             Hai bước là dùng được
           </h2>
           <ol className="mt-5 flex flex-col divide-y divide-border">
-            <Buoc so={1} ten="Website của bạn" xong={coDuAn} mo={!coDuAn}>
+            <Buoc so={1} ten="Việc kinh doanh của bạn" xong={coDuAn} mo={!coDuAn}>
               <TaoWebsite />
             </Buoc>
-            <Buoc so={2} ten="Khoá AI" xong={coKhoa} mo={coDuAn && !coKhoa}>
+            <Buoc so={2} ten="Lấy khoá AI miễn phí" xong={coKhoa} mo={coDuAn && !coKhoa}>
               <DanKhoa hang={hang} />
             </Buoc>
           </ol>
@@ -112,6 +112,7 @@ function TaoWebsite() {
   const router = useRouter();
   const [ten, setTen] = useState("");
   const [dia, setDia] = useState("");
+  const [chuaCo, setChuaCo] = useState(false);
   const [nganh, setNganh] = useState("");
   const [dangLam, setDangLam] = useState(false);
   const [loi, setLoi] = useState<string>();
@@ -123,7 +124,7 @@ function TaoWebsite() {
     try {
       await gui("/api/v1/projects", {
         name: ten.trim(),
-        website: themHttps(dia),
+        website: chuaCo ? CHUA_CO_WEBSITE : themHttps(dia),
         industry: nganh.trim() || undefined,
         language: "Tiếng Việt",
         tone: "Chuyên nghiệp",
@@ -141,18 +142,23 @@ function TaoWebsite() {
         Tên doanh nghiệp
         <input className={O} value={ten} onChange={(e) => setTen(e.target.value)} maxLength={100} required disabled={dangLam} placeholder="Ví dụ: Nha khoa An Bình" />
       </label>
-      <label className="text-sm font-medium text-foreground">
-        Địa chỉ website
-        <input className={O} value={dia} onChange={(e) => setDia(e.target.value)} required disabled={dangLam} inputMode="url" autoCapitalize="none" placeholder="nhakhoaanbinh.vn" />
-        <span className="mt-1 block text-[13px] font-normal text-muted-foreground">Chưa có website thì gõ tên miền bạn định dùng.</span>
-      </label>
+      <div>
+        <label className="text-sm font-medium text-foreground">
+          Địa chỉ website
+          <input className={O} value={chuaCo ? "" : dia} onChange={(e) => setDia(e.target.value)} required={!chuaCo} disabled={dangLam || chuaCo} inputMode="url" autoCapitalize="none" placeholder={chuaCo ? "Bổ sung sau cũng được" : "nhakhoaanbinh.vn"} />
+        </label>
+        <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-foreground">
+          <input type="checkbox" className="h-4 w-4" checked={chuaCo} onChange={(e) => setChuaCo(e.target.checked)} disabled={dangLam} />
+          Tôi chưa có website
+        </label>
+      </div>
       <label className="text-sm font-medium text-foreground sm:col-span-2">
         Bạn làm nghề gì, ở đâu?
         <input className={O} value={nganh} onChange={(e) => setNganh(e.target.value)} maxLength={100} disabled={dangLam} placeholder="Ví dụ: phòng khám nha khoa tại Hạ Long" />
       </label>
       <div className="sm:col-span-2">
-        <Button type="submit" size="lg" disabled={dangLam || !ten.trim() || !dia.trim()}>
-          {dangLam ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null} Lưu website
+        <Button type="submit" size="lg" disabled={dangLam || !ten.trim() || (!chuaCo && !dia.trim())}>
+          {dangLam ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null} Tiếp tục
         </Button>
         {loi ? <p role="alert" className="mt-3 text-sm text-destructive">{loi}</p> : null}
       </div>
@@ -169,8 +175,23 @@ function DanKhoa({ hang }: { hang: { id: AiProviderId; ten: string; model: strin
 
   const doan = doanNhaCungCap(khoa);
   const nha = hang.find((h) => h.id === (doan ?? chon));
-  const goiY = hang.find((h) => h.id === HANG_GOI_Y) ?? hang[0];
+  const model = nha?.id === "gemini" ? MODEL_GOOGLE_MIEN_PHI : nha?.model;
   const phaiChon = khoa.trim().length >= 8 && !doan;
+
+  /** Điện thoại và vài trình duyệt không cho đọc bộ nhớ tạm: khi đó chỉ cách dán tay. */
+  async function dan(): Promise<void> {
+    setLoi(undefined);
+    try {
+      const chu = (await navigator.clipboard.readText()).trim();
+      if (!doanNhaCungCap(chu)) {
+        setLoi("Đoạn vừa chép không giống khoá AI. Khoá của Google bắt đầu bằng AIza hoặc AQ. Chép lại rồi bấm Dán.");
+        return;
+      }
+      setKhoa(chu);
+    } catch {
+      setLoi("Trình duyệt không cho dán tự động. Bấm giữ vào ô bên cạnh rồi chọn Dán (trên máy tính: Ctrl+V).");
+    }
+  }
 
   async function luu(e: React.FormEvent): Promise<void> {
     e.preventDefault();
@@ -178,10 +199,10 @@ function DanKhoa({ hang }: { hang: { id: AiProviderId; ten: string; model: strin
     setDangLam(true);
     setLoi(undefined);
     try {
-      await gui("/api/v1/ai/keys", { provider: nha.id, apiKey: khoa.trim(), model: nha.model });
-      const kq = await gui("/api/v1/ai/keys/verify", { provider: nha.id, model: nha.model });
+      await gui("/api/v1/ai/keys", { provider: nha.id, apiKey: khoa.trim(), model });
+      const kq = await gui("/api/v1/ai/keys/verify", { provider: nha.id, model });
       if (kq.verified !== true) {
-        throw new Error(`${typeof kq.message === "string" ? kq.message : "Khoá chưa dùng được."} Kiểm lại rồi dán khoá khác.`);
+        throw new Error(typeof kq.message === "string" ? kq.message : "Khoá chưa dùng được. Chép lại rồi dán lần nữa.");
       }
       setKhoa("");
       router.refresh();
@@ -193,38 +214,16 @@ function DanKhoa({ hang }: { hang: { id: AiProviderId; ten: string; model: strin
 
   return (
     <form onSubmit={(e) => void luu(e)}>
-      <p className="max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
-        Khoá AI là mã để máy viết bằng tài khoản AI của chính bạn. Bạn trả tiền thẳng cho hãng, khoá được mã hoá và
-        không hiện lại.
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        {goiY ? (
-          <a href={NOI_LAY_KHOA[goiY.id]} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            Lấy khoá {goiY.ten} <ExternalLink className="h-4 w-4" aria-hidden />
-          </a>
-        ) : null}
-        <span className="text-sm text-muted-foreground">Rẻ nhất trong {hang.length} hãng đang hỗ trợ.</span>
+      <LayKhoaGoogle />
+      <div className="mt-3 flex max-w-[60ch] items-end gap-2">
+        <label className="min-w-0 flex-1 text-sm font-medium text-foreground">
+          Dán khoá vào đây
+          <input className={O} type="password" autoComplete="off" value={khoa} onChange={(e) => setKhoa(e.target.value)} disabled={dangLam} />
+        </label>
+        <Button type="button" variant="outline" size="lg" onClick={() => void dan()} disabled={dangLam}>
+          <ClipboardPaste className="h-4 w-4" aria-hidden /> Dán
+        </Button>
       </div>
-      <details className="mt-1 text-sm">
-        <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-muted-foreground underline underline-offset-4 hover:text-foreground">
-          Dùng hãng khác
-        </summary>
-        <ul className="flex flex-wrap gap-x-5">
-          {hang
-            .filter((h) => h.id !== goiY?.id)
-            .map((h) => (
-              <li key={h.id}>
-                <a href={NOI_LAY_KHOA[h.id]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-primary underline-offset-4 hover:underline">
-                  Lấy khoá {h.ten} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                </a>
-              </li>
-            ))}
-        </ul>
-      </details>
-      <label className="mt-4 block text-sm font-medium text-foreground">
-        Dán khoá vào đây
-        <input className={O} type="password" autoComplete="off" value={khoa} onChange={(e) => setKhoa(e.target.value)} disabled={dangLam} />
-      </label>
       {phaiChon ? (
         <label className="mt-3 block text-sm font-medium text-foreground">
           Khoá này của hãng nào?
@@ -240,7 +239,24 @@ function DanKhoa({ hang }: { hang: { id: AiProviderId; ten: string; model: strin
         {dangLam ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
         {dangLam ? "Đang kiểm khoá…" : doan && nha ? `Lưu khoá ${nha.ten}` : "Lưu khoá"}
       </Button>
-      {loi ? <p role="alert" className="mt-3 text-sm text-destructive">{loi}</p> : null}
+      {loi ? <CauLoi loi={loi} className="mt-3" /> : null}
+      <details className="mt-2 text-sm">
+        <summary className="mo-them flex min-h-11 w-fit cursor-pointer items-center text-muted-foreground hover:text-foreground">
+          Tôi đã có khoá của hãng khác
+        </summary>
+        <p className="leading-relaxed text-muted-foreground">Dán thẳng vào ô trên, máy tự nhận ra hãng. Các hãng này tính tiền theo lượt dùng.</p>
+        <ul className="flex flex-wrap gap-x-5">
+          {hang
+            .filter((h) => h.id !== "gemini")
+            .map((h) => (
+              <li key={h.id}>
+                <a href={NOI_LAY_KHOA[h.id]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-primary underline-offset-4 hover:underline">
+                  {h.ten} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              </li>
+            ))}
+        </ul>
+      </details>
     </form>
   );
 }

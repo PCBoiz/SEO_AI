@@ -109,7 +109,7 @@ export async function runModuleJobAppNative(
     if (requiresAi && !usable) {
       await repository.setStatus(workspaceId, jobId, "failed", new Date(), {
         errorCode: "AI_USER_KEY_MISSING",
-        errorMessage: `Chưa có API key ${provider} — vào trang "API Keys" để thêm và verify trước khi chạy.`,
+        errorMessage: "Bạn chưa có khoá AI. Vào Cài đặt, mục Khoá AI để lấy một khoá miễn phí.",
       });
       return;
     }
@@ -134,7 +134,7 @@ export async function runModuleJobAppNative(
         await repository.setStatus(workspaceId, jobId, "failed", new Date(), {
           errorCode: "WORDPRESS_NOT_CONFIGURED",
           errorMessage:
-            "Dự án chưa cấu hình WordPress — vào Dự án → Sửa để thêm URL, username và Application Password trước khi đăng bài.",
+            "Website này chưa nối WordPress. Mở trang Website, thẻ Thông tin rồi bấm Nối website.",
         });
         return;
       }

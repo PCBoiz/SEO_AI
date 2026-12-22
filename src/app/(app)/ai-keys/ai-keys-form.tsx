@@ -1,5 +1,7 @@
 "use client";
 
+import { LayKhoaGoogle } from "@/components/ai/lay-khoa-google";
+import { CauLoi } from "@/components/ui/cau-loi";
 import { useState } from "react";
 import {
   CheckCircle2,
@@ -24,7 +26,7 @@ import {
   speedLabel,
 } from "@/domain/ai/ai-model-catalog";
 import type { AiProviderId } from "@/domain/ai/ai-model-provider";
-import { NOI_LAY_KHOA } from "@/domain/ai/doan-nha-cung-cap";
+import { MODEL_GOOGLE_MIEN_PHI, NOI_LAY_KHOA } from "@/domain/ai/doan-nha-cung-cap";
 
 const CUSTOM_MODEL = "__custom__";
 
@@ -66,19 +68,23 @@ export function AiKeysForm({
   const [keys, setKeys] = useState(initialMap);
   const [coKhoa] = useState(() => initialKeys.some((k) => k.configured));
 
+  // Google lên đầu: hãng duy nhất có mức miễn phí.
+  const xep = [...providers].sort((a, b) => Number(b.id === "gemini") - Number(a.id === "gemini"));
+
   return (
     <div className="flex flex-col gap-5">
       <p className="text-[15px] leading-relaxed text-muted-foreground">
-        Máy viết bằng tài khoản AI của chính bạn, bạn trả tiền thẳng cho hãng. Chỉ cần một khoá là đủ dùng.
+        Chỉ cần một khoá là đủ dùng. Chưa có thì lấy khoá Google, miễn phí. Các hãng khác tính tiền theo lượt dùng, bạn trả
+        thẳng cho hãng.
       </p>
       <div className="flex flex-col gap-3">
-        {providers.map((provider) => (
+        {xep.map((provider) => (
           <ProviderCard
             key={provider.id}
             provider={provider}
             status={keys[provider.id]}
             // Chưa có khoá nào thì mở sẵn hãng đầu tiên để thấy ngay ô dán.
-            moSan={!coKhoa && provider.id === providers[0]?.id}
+            moSan={!coKhoa && provider.id === xep[0]?.id}
             onChange={(value) =>
               setKeys((current) => ({ ...current, [provider.id]: value }))
             }
@@ -105,7 +111,7 @@ function ProviderCard({
   const storedInCatalog = catalog.some((option) => option.id === storedModel);
 
   const [modelChoice, setModelChoice] = useState<string>(() => {
-    if (storedModel === "") return catalog[0]?.id ?? CUSTOM_MODEL;
+    if (storedModel === "") return provider.id === "gemini" ? MODEL_GOOGLE_MIEN_PHI : (catalog[0]?.id ?? CUSTOM_MODEL);
     return storedInCatalog ? storedModel : CUSTOM_MODEL;
   });
   const [customModel, setCustomModel] = useState(
@@ -203,7 +209,7 @@ function ProviderCard({
     <details open={moSan} className="group rounded-[14px] border border-border bg-card">
       <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 py-3">
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-medium text-foreground">{provider.label}</span>
+          <span className="block text-[15px] font-medium text-foreground">{provider.label}{provider.id === "gemini" ? " (miễn phí)" : ""}</span>
           {status?.configured ? (
             <span className="mt-0.5 block truncate text-sm text-muted-foreground">
               {[status.keyHint, status.model].filter(Boolean).join(", ")}
@@ -214,11 +220,12 @@ function ProviderCard({
         <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="flex flex-col gap-4 border-t border-border p-5">
+        {provider.id === "gemini" && !status?.configured ? <LayKhoaGoogle /> : null}
         <FormField
           label={status?.configured ? "Thay khoá mới" : "Dán khoá vào đây"}
           htmlFor={`ai-key-${provider.id}`}
           description={
-            <a href={NOI_LAY_KHOA[provider.id as AiProviderId]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-primary underline-offset-4 hover:underline">
+            provider.id === "gemini" && !status?.configured ? undefined : <a href={NOI_LAY_KHOA[provider.id as AiProviderId]} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-primary underline-offset-4 hover:underline">
               Lấy khoá {provider.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           }
@@ -251,7 +258,7 @@ function ProviderCard({
         <FormField
           label="Mẫu AI dùng để viết"
           htmlFor={`ai-model-${provider.id}`}
-          description={`Mẫu đầu danh sách hợp với hầu hết mọi việc. 💲 càng ít càng rẻ. Danh mục tra ngày ${NGAY_TRA_DANH_MUC}.`}
+          description={provider.id === "gemini" ? "Khoá miễn phí nên để bản Flash Lite: các bản khác chỉ được rất ít lượt mỗi ngày." : `Không biết chọn gì thì để nguyên. 💲 càng ít càng rẻ. Danh mục tra ngày ${NGAY_TRA_DANH_MUC}.`}
         >
           <select
             id={`ai-model-${provider.id}`}
@@ -278,11 +285,7 @@ function ProviderCard({
           />
         )}
 
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        {error ? <CauLoi loi={error} /> : null}
         {notice && (
           <p role="status" className="text-sm text-success">
             {notice}
