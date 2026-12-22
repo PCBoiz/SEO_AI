@@ -19,6 +19,14 @@ Kho anh em: `D:\vinhomes_ha_long_xanh` (halongxanh360.vn) — nơi bài được
 chi tiết những gì đã làm.** ĐÃ DỪNG sau vòng 80 (báo cáo gửi trong hội thoại
 13/09). Phiên sau chỉ chạy tiếp khi chị nói.
 
+## 22/12/2026 (vòng 101) — Giữ 100 suất cấp quyền Google cho chủ dự án
+
+App chưa được Google thẩm định thì TỔNG CỘNG 100 người, cả đời dự án, cấp được
+quyền Drive/Sheets/Search Console; không đặt lại được. Đăng ký vừa mở (vòng 100)
+nên người lạ có thể dùng hết suất đó. Giờ chỉ workspace gốc nối được, chặn ở máy
+chủ chứ không chỉ giấu nút. Thẩm định xong: `GOOGLE_DA_THAM_DINH=1`. Đăng nhập
+thường chỉ xin tên + email nên không bị giới hạn này.
+
 ## 22/12/2026 (vòng 100) — Ai có Gmail cũng vào được; người mới chỉ còn hai bước
 
 **Chủ dự án chốt:** bỏ cách đăng nhập rườm rà, ai cũng đăng nhập được; thêm tự

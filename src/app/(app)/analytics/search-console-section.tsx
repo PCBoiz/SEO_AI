@@ -284,7 +284,7 @@ export async function KhoiSearchConsole({
                 href="/settings"
                 className="inline-flex items-center gap-1.5 rounded-md border border-border bg-accent/40 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
-                <Search className="h-3.5 w-3.5" /> Cấu hình OAuth trước đã
+                <Search className="h-3.5 w-3.5" /> Xem điều kiện kết nối
               </Link>
             )}
             <Link

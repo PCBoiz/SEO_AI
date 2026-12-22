@@ -50,7 +50,7 @@ vi.mock("jose", async (goc) => {
   };
 });
 
-import { beginOAuth, completeOAuth } from "@/lib/auth/oauth.server";
+import { beginOAuth, completeOAuth, listOAuthConnectionSummaries } from "@/lib/auth/oauth.server";
 import { getCurrentIdentity } from "@/lib/auth/dal";
 import { kiemHanMucBuoc, kiemHanMucDuAn } from "@/lib/han-muc/han-muc.server";
 import { laKhongGianGoc } from "@/lib/workspaces/khong-gian-goc.server";
@@ -151,6 +151,26 @@ describe("đăng nhập Google mở cho mọi người", () => {
       adapter.db.insert(users).values({ id: `m${i}`, email: `m${i}@x.test`, displayName: "M", passwordHash: "x", status: "active", createdAt: luc, updatedAt: luc }).run();
     }
     await expect(dangNhap(MINH)).rejects.toMatchObject({ code: "DANG_KY_QUA_TAI" });
+  });
+});
+
+describe("quyền nhạy cảm của Google chỉ có 100 suất", () => {
+  it("người mới không mở được màn cấp quyền Drive/Search Console, kể cả gõ thẳng địa chỉ; chủ dự án thì được", async () => {
+    const { nguoi } = await dangNhap(LAN);
+    await expect(beginOAuth("google", "connect", nguoi)).rejects.toMatchObject({ code: "GOOGLE_CHUA_THAM_DINH", status: 403 });
+    const google = (await listOAuthConnectionSummaries(nguoi)).find((c) => c.provider === "google")!;
+    expect(google).toMatchObject({ configured: true, automationConfigured: false, choThamDinh: true });
+
+    const chu = { ...nguoi, userId: "chu", workspaceId: "goc" };
+    expect(await beginOAuth("google", "connect", chu)).toContain("drive.readonly");
+
+    vi.stubEnv("GOOGLE_DA_THAM_DINH", "1");
+    expect(await beginOAuth("google", "connect", nguoi)).toContain("drive.readonly");
+  });
+
+  it("đăng nhập chỉ xin tên và email", async () => {
+    const scope = new URL(await beginOAuth("google", "login", null)).searchParams.get("scope");
+    expect(scope?.split(" ").sort()).toEqual(["email", "openid", "profile"]);
   });
 });
 
