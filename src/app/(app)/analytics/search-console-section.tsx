@@ -10,7 +10,6 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { AuthenticatedIdentity } from "@/lib/auth/dal";
-import { getOAuthProviderStatuses } from "@/infrastructure/config/oauth-environment";
 import { listOAuthConnectionSummaries } from "@/lib/auth/oauth.server";
 import {
   layHieuQuaTimKiem,
@@ -51,9 +50,9 @@ export async function KhoiSearchConsole({
   duAnHoatDong: DuAn[];
   duAnDangXem: DuAn | null;
 }) {
-  const daCauHinh =
-    getOAuthProviderStatuses().find((x) => x.id === "google")?.configured ?? false;
   const ketNoi = await listOAuthConnectionSummaries(identity);
+  // Gồm cả "người này có được nối không", không chỉ "máy chủ có OAuth client chưa".
+  const daCauHinh = ketNoi.find((x) => x.provider === "google")?.automationConfigured ?? false;
 
   // ⚠️ BIẾN MÔI TRƯỜNG CÓ ĐỦ KHÔNG PHẢI LÀ ĐÃ KẾT NỐI.
   //

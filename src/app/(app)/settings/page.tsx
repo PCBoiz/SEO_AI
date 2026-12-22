@@ -27,7 +27,10 @@ export default async function SettingsPage({
   const notice = query.oauth_error
     ? {
         kind: "error" as const,
-        message: `Kết nối OAuth chưa hoàn tất (${query.oauth_error}).`,
+        message:
+          query.oauth_error === "google_chua_tham_dinh"
+            ? "Nối Google Drive, Sheets và Search Console đang chờ Google duyệt nên chưa mở cho tài khoản này."
+            : `Kết nối OAuth chưa hoàn tất (${query.oauth_error}).`,
       }
     : query.oauth && successMessages[query.oauth]
       ? { kind: "success" as const, message: successMessages[query.oauth] }
