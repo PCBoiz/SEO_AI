@@ -34,6 +34,7 @@ import type { AuthenticatedIdentity } from "@/lib/auth/dal";
 import { moTaiKhoanGoogle, timNguoiTheoEmail } from "@/lib/auth/mo-tai-khoan.server";
 import { createSession } from "@/lib/auth/session.server";
 import { layCheDo } from "@/lib/che-do-don-gian.server";
+import { laKhongGianGoc } from "@/lib/workspaces/khong-gian-goc.server";
 import { databaseAdapter } from "@/lib/db";
 import {
   pgAuthAccounts,
@@ -85,6 +86,21 @@ const openIdConfigurationSchema = z.object({
   jwks_uri: z.url(),
 });
 
+/**
+ * Ai được bấm "Kết nối tự động hoá" với Google.
+ *
+ * Google đếm TỔNG CỘNG 100 người từng cấp quyền nhạy cảm (Drive, Sheets, Search
+ * Console) cho một app chưa thẩm định; con số đó không đặt lại được
+ * (support.google.com/cloud/answer/15549945). Đăng ký đã mở cho mọi người, nên
+ * để ai cũng bấm được là người lạ dùng hết suất của chủ dự án. Đăng nhập thường
+ * chỉ xin tên + email, không nằm trong diện này.
+ *
+ * Google thẩm định xong thì đặt `GOOGLE_DA_THAM_DINH=1` để mở cho mọi người.
+ */
+async function duocNoiDuLieuGoogle(workspaceId: string): Promise<boolean> {
+  return process.env.GOOGLE_DA_THAM_DINH === "1" || (await laKhongGianGoc(workspaceId));
+}
+
 export async function beginOAuth(
   provider: OAuthProviderId,
   intent: OAuthIntent,
@@ -95,6 +111,13 @@ export async function beginOAuth(
   }
   if (intent === "connect" && identity) {
     assertRolePermission(identity.role, "integration.manage");
+    if (provider === "google" && !(await duocNoiDuLieuGoogle(identity.workspaceId))) {
+      throw new AppError(
+        "GOOGLE_CHUA_THAM_DINH",
+        "Kết nối Drive, Sheets và Search Console chưa mở cho tài khoản này.",
+        { status: 403 },
+      );
+    }
   }
 
   const configuration = getOAuthProviderConfiguration(provider, intent);
@@ -360,6 +383,7 @@ export async function listOAuthConnectionSummaries(
             ),
         ]);
   const statuses = getOAuthProviderStatuses();
+  const googleMo = await duocNoiDuLieuGoogle(identity.workspaceId);
 
   return statuses.map((status) => {
     const linked = linkedRows.find((row) => row.provider === status.id);
@@ -373,7 +397,9 @@ export async function listOAuthConnectionSummaries(
       configured: status.configured,
       automationConfigured:
         status.configured &&
-        (status.id !== "make" || status.automationScopesConfigured),
+        (status.id !== "make" || status.automationScopesConfigured) &&
+        (status.id !== "google" || googleMo),
+      choThamDinh: status.configured && status.id === "google" && !googleMo,
       linkedForLogin: Boolean(linked),
       connectedForAutomation: connection?.status === "active",
       accountLabel:

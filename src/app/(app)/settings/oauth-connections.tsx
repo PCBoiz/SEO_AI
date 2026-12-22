@@ -104,6 +104,12 @@ export function OAuthConnections({
                   <span>{connection.scopes.length} quyền đã cấp</span>
                 ) : null}
               </div>
+              {connection.choThamDinh ? (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Nối Google Drive, Sheets và Search Console đang chờ Google duyệt nên chưa mở cho tài khoản này. Viết
+                  bài, dựng website và lịch tự viết vẫn dùng bình thường.
+                </p>
+              ) : null}
               {connection.configured && (
                 <div className="mt-auto flex flex-wrap gap-2">
                   <Link

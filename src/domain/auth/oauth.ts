@@ -8,6 +8,8 @@ export interface OAuthConnectionSummary {
   provider: OAuthProviderId;
   configured: boolean;
   automationConfigured: boolean;
+  /** App chưa được Google thẩm định nên chưa mở nối Drive/Sheets/Search Console cho người này. */
+  choThamDinh: boolean;
   linkedForLogin: boolean;
   connectedForAutomation: boolean;
   accountLabel?: string;
