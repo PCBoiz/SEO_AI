@@ -1,14 +1,20 @@
 import type { MetadataRoute } from "next";
 
 /**
- * Antigravity là công cụ NỘI BỘ có đăng nhập — không có gì để máy tìm kiếm
- * lập chỉ mục, và trang đăng nhập của một công cụ vận hành thì càng không nên
- * xuất hiện trên Google.
+ * Chỉ trang giới thiệu (địa chỉ gốc) là để người ngoài xem, nên chỉ mở đúng
+ * trang đó cùng ảnh xem trước và tệp dựng hình của nó. Mọi thứ còn lại nằm sau
+ * đăng nhập, không có gì để máy tìm kiếm lập chỉ mục.
  *
- * Trước đây `/robots.txt` trả 404 HTML (Lighthouse báo "robots.txt is not
- * valid"). Không có tệp thì mặc định của máy tìm kiếm là "cho phép tất cả" —
- * ngược hẳn với thứ một công cụ nội bộ cần.
+ * `/$` nghĩa là "đúng địa chỉ gốc", không phải mọi địa chỉ bắt đầu bằng `/`.
  */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: [{ userAgent: "*", disallow: "/" }] };
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: ["/$", "/opengraph-image", "/_next/static/"],
+        disallow: "/",
+      },
+    ],
+  };
 }

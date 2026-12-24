@@ -19,6 +19,20 @@ Kho anh em: `D:\vinhomes_ha_long_xanh` (halongxanh360.vn) — nơi bài được
 chi tiết những gì đã làm.** ĐÃ DỪNG sau vòng 80 (báo cáo gửi trong hội thoại
 13/09). Phiên sau chỉ chạy tiếp khi chị nói.
 
+## 24/12/2026 (vòng 105) — Địa chỉ gốc là trang giới thiệu, ai mở cũng xem được
+
+Người quen của chủ dự án hỏi vì sao mỗi lần vào xem lại phải xin quyền. Đo được:
+địa chỉ chính `antigravity-seo-automation.vercel.app` mở bình thường, còn MỌI địa
+chỉ phụ do Vercel sinh ra (có thêm chữ và số, kể cả bản xem trước của PR) nằm sau
+Vercel Authentication, người ngoài phải xin duyệt. Đó là mặc định của Vercel và
+nên giữ: bản xem trước là mã chưa duyệt. Cách đúng là chỉ gửi địa chỉ chính. Chưa
+xác nhận được người đó đã mở link nào.
+
+Địa chỉ chính trước đây lại đẩy thẳng sang màn đăng nhập, nên gửi đi cũng chẳng có
+gì để xem. Giờ `/` là trang giới thiệu công khai (`src/app/page.tsx`), đã đăng nhập
+thì vẫn vào thẳng Trang chủ. Dán link vào Zalo, Facebook có ảnh và mô tả
+(`opengraph-image.png`). `robots.txt` chỉ mở đúng trang gốc cho máy tìm kiếm.
+
 ## 23/12/2026 (vòng 104) — Email mỗi sáng, và soát số liệu trước khi đăng
 
 **Soát số liệu** (`domain/bai-viet/so-lieu.ts`, `soat-so-lieu.tsx`): giá, ngày, con
