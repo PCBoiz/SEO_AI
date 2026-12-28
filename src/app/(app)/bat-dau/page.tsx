@@ -1,7 +1,9 @@
+import { headers } from "next/headers";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, CircleCheck, FileText, Loader2 } from "lucide-react";
 import { DauTrang, Trang } from "@/components/layout/trang";
 import { buttonVariants } from "@/components/ui/button";
+import { diaChiMoNgoai, noiMo } from "@/domain/auth/trinh-duyet-nhung";
 import { gomBaiViet } from "@/domain/bai-viet/gom-bai";
 import { tenHienThi } from "@/domain/modules/ngon-ngu-nguoi-dung";
 // Nạp registry để `tenHienThi()` biết tên mọi module. Import chỉ-để-tác-dụng-phụ
@@ -16,6 +18,7 @@ import { getModuleJobService } from "@/lib/modules/module-service.server";
 import { getProjectService } from "@/lib/projects/project-service.server";
 import { dinhDangLuc } from "@/lib/thoi-gian";
 import { getTroChuyenService, thieuBangTroChuyen } from "@/lib/tro-chuyen/tro-chuyen-service.server";
+import { DuaRaManHinh } from "./dua-ra-man-hinh";
 import { HomNay } from "./hom-nay";
 import { KhoiDongNhanh } from "./khoi-dong-nhanh";
 import { TaoBaiNhanh } from "./tao-bai-nhanh";
@@ -99,11 +102,17 @@ export default async function TrangChu() {
     )
   ).filter((x): x is NonNullable<typeof x> => x !== null);
 
+  const dau = await headers();
+  const { he, trongApp } = noiMo(dau.get("user-agent"));
+  const moNgoai = trongApp && he === "android" ? diaChiMoNgoai(he, dau.get("host"), "/bat-dau") : null;
+
   const thieuBuoc = !coKhoa || duAnHoatDong.length === 0;
 
   return (
     <Trang>
       <DauTrang ten="Hôm nay bạn muốn làm gì?" />
+
+      <DuaRaManHinh moNgoai={moNgoai} trongApp={trongApp} />
 
       {thieuBuoc ? (
         <KhoiDongNhanh

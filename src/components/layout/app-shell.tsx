@@ -40,7 +40,7 @@ export async function AppShell({ children, identity }: AppShellProps) {
     <div className="relative flex min-h-dvh md:h-dvh md:min-h-0">
       <Sidebar identity={identity} cheDo={cheDo} />
       <div className="flex min-w-0 flex-1 flex-col md:overflow-hidden">
-        <Topbar cheDo={cheDo} />
+        <Topbar cheDo={cheDo} ten={identity.displayName} />
         {/* Đệm dưới chừa chỗ cho thanh điều hướng cố định trên điện thoại. */}
         <main className="flex-1 pb-20 md:overflow-y-auto md:pb-0">{children}</main>
         <ThanhDuoi cheDo={cheDo} />

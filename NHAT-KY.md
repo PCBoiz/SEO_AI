@@ -19,6 +19,25 @@ Kho anh em: `D:\vinhomes_ha_long_xanh` (halongxanh360.vn) — nơi bài được
 chi tiết những gì đã làm.** ĐÃ DỪNG sau vòng 80 (báo cáo gửi trong hội thoại
 13/09). Phiên sau chỉ chạy tiếp khi chị nói.
 
+## 28/12/2026 (vòng 106) — Đăng nhập được khi mở link từ Zalo
+
+Một người không rành công nghệ mở link từ Zalo và kẹt ở màn Google "Không tìm thấy
+tài khoản này"; mỗi lần quay ra nhắn tin lại phải làm lại từ đầu. Màn đó là của
+Google, không sửa được, nên sửa phần trước và sau nó:
+
+- **Nhận ra khung web trong ứng dụng** (`domain/auth/trinh-duyet-nhung.ts`): trang
+  đăng nhập mời "Mở bằng Chrome" (Safari trên iPhone) trước, kèm cách bấm tay khi
+  nút không chạy. Vẫn còn đường đăng nhập tại chỗ.
+- **Gỡ rối cho màn Google** (`login/cua-google.tsx`): tự mở khi người dùng từ Google
+  quay lại mà chưa vào được.
+- **Đưa biểu tượng ra màn hình** (`manifest.ts`, `bat-dau/dua-ra-man-hinh.tsx`): một
+  nút, chỉ hiện trên điện thoại khi Chrome cho phép. iPhone chưa mời.
+- Phiên đăng nhập 7 → 90 ngày; lượt sang Google 10 → 30 phút. Nút thoát trên điện
+  thoại nằm trong ô "Tài khoản" có chữ, thay cho một biểu tượng trần.
+
+**Chưa thử trên máy thật:** địa chỉ `intent:` / `x-safari-https:` có được Zalo cho
+chạy không, và tên đúng của dòng "mở bằng trình duyệt" trong menu Zalo.
+
 ## 24/12/2026 (vòng 105) — Địa chỉ gốc là trang giới thiệu, ai mở cũng xem được
 
 Người quen của chủ dự án hỏi vì sao mỗi lần vào xem lại phải xin quyền. Đo được:

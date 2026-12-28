@@ -10,7 +10,9 @@ import { pgSessions } from "@/lib/db/postgres-schema";
 import { sessions } from "@/lib/db/schema";
 
 export const SESSION_COOKIE_NAME = "antigravity_session";
-const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+// 90 ngày: với người không rành, mỗi lần bị hỏi đăng nhập lại là một lần kẹt. Phiên
+// nằm trong CSDL nên thoát hoặc khoá tài khoản vẫn cắt được ngay.
+const SESSION_DURATION_MS = 90 * 24 * 60 * 60 * 1000;
 
 let tokenCodec: SessionTokenCodec | undefined;
 
