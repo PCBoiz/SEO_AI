@@ -54,7 +54,10 @@ export default async function RootLayout({
           nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var t=localStorage.getItem('antigravity-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();",
+              "(function(){try{var t=localStorage.getItem('antigravity-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();" +
+              // Chrome báo "cài được ra màn hình" đúng một lần, thường trước khi React
+              // kịp gắn. Giữ lại cho nút ở Trang chủ (`bat-dau/dua-ra-man-hinh.tsx`).
+              "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__caiDat=e;dispatchEvent(new Event('cai-dat-doi'));});addEventListener('appinstalled',function(){window.__caiDat=null;});",
           }}
         />
         {children}

@@ -49,7 +49,8 @@ import {
 } from "@/lib/db/schema";
 import { Vault } from "@/lib/vault";
 
-const TRANSACTION_MAX_AGE_SECONDS = 10 * 60;
+// 30 phút: người phải đi tìm lại Gmail, mật khẩu giữa chừng thường quá 10 phút.
+const TRANSACTION_MAX_AGE_SECONDS = 30 * 60;
 const OAUTH_FETCH_TIMEOUT_MS = 15_000;
 
 const transactionSchema = z.object({

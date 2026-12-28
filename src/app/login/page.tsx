@@ -1,14 +1,18 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { CuaGoogle } from "@/app/login/cua-google";
 import { LoginForm } from "@/app/login/login-form";
 import { cauLoiDangNhap } from "@/domain/auth/loi-dang-nhap";
+import { MoTrinhDuyet } from "@/components/layout/mo-trinh-duyet";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { diaChiMoNgoai, noiMo } from "@/domain/auth/trinh-duyet-nhung";
 import { getCurrentIdentity } from "@/lib/auth/dal";
 import { getOAuthProviderStatuses } from "@/infrastructure/config/oauth-environment";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ oauth_error?: string }>;
+  searchParams: Promise<{ oauth_error?: string; "o-lai"?: string }>;
 }) {
   if (await getCurrentIdentity()) {
     redirect("/dashboard");
@@ -20,6 +24,15 @@ export default async function LoginPage({
   const coGoogle = getOAuthProviderStatuses().some(
     (provider) => provider.id === "google" && provider.configured,
   );
+  // Đang nằm trong Zalo, Facebook… thì mời sang Chrome TRƯỚC khi đăng nhập: đăng
+  // nhập dở trong đó mà quay ra nhắn tin là mất, phải làm lại từ đầu.
+  const dau = await headers();
+  const mayChu = dau.get("host");
+  const { he, trongApp } = noiMo(dau.get("user-agent"));
+  const moNgoai =
+    coGoogle && trongApp && query["o-lai"] === undefined
+      ? diaChiMoNgoai(he, mayChu, "/login")
+      : null;
   const allowPasswordLogin = process.env.APP_RUNTIME?.trim() !== "vercel";
 
   return (
@@ -38,7 +51,9 @@ export default async function LoginPage({
         </div>
         <Card>
           <CardHeader>
-            <CardTitle bac="h2">Đăng nhập</CardTitle>
+            <CardTitle bac="h2" className="text-lg">
+              {moNgoai ? `Mở bằng ${he === "ios" ? "Safari" : "Chrome"} trước đã` : "Đăng nhập"}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {query.oauth_error && (
@@ -49,20 +64,20 @@ export default async function LoginPage({
                 {cauLoiDangNhap(query.oauth_error)}
               </p>
             )}
-            {coGoogle && (
+            {moNgoai ? (
               <>
-                <a
-                  href="/api/v1/oauth/google/start?intent=login"
-                  className="flex h-11 items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90"
-                >
-                  Tiếp tục với Google
-                </a>
-                <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-                  Lần đầu vào, bạn có ngay một không gian riêng. Chỉ bạn thấy dự
-                  án và khoá AI của mình.
+                <p className="mb-5 leading-relaxed">
+                  Bạn đang xem trong {trongApp}. Đăng nhập ở đây mà quay ra nhắn tin là phải
+                  làm lại từ đầu. Mở bằng {he === "ios" ? "Safari" : "Chrome"} thì không bị.
                 </p>
+                <MoTrinhDuyet he={he} diaChi={moNgoai} link={`https://${mayChu}`} />
+                <div className="mt-3 border-t border-border pt-2">
+                  <CuaGoogle phu />
+                </div>
               </>
-            )}
+            ) : coGoogle ? (
+              <CuaGoogle />
+            ) : null}
             {allowPasswordLogin && (
               <div className={coGoogle ? "mt-5 border-t border-border pt-5" : ""}>
                 <LoginForm />
